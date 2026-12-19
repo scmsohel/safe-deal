@@ -6,6 +6,7 @@ cd "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FLAGS=""; [ "${1:-}" = "--no-dev" ] && FLAGS="--no-dev"
 git pull --ff-only
 composer install $FLAGS --optimize-autoloader --no-interaction
+if command -v npm >/dev/null && [ -f package.json ]; then npm install --no-audit --no-fund && npm run build; fi
 php artisan down --retry=10 || true
 php artisan migrate --force
 php artisan config:cache; php artisan route:cache; php artisan view:cache

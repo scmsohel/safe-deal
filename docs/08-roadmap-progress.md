@@ -81,7 +81,7 @@ The owner's Proxmox LXC (CT 124, hostname `safe-deal`, Ubuntu 24.04) has nginx, 
 
 **Next person:**
 1. The LXC site is up (done 2026-12-19). Later updates: `bash scripts/update.sh`.
-2. Install Livewire, Filament, Tailwind/Alpine (Vite), Pest, Socialite, Spatie packages. Check each one's current docs first. Record versions in `docs/decisions.md`.
+2. Run `bash scripts/install-packages.sh` on the LXC (Filament 5 with Livewire, Socialite, Spatie packages, Pest, Node build). It writes `docs/installed-versions.txt` and pushes. Then copy those versions into `docs/decisions.md`. Original list: install Livewire, Filament, Tailwind/Alpine (Vite), Pest, Socialite, Spatie packages. Check each one's current docs first. Record versions in `docs/decisions.md`.
 3. Add `lang/bn`, `lang/en` and the language switcher.
 4. Update `.env.example` for every new setting.
 
