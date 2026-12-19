@@ -2,7 +2,22 @@
 
 Goal: run Safe Deal on a small container on your own Proxmox while building. Later move to normal hosting with `docs/06-deploy-any-hosting.md`. No code change is needed for the move.
 
-> The Laravel project does not exist in the repo yet. Do this guide after the "Scaffold Laravel" item in `docs/08-roadmap-progress.md` is ticked. Steps 1 to 4 (container and server packages) can be done any time.
+## Quick way (recommended)
+
+After steps 1 and 2 (create the container, create a `deploy` user with sudo), everything else is one script in the repo:
+
+```bash
+su - deploy
+git clone https://github.com/scmsohel/safe-deal.git ~/safe-deal
+cd ~/safe-deal
+bash scripts/setup-server.sh
+```
+
+It installs the packages and Composer, makes `.env`, creates the database (asks for a password once), sets permissions, writes the nginx site, adds the scheduler cron, runs migrations and prints the address to open. It is safe to run again. Options: `--domain example.com`, `--https`, `--no-dev`.
+
+To deploy new code later: `bash scripts/update.sh`.
+
+The manual steps below explain what the script does. Use them only if the script fails.
 
 ## 1. Create the container (Proxmox web page)
 

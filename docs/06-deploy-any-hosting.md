@@ -12,7 +12,7 @@ The code is plain Laravel, so any host that offers PHP, MySQL/MariaDB, SSH or Gi
 
 ## A. VPS (full control)
 
-Follow `docs/05-proxmox-lxc-setup.md` from step 3 on. The container steps do not matter, the rest is the same.
+On an Ubuntu 24.04 VPS, create a `deploy` user with sudo, clone the repo and run `bash scripts/setup-server.sh --domain yourdomain.com --no-dev`. Details in `docs/05-proxmox-lxc-setup.md`. Update later with `bash scripts/update.sh --no-dev`.
 
 ## B. cPanel / shared hosting
 

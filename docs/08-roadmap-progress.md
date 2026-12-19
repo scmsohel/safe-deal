@@ -80,7 +80,7 @@ Laravel 13.48.0 is scaffolded and pushed (commit `f450e97`). Docs and prototypes
 The owner's Proxmox LXC (CT 124, hostname `safe-deal`, Ubuntu 24.04) has nginx, MariaDB, PHP 8.3, Git and Composer installed, and the repo cloned at `/home/deploy/safe-deal` (user `deploy`). Pushing from there uses SSH (`git@github.com:scmsohel/safe-deal.git`). The Claude cloud sandbox cannot reach Packagist, so run `composer` and `npm` on the LXC, not in the sandbox.
 
 **Next person:**
-1. On the LXC finish `docs/05-proxmox-lxc-setup.md` steps 4 to 7: create the MariaDB database, make `.env` (MariaDB `DB_*`, `APP_URL`), `php artisan key:generate`, `php artisan migrate`, nginx server block, permissions, cron.
+1. On the LXC run `git pull && bash scripts/setup-server.sh` (nginx, database, `.env`, permissions, cron, migrate in one go; safe to rerun). Check the site opens in a browser. Later updates: `bash scripts/update.sh`.
 2. Then install Livewire, Filament, Tailwind/Alpine (Vite), Pest, Socialite, Spatie packages. Check each one's current docs first. Record versions in `docs/decisions.md`.
 3. Add `lang/bn`, `lang/en` and the language switcher.
 4. Update `.env.example` for every new setting.

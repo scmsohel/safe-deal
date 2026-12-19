@@ -33,6 +33,7 @@ Read this file fully before touching code. It applies to Claude, ChatGPT, Gemini
 - All user-facing text goes in language files (`lang/bn`, `lang/en`), never hard-coded in views.
 - Respect `prefers-reduced-motion`. Every page needs light and dark mode and must work at 390px width.
 - Check the current Laravel, Filament and Livewire documentation before you write code against them. Versions change. Record the versions you install in `docs/decisions.md`.
+- **Setup and deploy steps live in the repo** (`scripts/` and `docs/05`, `docs/06`), never only in chat. If you tell the owner to run a command, first put it in a script or a doc. When you add something the server needs (a PHP extension, a cron job, a new `.env` setting, a service), also update `scripts/setup-server.sh` and `.env.example`.
 - Small commits with clear messages. Push after every finished piece.
 
 ## Things you must not do
