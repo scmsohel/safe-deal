@@ -17,6 +17,8 @@ It installs the packages and Composer, makes `.env`, creates the database (asks 
 
 To deploy new code later: `bash scripts/update.sh`.
 
+To create the first admin (log in at `/admin`): `php artisan safedeal:make-admin your@email.com`. It asks for a name and a password (8+ characters). Run it again with the same email to make an existing user admin or change the password.
+
 The manual steps below explain what the script does. Use them only if the script fails.
 
 ## 1. Create the container (Proxmox web page)

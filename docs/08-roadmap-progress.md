@@ -20,6 +20,7 @@ Until both are ticked, use test money only.
 
 - [x] Scaffold Laravel in this repo (Laravel 13.48.0, PHP 8.3)
 - [x] Install Tailwind, Alpine, Livewire, Filament, Pest, Socialite, Spatie packages. Versions are in `docs/decisions.md`
+- [x] Admin access: `users.is_admin`, `php artisan safedeal:make-admin`, only admins enter `/admin` (written 2026-12-19, tests in `tests/Feature/AdminAccessTest.php`, not yet run on the server)
 - [ ] `.env.example` with placeholders for DB, Google, Telegram
 - [ ] Language files `lang/bn`, `lang/en` and a language switcher, light and dark mode
 - [x] Site runs on the LXC (CT 124, Laravel 13 welcome page opens in the browser). Setup is `bash scripts/setup-server.sh`
