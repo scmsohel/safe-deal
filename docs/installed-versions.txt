@@ -1,0 +1,25 @@
+Installed on 2026-12-19 (UTC)
+PHP 8.3.6  Node v22.24.0
+fakerphp/faker 1.24.1
+filament/filament 5.12.7
+laravel/framework 13.48.0
+laravel/pail 1.3.0
+laravel/pao 1.1.6
+laravel/pint 1.33.0
+laravel/socialite 5.33.0
+laravel/tinker 3.2.0
+mockery/mockery 1.6.15
+nunomaduro/collision 8.9.6
+pestphp/pest 4.7.8
+pestphp/pest-plugin-laravel 4.1.0
+phpunit/phpunit 12.5.33
+spatie/laravel-activitylog 4.12.3
+spatie/laravel-backup 10.3.3
+spatie/laravel-permission 8.6.5
++-- @laravel/multiplex@0.4.5
++-- @tailwindcss/vite@4.3.5
++-- concurrently@10.1.0
++-- laravel-vite-plugin@3.2.1
++-- tailwindcss@4.3.5
+`-- vite@8.4.4
+
