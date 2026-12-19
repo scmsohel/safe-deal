@@ -88,7 +88,7 @@ sudo chmod -R ug+rwX storage bootstrap/cache
 sudo chmod g+x "$HOME" 2>/dev/null || true
 
 say "7/8 Web server (nginx)"
-PHP_SOCK="$(ls /run/php/php*-fpm.sock | head -1)"
+PHP_SOCK="$(ls /run/php/php[0-9]*-fpm.sock | head -1)"
 PHP_SVC="$(basename "$PHP_SOCK" .sock)"
 sudo tee /etc/nginx/sites-available/safedeal >/dev/null <<NGINX
 server {

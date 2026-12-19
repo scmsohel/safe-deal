@@ -12,5 +12,5 @@ php artisan migrate --force
 php artisan config:cache; php artisan route:cache; php artisan view:cache
 php artisan queue:restart 2>/dev/null || true
 php artisan up
-sudo systemctl reload "$(basename "$(ls /run/php/php*-fpm.sock | head -1)" .sock)" nginx
+sudo systemctl reload "$(basename "$(ls /run/php/php[0-9]*-fpm.sock | head -1)" .sock)" nginx
 echo "Updated."
