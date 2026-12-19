@@ -15,6 +15,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // The site sits behind a reverse proxy or a Cloudflare Tunnel: trust it so https links are built correctly.
         $middleware->trustProxies(at: '*');
 
+        $middleware->alias([
+            'profile.complete' => \App\Http\Middleware\EnsureProfileComplete::class,
+        ]);
+
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
         ]);

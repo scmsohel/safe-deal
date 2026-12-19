@@ -84,5 +84,6 @@ it('keeps the dashboard for logged-in users only', function () {
     $this->get('/dashboard')->assertRedirect();
 
     $user = app(GoogleLoginService::class)->findOrCreate(fakeGoogleUser());
+    $user->forceFill(['profile_completed_at' => now()])->save();
     $this->actingAs($user)->withoutVite()->get('/dashboard')->assertOk()->assertSee('Rahim');
 });

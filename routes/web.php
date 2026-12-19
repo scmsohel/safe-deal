@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -24,5 +25,10 @@ Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name
 Route::post('/logout', [GoogleController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::view('/dashboard', 'account.dashboard')->name('dashboard');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    Route::middleware('profile.complete')->group(function () {
+        Route::view('/dashboard', 'account.dashboard')->name('dashboard');
+    });
 });

@@ -32,6 +32,12 @@
         <p class="mx-auto max-w-6xl px-4 py-2 text-center">{{ __('common.beta_notice') }}</p>
     </div>
 
+    @if (session('status'))
+        <div role="status" class="bg-brand-soft text-fg text-sm">
+            <p class="mx-auto max-w-6xl px-4 py-2 text-center">{{ session('status') }}</p>
+        </div>
+    @endif
+
     @if (session('error'))
         <div role="alert" class="bg-red-100 text-red-900 text-sm dark:bg-red-950 dark:text-red-100">
             <p class="mx-auto max-w-6xl px-4 py-2 text-center">{{ session('error') }}</p>

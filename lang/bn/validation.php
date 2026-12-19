@@ -1,0 +1,29 @@
+<?php
+
+// Bangla messages for the rules we use. Anything missing falls back to English.
+return [
+    'required' => ':attribute দিতে হবে।',
+    'accepted' => ':attribute মানতে হবে।',
+    'unique' => 'এই :attribute আগেই নেওয়া হয়ে গেছে।',
+    'in' => 'সঠিক :attribute বেছে নিন।',
+    'url' => ':attribute সঠিক লিংক হতে হবে।',
+    'min' => ['string' => ':attribute কমপক্ষে :min অক্ষরের হতে হবে।'],
+    'max' => ['string' => ':attribute :max অক্ষরের বেশি হতে পারবে না।'],
+    'regex' => ':attribute সঠিক নয়।',
+
+    'custom' => [
+        'username' => ['regex' => 'ইউজারনেম ইংরেজি ছোট হাতের অক্ষর দিয়ে শুরু হতে হবে। ৩ থেকে ২০ অক্ষর, শুধু অক্ষর, সংখ্যা আর _ চলবে।'],
+        'payout_number' => ['regex' => 'সঠিক মোবাইল নম্বর দিন, যেমন 01712345678।'],
+        'facebook_url' => ['regex' => 'এটা ফেসবুকের লিংক হতে হবে।'],
+        'rules' => ['accepted' => 'চালিয়ে যেতে নিয়মগুলো মেনে নিয়ে টিক দিন।'],
+    ],
+
+    'attributes' => [
+        'name' => 'নাম',
+        'username' => 'ইউজারনেম',
+        'district' => 'জেলা',
+        'facebook_url' => 'ফেসবুক লিংক',
+        'payout_method' => 'মাধ্যম',
+        'payout_number' => 'মোবাইল নম্বর',
+    ],
+];

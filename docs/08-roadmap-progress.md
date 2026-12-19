@@ -27,8 +27,8 @@ Until both are ticked, use test money only.
 
 ## Phase 2: Accounts
 
-- [x] Google login code (Socialite, `GoogleLoginService`, tests in `tests/Feature/GoogleLoginTest.php`), written 2026-12-20. Not yet tried for real: needs a public https address and Google keys, see `docs/09-google-login-setup.md`
-- [ ] Profile completion form
+- [x] Google login (Socialite, `GoogleLoginService`). Real login confirmed working by the owner on 2026-12-20
+- [x] Profile completion form (written 2026-12-20: `ProfileController`, `ProfileRequest`, `EnsureProfileComplete`, tests in `tests/Feature/ProfileTest.php`, not yet run on the server). Old line: Profile completion form
 - [ ] Telegram phone verification (share contact, webhook)
 - [ ] Payout method and number, rules acceptance
 - [ ] Deal limits by account age (settings)
@@ -76,17 +76,16 @@ Until both are ticked, use test money only.
 
 ## Where I stopped
 
-Working on the LXC (CT 124): Laravel 13.48, Filament `/admin` with an admin account, public home page in Bangla and English with light and dark mode. Server setup is `bash scripts/setup-server.sh`, deploy is `bash scripts/update.sh`, first admin is `php artisan safedeal:make-admin EMAIL`, set one `.env` value with `bash scripts/set-env.sh KEY`.
+Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page (Bangla/English, light/dark), Google login works for real (owner tested 2026-12-20). Server setup is `bash scripts/setup-server.sh`, deploy is `bash scripts/update.sh`, first admin is `php artisan safedeal:make-admin EMAIL`, set one `.env` value with `bash scripts/set-env.sh KEY`.
 
-Written but not yet run on the server (2026-12-20): Google login code and its tests, the `/dashboard` placeholder. Next: the owner runs `git pull && bash scripts/update.sh && ./vendor/bin/pest` and sends the output.
+Written but not yet run on the server (2026-12-20): the profile form (`/profile`) and its middleware and tests. Next: the owner runs `git pull && bash scripts/update.sh && ./vendor/bin/pest` and sends the output. Fix any failing test first. Then check `/profile` in a browser, both languages.
 
 **Next person:**
-1. Help the owner do `docs/09-google-login-setup.md` (Cloudflare Tunnel for a public https address, Google OAuth client, keys through `scripts/set-env.sh`). Then check the real login.
-2. Profile completion form (name, username, district, optional Facebook link, payout method and number, rules acceptance). Add the columns in a migration, keep `is_admin` out of mass assignment.
-3. Telegram phone verification (bot, share contact, webhook, `phone` unique, `phone_verified_at`). Needs the owner to create a bot with @BotFather. Explain step by step in Banglish.
-4. Deal limits for new accounts (settings).
-5. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh` is the model). Code without new packages can be pushed from anywhere. PHP tests cannot run in the sandbox (no `vendor/`): ask the owner to run `./vendor/bin/pest` and send the output.
+1. Telegram phone verification: bot, share contact, webhook, `phone` unique, `phone_verified_at`. Needs the owner to create a bot with @BotFather and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` with `scripts/set-env.sh`. Telegram webhooks need the public https address. Explain step by step in Banglish. After this, gate deal creation on `phone_verified_at` and `profile_completed_at`.
+2. Deal limits for new accounts (settings table, Filament settings page).
+3. Then Phase 3: deals and the state machine in `docs/03-deal-state-machine.md`.
+4. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh` is the model). Code without new packages can be pushed from anywhere. PHP tests cannot run in the sandbox (no `vendor/`): ask the owner to run `./vendor/bin/pest` and send the output.
 
-**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist cannot be allowed on the owner's Claude plan.
+**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist cannot be allowed on the owner's Claude plan. The owner does not want a domain recorded in the repo or in memory: do not write it into docs.
 
-**Still to ask the owner:** real Telegram, WhatsApp and Facebook links, which subdomain to use, and the open questions at the bottom of `docs/decisions.md`.
+**Still to ask the owner:** real Telegram, WhatsApp and Facebook links, and the open questions at the bottom of `docs/decisions.md`.
