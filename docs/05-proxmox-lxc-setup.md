@@ -48,7 +48,7 @@ Check the PHP version the installed Laravel needs (`composer.json` after scaffol
 
 ```bash
 sudo apt install -y nginx mariadb-server git unzip curl \
-  php-fpm php-cli php-mysql php-mbstring php-xml php-curl php-zip php-bcmath php-intl php-gd
+  php-fpm php-cli php-mysql php-mbstring php-xml php-curl php-zip php-bcmath php-intl php-gd php-sqlite3
 sudo apt install -y composer   # or install Composer from getcomposer.org if the apt version is too old
 ```
 

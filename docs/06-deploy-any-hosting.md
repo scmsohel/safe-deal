@@ -4,7 +4,7 @@ The code is plain Laravel, so any host that offers PHP, MySQL/MariaDB, SSH or Gi
 
 ## What the host must have
 
-- PHP at the required version, with: mbstring, xml, curl, zip, bcmath, intl, gd, pdo_mysql
+- PHP at the required version, with: mbstring, xml, curl, zip, bcmath, intl, gd, pdo_mysql (and sqlite3 if you run the tests there)
 - MySQL or MariaDB
 - Cron jobs (needed for deadlines)
 - SSH is strongly preferred. Without SSH, build on your computer and upload the files, including `vendor/`.

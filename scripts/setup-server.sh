@@ -47,7 +47,7 @@ get_env() { grep -E "^${1}=" .env | head -1 | cut -d= -f2- || true; }
 say "1/8 Server packages"
 sudo apt-get update -y
 sudo apt-get install -y nginx mariadb-server git unzip curl rsync \
-  php-fpm php-cli php-mysql php-mbstring php-xml php-curl php-zip php-bcmath php-intl php-gd
+  php-fpm php-cli php-mysql php-mbstring php-xml php-curl php-zip php-bcmath php-intl php-gd php-sqlite3
 
 say "2/8 Composer"
 if ! command -v composer >/dev/null; then
