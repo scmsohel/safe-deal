@@ -18,11 +18,11 @@ Until both are ticked, use test money only.
 
 ## Phase 1: Setup
 
-- [ ] Scaffold Laravel in this repo (`composer create-project`, check the latest version and PHP requirement first)
+- [x] Scaffold Laravel in this repo (Laravel 13.48.0, PHP 8.3)
 - [ ] Install Tailwind, Alpine, Livewire, Filament, Pest, Socialite, Spatie packages. Record versions in `docs/decisions.md`
 - [ ] `.env.example` with placeholders for DB, Google, Telegram
 - [ ] Language files `lang/bn`, `lang/en` and a language switcher, light and dark mode
-- [ ] Create the LXC and run the site there (`docs/05-proxmox-lxc-setup.md`)
+- [ ] Run the site on the LXC: nginx, MariaDB, `.env`, migrate (`docs/05-proxmox-lxc-setup.md`, steps 4 to 7). LXC `safe-deal` (CT 124) exists, PHP, Git, Composer installed, repo cloned at `/home/deploy/safe-deal`
 
 ## Phase 2: Accounts
 
@@ -75,12 +75,16 @@ Until both are ticked, use test money only.
 
 ## Where I stopped
 
-All documentation and the three design prototypes are in the repo. No Laravel code exists yet.
+Laravel 13.48.0 is scaffolded and pushed (commit `f450e97`). Docs and prototypes are in place. No Safe Deal feature exists yet.
 
-**Blocked on 2026-12-19:** the Claude cloud sandbox cannot reach `repo.packagist.org` (HTTP 403), so `composer create-project` fails there. Do not try workarounds. Scaffold from a place that can reach Packagist: the owner's Ubuntu LXC (see `docs/05-proxmox-lxc-setup.md`, steps 1 to 3), or any assistant session with Packagist allowed.
+The owner's Proxmox LXC (CT 124, hostname `safe-deal`, Ubuntu 24.04) has nginx, MariaDB, PHP 8.3, Git and Composer installed, and the repo cloned at `/home/deploy/safe-deal` (user `deploy`). Pushing from there uses SSH (`git@github.com:scmsohel/safe-deal.git`). The Claude cloud sandbox cannot reach Packagist, so run `composer` and `npm` on the LXC, not in the sandbox.
 
-**Next person:** start Phase 1. Check the current Laravel docs for the latest version and PHP requirement. In a temp folder run `composer create-project laravel/laravel lvtmp`, then copy its contents into the repo root. Keep `docs/`, `design/`, `CLAUDE.md`, `README.md` and merge `.gitignore` (do not overwrite). Commit and push, then tick the items above.
+**Next person:**
+1. On the LXC finish `docs/05-proxmox-lxc-setup.md` steps 4 to 7: create the MariaDB database, make `.env` (MariaDB `DB_*`, `APP_URL`), `php artisan key:generate`, `php artisan migrate`, nginx server block, permissions, cron.
+2. Then install Livewire, Filament, Tailwind/Alpine (Vite), Pest, Socialite, Spatie packages. Check each one's current docs first. Record versions in `docs/decisions.md`.
+3. Add `lang/bn`, `lang/en` and the language switcher.
+4. Update `.env.example` for every new setting.
 
-**Owner status:** Ubuntu 24.04 chosen over Debian. The owner was creating the LXC on Proxmox (2 cores, 2 GB RAM, 20 GB, unprivileged). Not yet confirmed done.
+**Owner notes:** the Proxmox `local-lvm` thin pool was 97% full and `media` 99% full on 2026-12-19. The first container hit a read-only filesystem after a host restart. Warn the owner before storage runs out.
 
 **Still to ask the owner:** real Telegram, WhatsApp and Facebook links, and the open questions at the bottom of `docs/decisions.md`.

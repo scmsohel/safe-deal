@@ -34,7 +34,8 @@ Build on an Ubuntu LXC on the owner's Proxmox. Move later to a VPS or cPanel. Th
 
 ## Versions installed
 
-(Fill in when the project is scaffolded. Example: Laravel x.y, PHP x.y, Filament x.y, Livewire x.y, Tailwind x.y, MariaDB x.y.)
+- 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.
+- Still to record when installed: Filament, Livewire, Tailwind, Alpine, Pest, Socialite, Spatie packages, MariaDB.
 
 ## Open questions
 
