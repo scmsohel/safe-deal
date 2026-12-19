@@ -13,7 +13,7 @@ abstract class TestCase extends BaseTestCase
      * If the server's config is cached (config:cache), phpunit.xml is ignored and tests
      * would hit the real database. Use `bash scripts/test.sh` which handles that.
      */
-    protected function beforeRefreshingDatabase(): void
+    protected function beforeRefreshingDatabase()
     {
         $default = config('database.default');
 
