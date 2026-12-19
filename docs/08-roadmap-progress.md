@@ -7,7 +7,9 @@ Work on the first unchecked item. Tick items when done. Before you stop, update 
 - [ ] Lawyer consulted about licence and personal-number use (`docs/04-security-and-legal.md`)
 - [ ] Owner confirmed in writing here that real customer money may be used: ______
 
-Until both are ticked, use test money only.
+- [ ] Phone verification built and `SAFEDEAL_REQUIRE_PHONE_VERIFIED=true` (the owner postponed it on 2026-12-20, deals work without it until then)
+
+Until all are ticked, use test money only.
 
 ## Phase 0: Plan and docs
 
@@ -29,7 +31,7 @@ Until both are ticked, use test money only.
 
 - [x] Google login (Socialite, `GoogleLoginService`). Real login confirmed working by the owner on 2026-12-20
 - [x] Profile completion form (written 2026-12-20: `ProfileController`, `ProfileRequest`, `EnsureProfileComplete`, tests in `tests/Feature/ProfileTest.php`, not yet run on the server). Old line: Profile completion form
-- [ ] Telegram phone verification (share contact, webhook)
+- [ ] **Postponed by the owner (2026-12-20)** Telegram phone verification (share contact, webhook)
 - [ ] Payout method and number, rules acceptance
 - [ ] Deal limits by account age (settings)
 
@@ -76,18 +78,19 @@ Until both are ticked, use test money only.
 
 ## Where I stopped
 
-Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page (Bangla/English, light/dark), Google login works for real (owner tested 2026-12-20). Server setup is `bash scripts/setup-server.sh`, deploy is `bash scripts/update.sh`, first admin is `php artisan safedeal:make-admin EMAIL`, set one `.env` value with `bash scripts/set-env.sh KEY`.
+Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page (Bangla/English, light/dark), Google login (real, owner tested), profile form (tests pass). Server setup `bash scripts/setup-server.sh`, deploy `bash scripts/update.sh`, tests `bash scripts/test.sh`, first admin `php artisan safedeal:make-admin EMAIL`, one `.env` value `bash scripts/set-env.sh KEY`.
 
-Written but not yet run on the server (2026-12-20): the profile form (`/profile`) and its middleware and tests. Next: the owner runs `git pull && bash scripts/update.sh && ./vendor/bin/pest` and sends the output. Fix any failing test first. Then check `/profile` in a browser, both languages.
+Written but not yet run on the server (2026-12-20): admin settings (`app/Services/Settings/SettingsService.php`, `app/Filament/Pages/PlatformSettings.php`, migration for `settings`). The Filament page was written from the Filament 5 docs without being run, so expect to fix small things. Next: the owner runs `git pull && bash scripts/test.sh` FIRST (before opening `/admin`, a broken page class can break the panel), sends the output, then `bash scripts/update.sh` and opens `/admin/platform-settings`.
 
-**Next person:**
-1. Telegram phone verification: bot, share contact, webhook, `phone` unique, `phone_verified_at`. Needs the owner to create a bot with @BotFather and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` with `scripts/set-env.sh`. Telegram webhooks need the public https address. Explain step by step in Banglish. After this, gate deal creation on `phone_verified_at` and `profile_completed_at`.
-2. Deal limits for new accounts (settings table, Filament settings page).
-3. Then Phase 3: deals and the state machine in `docs/03-deal-state-machine.md`.
-4. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh` is the model). Code without new packages can be pushed from anywhere. PHP tests cannot run in the sandbox (no `vendor/`): ask the owner to run `bash scripts/test.sh` and send the output.
+**Owner decision 2026-12-20:** phone verification is postponed. Telegram design is ready in mind: user opens `t.me/BOT?start=TOKEN`, bot asks "share contact", webhook checks `contact.user_id == from.id`, normalises `+8801...` to `01...`, stores `phone` (unique), `telegram_id` (unique), `phone_verified_at`. WhatsApp can be added as a second method later (user sends a code to the business number; the sender's number is verified by WhatsApp; free for the first 1,000 service messages a month per Meta pricing, check it again before building). Keep `config('safedeal.require_phone_verified')` in mind when gating deals.
 
-**Test safety (2026-12-20):** the first server test run used plain `pest` with cached config, so tests ran against the real MariaDB (16 failures: CSRF 419 and extra user rows). `migrate:fresh` is blocked in production so nothing was dropped, but always use `bash scripts/test.sh` now. Check the owner's admin and Google logins still work after that run.
+**Next person:** Phase 3, deals.
+1. Migrations: `deals`, `payments` (unique `trx_id`), `payouts`, `deliveries`, `deal_messages`, `deal_events`, `ratings`, `reports`, as drafted in `docs/02-architecture.md`. A deal copies `SettingsService::snapshot($amount)` at creation.
+2. `app/Services/Deals/DealService` with every transition in `docs/03-deal-state-machine.md`, each in a DB transaction, each writing a `deal_events` row, each with Pest tests. Per-user limit: `new_account_deal_max` until the user has `new_account_deals` completed deals, else `deal_max`.
+3. Then the deal pages (create, invite and accept, deal room with chat) and the admin screens (verify payment, payout, dispute).
+4. Spatie activitylog was installed but its migration has not been published or run; do that before relying on `activity()`.
+5. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh` is the model). PHP tests cannot run in the sandbox (no `vendor/`): ask the owner to run `bash scripts/test.sh` and send the output.
 
-**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist cannot be allowed on the owner's Claude plan. The owner does not want a domain recorded in the repo or in memory: do not write it into docs.
+**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist cannot be allowed on the owner's Claude plan. The owner does not want a domain written in the repo or in memory: do not write it into docs.
 
 **Still to ask the owner:** real Telegram, WhatsApp and Facebook links, and the open questions at the bottom of `docs/decisions.md`.

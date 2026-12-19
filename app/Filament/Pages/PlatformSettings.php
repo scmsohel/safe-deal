@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Services\Settings\SettingsService;
+use BackedEnum;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+
+class PlatformSettings extends Page
+{
+    protected string $view = 'filament.pages.platform-settings';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static ?int $navigationSort = 90;
+
+    /** @var array<string, mixed> */
+    public ?array $data = [];
+
+    public static function getNavigationLabel(): string
+    {
+        return __('settings.title');
+    }
+
+    public function getTitle(): string
+    {
+        return __('settings.title');
+    }
+
+    public function mount(): void
+    {
+        $this->form->fill(app(SettingsService::class)->all());
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('data')
+            ->components([
+                Section::make(__('settings.fee_section'))
+                    ->description(__('settings.fee_help'))
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('fee_percent')->label(__('settings.fee_percent'))->numeric()->minValue(0)->maxValue(100)->suffix('%')->required(),
+                        TextInput::make('fee_minimum')->label(__('settings.fee_minimum'))->numeric()->integer()->minValue(0)->suffix('৳')->required(),
+                    ]),
+
+                Section::make(__('settings.limits_section'))
+                    ->description(__('settings.limits_help'))
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('deal_min')->label(__('settings.deal_min'))->numeric()->integer()->minValue(1)->suffix('৳')->required(),
+                        TextInput::make('deal_max')->label(__('settings.deal_max'))->numeric()->integer()->minValue(1)->suffix('৳')->required(),
+                        TextInput::make('new_account_deal_max')->label(__('settings.new_account_deal_max'))->numeric()->integer()->minValue(1)->suffix('৳')->required(),
+                        TextInput::make('new_account_deals')->label(__('settings.new_account_deals'))->numeric()->integer()->minValue(0)->required(),
+                    ]),
+
+                Section::make(__('settings.time_section'))
+                    ->description(__('settings.time_help'))
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make('pay_hours')->label(__('settings.pay_hours'))->numeric()->integer()->minValue(1)->suffix(__('settings.hours'))->required(),
+                        TextInput::make('verify_hours')->label(__('settings.verify_hours'))->numeric()->integer()->minValue(1)->suffix(__('settings.hours'))->required(),
+                        TextInput::make('deliver_hours')->label(__('settings.deliver_hours'))->numeric()->integer()->minValue(1)->suffix(__('settings.hours'))->required(),
+                        TextInput::make('check_hours')->label(__('settings.check_hours'))->numeric()->integer()->minValue(1)->suffix(__('settings.hours'))->required(),
+                        TextInput::make('max_revisions')->label(__('settings.max_revisions'))->numeric()->integer()->minValue(0)->maxValue(5)->required(),
+                    ]),
+
+                Section::make(__('settings.numbers_section'))
+                    ->description(__('settings.numbers_help'))
+                    ->columns(3)
+                    ->schema([
+                        TextInput::make('admin_bkash_number')->label('bKash')->tel()->placeholder('01XXXXXXXXX'),
+                        TextInput::make('admin_nagad_number')->label('Nagad')->tel()->placeholder('01XXXXXXXXX'),
+                        TextInput::make('admin_rocket_number')->label('Rocket')->tel()->placeholder('01XXXXXXXXX'),
+                    ]),
+            ]);
+    }
+
+    public function save(): void
+    {
+        app(SettingsService::class)->update($this->form->getState());
+
+        Notification::make()->title(__('settings.saved'))->success()->send();
+    }
+}

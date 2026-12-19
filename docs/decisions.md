@@ -32,6 +32,10 @@ Bangla by default and English, switchable. English digits always. Everyday Bangl
 
 Build on an Ubuntu LXC on the owner's Proxmox. Move later to a VPS or cPanel. The domain is on Cloudflare DNS only. Cloudflare is not part of the application.
 
+## 2026-12-20 Phone verification postponed
+
+The owner chose to build phone verification later. Deals can work without it for now (`SAFEDEAL_REQUIRE_PHONE_VERIFIED=false`). It is a gate before real money: see `docs/08-roadmap-progress.md`. Telegram first, WhatsApp as a second method.
+
 ## Versions installed
 
 - 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.

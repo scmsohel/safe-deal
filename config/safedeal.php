@@ -15,4 +15,27 @@ return [
 
     // The 64 districts. Names for display are in lang/*/districts.php.
     'districts' => ['Bagerhat', 'Bandarban', 'Barguna', 'Barishal', 'Bhola', 'Bogura', 'Brahmanbaria', 'Chandpur', 'Chapainawabganj', 'Chattogram', 'Chuadanga', 'Cumilla', 'CoxsBazar', 'Dhaka', 'Dinajpur', 'Faridpur', 'Feni', 'Gaibandha', 'Gazipur', 'Gopalganj', 'Habiganj', 'Jamalpur', 'Jashore', 'Jhalokathi', 'Jhenaidah', 'Joypurhat', 'Khagrachhari', 'Khulna', 'Kishoreganj', 'Kurigram', 'Kushtia', 'Lakshmipur', 'Lalmonirhat', 'Madaripur', 'Magura', 'Manikganj', 'Meherpur', 'Moulvibazar', 'Munshiganj', 'Mymensingh', 'Naogaon', 'Narail', 'Narayanganj', 'Narsingdi', 'Natore', 'Netrokona', 'Nilphamari', 'Noakhali', 'Pabna', 'Panchagarh', 'Patuakhali', 'Pirojpur', 'Rajbari', 'Rajshahi', 'Rangamati', 'Rangpur', 'Satkhira', 'Shariatpur', 'Sherpur', 'Sirajganj', 'Sunamganj', 'Sylhet', 'Tangail', 'Thakurgaon'],
+
+    // Phone verification (Telegram/WhatsApp) is not built yet. When it is, set this to true.
+    // It MUST be true before real customers' money is used (docs/04-security-and-legal.md).
+    'require_phone_verified' => env('SAFEDEAL_REQUIRE_PHONE_VERIFIED', false),
+
+    // Admin-editable settings. These are the defaults; saved values live in the `settings` table.
+    // The type of the default decides how a saved value is read back.
+    'settings_defaults' => [
+        'fee_percent' => 0.0,          // launch: 0% fee
+        'fee_minimum' => 0,            // taka, the smallest fee charged when a fee applies
+        'deal_min' => 100,             // taka
+        'deal_max' => 10000,           // taka
+        'new_account_deal_max' => 2000, // taka, limit while a user has few completed deals
+        'new_account_deals' => 3,      // completed deals needed to leave the new-account limit
+        'pay_hours' => 12,             // buyer must pay
+        'verify_hours' => 2,           // admin must verify payment
+        'deliver_hours' => 24,         // seller must deliver
+        'check_hours' => 24,           // buyer must check
+        'max_revisions' => 2,          // fix requests per deal
+        'admin_bkash_number' => '',    // numbers buyers send money to
+        'admin_nagad_number' => '',
+        'admin_rocket_number' => '',
+    ],
 ];

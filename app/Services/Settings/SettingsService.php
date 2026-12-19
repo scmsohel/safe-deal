@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Services\Settings;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
+/**
+ * Admin-editable platform settings (fee, limits, deadlines, admin payment numbers).
+ * Defaults live in config/safedeal.php, saved values in the `settings` table.
+ * New deals copy these values with snapshot(), so later changes never touch running deals.
+ */
+class SettingsService
+{
+    /** @var array<string, string|null>|null */
+    private ?array $stored = null;
+
+    /** @return array<string, int|float|string> */
+    public function all(): array
+    {
+        $result = [];
+
+        foreach ($this->defaults() as $key => $default) {
+            $result[$key] = $this->cast($key, $this->stored()[$key] ?? null, $default);
+        }
+
+        return $result;
+    }
+
+    public function get(string $key): int|float|string
+    {
+        return $this->all()[$key] ?? throw new \InvalidArgumentException("Unknown setting [{$key}]");
+    }
+
+    /**
+     * Validate and save. Unknown keys are ignored.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public function update(array $input): void
+    {
+        $current = $this->all();
+        $input = array_intersect_key($input, $current);
+        // Check the new values together with the ones that stay as they are.
+        $merged = array_merge($current, $input);
+
+        Validator::make($merged, $this->rules())->validate();
+
+        DB::transaction(function () use ($input, $merged) {
+            foreach (array_keys($input) as $key) {
+                DB::table('settings')->updateOrInsert(
+                    ['key' => $key],
+                    ['value' => (string) $merged[$key], 'updated_at' => now()],
+                );
+            }
+        });
+
+        $this->stored = null;
+    }
+
+    /**
+     * Fee in whole taka for a deal amount: the percent fee, but at least fee_minimum.
+     * Integer maths in basis points, rounded to the nearest taka.
+     */
+    public function feeFor(int $amount): int
+    {
+        $basisPoints = (int) round(((float) $this->get('fee_percent')) * 100);
+        $fee = intdiv($amount * $basisPoints + 5000, 10000);
+
+        return max($fee, (int) $this->get('fee_minimum'));
+    }
+
+    /**
+     * The values a new deal copies and keeps for its whole life.
+     *
+     * @return array<string, int>
+     */
+    public function snapshot(int $amount): array
+    {
+        return [
+            'fee_amount' => $this->feeFor($amount),
+            'pay_hours' => (int) $this->get('pay_hours'),
+            'verify_hours' => (int) $this->get('verify_hours'),
+            'deliver_hours' => (int) $this->get('deliver_hours'),
+            'check_hours' => (int) $this->get('check_hours'),
+            'max_revisions' => (int) $this->get('max_revisions'),
+        ];
+    }
+
+    /** @return array<string, array<int, mixed>> */
+    public function rules(): array
+    {
+        $hours = ['required', 'integer', 'min:1', 'max:720'];
+        $number = ['nullable', 'regex:/^01[3-9]\d{8}$/'];
+
+        return [
+            'fee_percent' => ['required', 'numeric', 'min:0', 'max:100'],
+            'fee_minimum' => ['required', 'integer', 'min:0', 'max:10000'],
+            'deal_min' => ['required', 'integer', 'min:1'],
+            'deal_max' => ['required', 'integer', 'gte:deal_min'],
+            'new_account_deal_max' => ['required', 'integer', 'min:1', 'lte:deal_max'],
+            'new_account_deals' => ['required', 'integer', 'min:0', 'max:50'],
+            'pay_hours' => $hours,
+            'verify_hours' => $hours,
+            'deliver_hours' => $hours,
+            'check_hours' => $hours,
+            'max_revisions' => ['required', 'integer', 'min:0', 'max:5'],
+            'admin_bkash_number' => $number,
+            'admin_nagad_number' => $number,
+            'admin_rocket_number' => $number,
+        ];
+    }
+
+    /** @return array<string, int|float|string> */
+    private function defaults(): array
+    {
+        return config('safedeal.settings_defaults');
+    }
+
+    /** @return array<string, string|null> */
+    private function stored(): array
+    {
+        return $this->stored ??= DB::table('settings')->pluck('value', 'key')->all();
+    }
+
+    private function cast(string $key, ?string $value, int|float|string $default): int|float|string
+    {
+        if ($value === null) {
+            return $default;
+        }
+
+        return match (true) {
+            is_int($default) => (int) $value,
+            is_float($default) => (float) $value,
+            default => $value,
+        };
+    }
+}
