@@ -20,7 +20,7 @@ Until both are ticked, use test money only.
 
 - [x] Scaffold Laravel in this repo (Laravel 13.48.0, PHP 8.3)
 - [x] Install Tailwind, Alpine, Livewire, Filament, Pest, Socialite, Spatie packages. Versions are in `docs/decisions.md`
-- [x] Admin access: `users.is_admin`, `php artisan safedeal:make-admin`, only admins enter `/admin` (written 2026-12-19, tests in `tests/Feature/AdminAccessTest.php`, not yet run on the server)
+- [x] Admin access: `users.is_admin`, `php artisan safedeal:make-admin`, only admins enter `/admin` (`/admin` login confirmed working by the owner on 2026-12-19; tests in `tests/Feature/AdminAccessTest.php`)
 - [ ] `.env.example` with placeholders for DB, Google, Telegram
 - [ ] Language files `lang/bn`, `lang/en` and a language switcher, light and dark mode
 - [x] Site runs on the LXC (CT 124, Laravel 13 welcome page opens in the browser). Setup is `bash scripts/setup-server.sh`
@@ -76,16 +76,15 @@ Until both are ticked, use test money only.
 
 ## Where I stopped
 
-Laravel 13.48.0 is scaffolded and pushed (commit `f450e97`). Docs and prototypes are in place. No Safe Deal feature exists yet.
+Done and working on the LXC (CT 124): Laravel 13.48, Filament 5 `/admin` login with an admin account, all Phase 1 packages installed. Server setup is `bash scripts/setup-server.sh`, deploy is `bash scripts/update.sh`, first admin is `php artisan safedeal:make-admin EMAIL`. Pushing from the LXC works over SSH.
 
-The owner's Proxmox LXC (CT 124, hostname `safe-deal`, Ubuntu 24.04) has nginx, MariaDB, PHP 8.3, Git and Composer installed, and the repo cloned at `/home/deploy/safe-deal` (user `deploy`). Pushing from there uses SSH (`git@github.com:scmsohel/safe-deal.git`). The Claude cloud sandbox cannot reach Packagist, so run `composer` and `npm` on the LXC, not in the sandbox.
+**Next person (rest of Phase 1, then Phase 2):**
+1. `.env.example`: add placeholders for Google (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`) and Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`). Set `APP_LOCALE=bn`, `APP_FALLBACK_LOCALE=en`.
+2. Create `lang/bn` and `lang/en`, plus a language switcher (session or cookie based). Digits stay English.
+3. Public layout in Blade + Tailwind with light and dark mode, 390px friendly, tokens from `docs/07-design-system.md`.
+4. Then Phase 2 (Google login). The owner must create a Google OAuth client first and put the keys in `.env` on the server. Explain this to the owner step by step in Banglish.
+5. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package must go through a script run on the LXC (see `scripts/install-packages.sh` as the model). Code that needs no new package can be written and pushed from anywhere, then deployed with `update.sh`. You cannot run PHP tests in the sandbox without `vendor/`: ask the owner to run `./vendor/bin/pest` and send the output.
 
-**Next person:**
-1. The LXC site is up (done 2026-12-19). Later updates: `bash scripts/update.sh`.
-2. Run `bash scripts/install-packages.sh` on the LXC (Filament 5 with Livewire, Socialite, Spatie packages, Pest, Node build). It writes `docs/installed-versions.txt` and pushes. Then copy those versions into `docs/decisions.md`. Original list: install Livewire, Filament, Tailwind/Alpine (Vite), Pest, Socialite, Spatie packages. Check each one's current docs first. Record versions in `docs/decisions.md`.
-3. Add `lang/bn`, `lang/en` and the language switcher.
-4. Update `.env.example` for every new setting.
-
-**Owner notes:** the Proxmox `local-lvm` thin pool was 97% full and `media` 99% full on 2026-12-19. The first container hit a read-only filesystem after a host restart. Warn the owner before storage runs out.
+**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist is not allowed in the owner's Claude plan, so installs go through the LXC.
 
 **Still to ask the owner:** real Telegram, WhatsApp and Facebook links, and the open questions at the bottom of `docs/decisions.md`.
