@@ -19,7 +19,7 @@ Until both are ticked, use test money only.
 ## Phase 1: Setup
 
 - [x] Scaffold Laravel in this repo (Laravel 13.48.0, PHP 8.3)
-- [ ] Install Tailwind, Alpine, Livewire, Filament, Pest, Socialite, Spatie packages. Record versions in `docs/decisions.md`
+- [x] Install Tailwind, Alpine, Livewire, Filament, Pest, Socialite, Spatie packages. Versions are in `docs/decisions.md`
 - [ ] `.env.example` with placeholders for DB, Google, Telegram
 - [ ] Language files `lang/bn`, `lang/en` and a language switcher, light and dark mode
 - [x] Site runs on the LXC (CT 124, Laravel 13 welcome page opens in the browser). Setup is `bash scripts/setup-server.sh`

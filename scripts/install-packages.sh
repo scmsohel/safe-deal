@@ -49,5 +49,5 @@ if [ ${#FAILED[@]} -gt 0 ]; then
   exit 1
 fi
 git add -A
-git commit -m "Install Filament, Socialite, Spatie packages and Pest" && git push || echo "Commit done. Push failed: run 'git push' yourself."
+git commit -m "Install Filament, Socialite, Spatie packages and Pest" && git pull --rebase && git push || echo "Commit done. Push failed: run 'git push' yourself."
 echo "All packages installed. See docs/installed-versions.txt"

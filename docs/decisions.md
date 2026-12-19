@@ -35,7 +35,8 @@ Build on an Ubuntu LXC on the owner's Proxmox. Move later to a VPS or cPanel. Th
 ## Versions installed
 
 - 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.
-- Still to record when installed: Filament, Livewire, Tailwind, Alpine, Pest, Socialite, Spatie packages, MariaDB.
+- 2026-12-19 installed: Filament 5.12.7, Livewire 4.4.13 (comes with Filament; Alpine is bundled inside Livewire), Socialite 5.33.0, spatie/laravel-activitylog 4.12.3, spatie/laravel-permission 8.6.5, spatie/laravel-backup 10.3.3, Pest 4.7.8 (PHPUnit 12.5.33), Tailwind CSS 4.3.5, Vite 8.4.4, Node 22.24.0, MariaDB 10.11.14. Full list: `docs/installed-versions.txt`.
+- Not installed yet: Chart.js (add when the first chart is built).
 
 ## Open questions
 
