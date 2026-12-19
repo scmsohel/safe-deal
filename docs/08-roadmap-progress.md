@@ -27,7 +27,7 @@ Until both are ticked, use test money only.
 
 ## Phase 2: Accounts
 
-- [ ] Google login (Socialite)
+- [x] Google login code (Socialite, `GoogleLoginService`, tests in `tests/Feature/GoogleLoginTest.php`), written 2026-12-20. Not yet tried for real: needs a public https address and Google keys, see `docs/09-google-login-setup.md`
 - [ ] Profile completion form
 - [ ] Telegram phone verification (share contact, webhook)
 - [ ] Payout method and number, rules acceptance
@@ -76,13 +76,17 @@ Until both are ticked, use test money only.
 
 ## Where I stopped
 
-Done and working on the LXC (CT 124): Laravel 13.48, Filament 5 `/admin` login with an admin account, all Phase 1 packages installed. Server setup is `bash scripts/setup-server.sh`, deploy is `bash scripts/update.sh`, first admin is `php artisan safedeal:make-admin EMAIL`. Pushing from the LXC works over SSH.
+Working on the LXC (CT 124): Laravel 13.48, Filament `/admin` with an admin account, public home page in Bangla and English with light and dark mode. Server setup is `bash scripts/setup-server.sh`, deploy is `bash scripts/update.sh`, first admin is `php artisan safedeal:make-admin EMAIL`, set one `.env` value with `bash scripts/set-env.sh KEY`.
 
-**Next person (rest of Phase 1, then Phase 2):**
-1. Check the new public home page in a browser on the LXC (both languages, light and dark, phone width) and run `./vendor/bin/pest`. Fix what is off. The home page so far has only a hero, how-it-works and safety sections. Port the rest of the prototype later (counters from real data, fee calculator, FAQ, contact).
-2. Phase 2 (Google login). The owner must create a Google OAuth client first and put the keys in `.env` on the server. Explain this to the owner step by step in Banglish.
-5. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package must go through a script run on the LXC (see `scripts/install-packages.sh` as the model). Code that needs no new package can be written and pushed from anywhere, then deployed with `update.sh`. You cannot run PHP tests in the sandbox without `vendor/`: ask the owner to run `./vendor/bin/pest` and send the output.
+Written but not yet run on the server (2026-12-20): Google login code and its tests, the `/dashboard` placeholder. Next: the owner runs `git pull && bash scripts/update.sh && ./vendor/bin/pest` and sends the output.
 
-**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist is not allowed in the owner's Claude plan, so installs go through the LXC.
+**Next person:**
+1. Help the owner do `docs/09-google-login-setup.md` (Cloudflare Tunnel for a public https address, Google OAuth client, keys through `scripts/set-env.sh`). Then check the real login.
+2. Profile completion form (name, username, district, optional Facebook link, payout method and number, rules acceptance). Add the columns in a migration, keep `is_admin` out of mass assignment.
+3. Telegram phone verification (bot, share contact, webhook, `phone` unique, `phone_verified_at`). Needs the owner to create a bot with @BotFather. Explain step by step in Banglish.
+4. Deal limits for new accounts (settings).
+5. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh` is the model). Code without new packages can be pushed from anywhere. PHP tests cannot run in the sandbox (no `vendor/`): ask the owner to run `./vendor/bin/pest` and send the output.
 
-**Still to ask the owner:** real Telegram, WhatsApp and Facebook links, and the open questions at the bottom of `docs/decisions.md`.
+**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist cannot be allowed on the owner's Claude plan.
+
+**Still to ask the owner:** real Telegram, WhatsApp and Facebook links, which subdomain to use, and the open questions at the bottom of `docs/decisions.md`.

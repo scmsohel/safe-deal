@@ -32,6 +32,12 @@
         <p class="mx-auto max-w-6xl px-4 py-2 text-center">{{ __('common.beta_notice') }}</p>
     </div>
 
+    @if (session('error'))
+        <div role="alert" class="bg-red-100 text-red-900 text-sm dark:bg-red-950 dark:text-red-100">
+            <p class="mx-auto max-w-6xl px-4 py-2 text-center">{{ session('error') }}</p>
+        </div>
+    @endif
+
     <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
         <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
             <a href="{{ route('home') }}" class="flex items-center gap-2 font-head text-lg font-bold">
@@ -63,6 +69,20 @@
                     <svg x-show="!dark" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.800A9 9 0 1111.200 3a7 7 0 009.800 9.800z"/></svg>
                     <svg x-show="dark" x-cloak class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
                 </button>
+
+                @auth
+                    <a href="{{ route('dashboard') }}" class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg sm:inline-block">{{ __('account.dashboard') }}</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('account.logout') }}</button>
+                    </form>
+                @else
+                    @if (config('services.google.client_id'))
+                        <a href="{{ route('login') }}" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('account.login_google') }}</a>
+                    @else
+                        <span class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted sm:inline-block">{{ __('common.login_soon') }}</span>
+                    @endif
+                @endauth
 
                 <button type="button" @click="open = !open" :aria-expanded="open" aria-label="{{ __('common.menu') }}"
                         class="grid size-9 place-items-center rounded-lg border border-line text-muted md:hidden">
