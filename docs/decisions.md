@@ -1,0 +1,46 @@
+# Decisions log
+
+Add new entries at the bottom. Do not rewrite old ones. If you change a locked decision, write why here first.
+
+## 2026-12 Stack: Laravel
+
+Laravel (PHP) with Blade, Tailwind, Alpine, Livewire, Filament, Chart.js, MySQL/MariaDB.
+
+Why: Filament gives a complete admin panel for free. Laravel has built-in security (CSRF, validation, hashing, policies), database transactions for money logic, a scheduler for deadlines, and a Socialite package for Google login. It runs on any cPanel or VPS host, which makes the later move from Proxmox simple. One codebase, no separate API server.
+
+Rejected: Node.js/TypeScript (more parts to build and host), React/Vue single-page app (doubles the codebase and loses Filament), Docker (not needed), GSAP, Reverb and ECharts (can be added later if needed).
+
+## 2026-12 Payments: manual first
+
+The buyer sends money to the admin's number and submits the TrxID. The admin verifies and pays out by hand. A payment gateway is a later module.
+
+Legal risk is serious. See `docs/04-security-and-legal.md`. Real customer money needs the owner's written confirmation in the roadmap.
+
+## 2026-12 Accounts: Google login, Telegram phone check, no NID
+
+Both buyer and seller must be verified. Free verification through Telegram "share contact". WhatsApp as a second option later.
+
+## 2026-12 Launch fee: 0%, changeable
+
+The admin can change the fee percent, minimum fee, limits and all deadlines. Values are copied onto each deal when it is created.
+
+## 2026-12 Languages
+
+Bangla by default and English, switchable. English digits always. Everyday Bangla with "আপনি".
+
+## 2026-12 Hosting
+
+Build on an Ubuntu LXC on the owner's Proxmox. Move later to a VPS or cPanel. The domain is on Cloudflare DNS only. Cloudflare is not part of the application.
+
+## Versions installed
+
+(Fill in when the project is scaffolded. Example: Laravel x.y, PHP x.y, Filament x.y, Livewire x.y, Tailwind x.y, MariaDB x.y.)
+
+## Open questions
+
+- How long an invitation stays valid
+- Who pays send-money and cash-out charges on payouts
+- Account recovery if a user loses their Google account or phone
+- Money stored as taka integer or poisha
+- Real contact links (Telegram, WhatsApp, Facebook) and the owner's photos
+- Lawyer's advice on licence and the personal-number question
