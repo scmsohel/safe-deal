@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ $title ?? __('common.site_name') }}</title>
+    <meta name="description" content="{{ $description ?? __('home.meta_description') }}">
+
+    {{-- Set dark mode before first paint so the page does not flash white. --}}
+    <script>
+        try {
+            var t = localStorage.getItem('theme');
+            if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+        } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+</head>
+<body class="min-h-dvh bg-bg text-fg antialiased flex flex-col">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-brand-fg">
+        {{ __('common.skip_to_content') }}
+    </a>
+
+    <div class="bg-accent-soft text-fg text-sm">
+        <p class="mx-auto max-w-6xl px-4 py-2 text-center">{{ __('common.beta_notice') }}</p>
+    </div>
+
+    <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+        <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 font-head text-lg font-bold">
+                <span class="grid size-9 place-items-center rounded-lg bg-brand text-brand-fg" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+                </span>
+                {{ __('common.site_name') }}
+            </a>
+
+            <nav class="hidden items-center gap-6 text-sm md:flex" aria-label="Main">
+                <a href="#how" class="text-muted hover:text-fg">{{ __('common.nav_how') }}</a>
+                <a href="#safety" class="text-muted hover:text-fg">{{ __('common.nav_safety') }}</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <div class="flex rounded-lg border border-line p-0.5 text-sm" role="group" aria-label="{{ __('common.language') }}">
+                    @foreach (config('safedeal.locales') as $code => $name)
+                        <a href="{{ route('lang', $code) }}"
+                           @if ($code === app()->getLocale()) aria-current="true" @endif
+                           class="rounded-md px-2.5 py-1 {{ $code === app()->getLocale() ? 'bg-brand text-brand-fg' : 'text-muted hover:text-fg' }}">{{ $name }}</a>
+                    @endforeach
+                </div>
+
+                <button type="button"
+                        x-data="{ dark: document.documentElement.classList.contains('dark') }"
+                        @click="dark = !dark; document.documentElement.classList.toggle('dark', dark); try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch (e) {}"
+                        :aria-label="dark ? @js(__('common.theme_light')) : @js(__('common.theme_dark'))"
+                        class="grid size-9 place-items-center rounded-lg border border-line text-muted hover:text-fg">
+                    <svg x-show="!dark" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.800A9 9 0 1111.200 3a7 7 0 009.800 9.800z"/></svg>
+                    <svg x-show="dark" x-cloak class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
+                </button>
+
+                <button type="button" @click="open = !open" :aria-expanded="open" aria-label="{{ __('common.menu') }}"
+                        class="grid size-9 place-items-center rounded-lg border border-line text-muted md:hidden">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <nav x-show="open" x-cloak @click="open = false" class="border-t border-line px-4 py-3 text-sm md:hidden" aria-label="Mobile">
+            <a href="#how" class="block py-2 text-muted hover:text-fg">{{ __('common.nav_how') }}</a>
+            <a href="#safety" class="block py-2 text-muted hover:text-fg">{{ __('common.nav_safety') }}</a>
+        </nav>
+    </header>
+
+    <main id="main" class="flex-1">
+        {{ $slot }}
+    </main>
+
+    <footer class="border-t border-line">
+        <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+            <p>{{ __('common.footer_note') }}</p>
+            <p>&copy; {{ date('Y') }} {{ __('common.site_name') }}. {{ __('common.rights') }}.</p>
+        </div>
+    </footer>
+
+    @livewireScripts
+</body>
+</html>

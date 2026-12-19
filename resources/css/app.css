@@ -1,9 +1,84 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* Design tokens: docs/07-design-system.md. Every colour is a variable, light and dark. */
+:root {
+    --bg: #f5faf7;
+    --surface: #ffffff;
+    --fg: #0e1a2f;
+    --muted: #51607a;
+    --line: #dbe7e0;
+    --brand: #07805a;
+    --brand-fg: #ffffff;
+    --brand-soft: #e3f4ec;
+    --accent: #f59e0b;
+    --accent-soft: #fef3d6;
+    --font-body: 'Inter', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    --font-head: 'Plus Jakarta Sans', 'Hind Siliguri', ui-sans-serif, system-ui, sans-serif;
+    color-scheme: light;
+}
+
+.dark {
+    --bg: #0a1511;
+    --surface: #102019;
+    --fg: #e8f1ec;
+    --muted: #9bb0a6;
+    --line: #1f352b;
+    --brand: #3ddc97;
+    --brand-fg: #06281b;
+    --brand-soft: #123226;
+    --accent: #f59e0b;
+    --accent-soft: #33260a;
+    color-scheme: dark;
+}
+
+html[lang='bn'] {
+    --font-body: 'Hind Siliguri', 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-head: 'Hind Siliguri', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme inline {
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-fg: var(--fg);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+    --color-brand: var(--brand);
+    --color-brand-fg: var(--brand-fg);
+    --color-brand-soft: var(--brand-soft);
+    --color-accent: var(--accent);
+    --color-accent-soft: var(--accent-soft);
+}
+
+@layer base {
+    body {
+        font-family: var(--font-body);
+    }
+
+    h1, h2, h3, .font-head {
+        font-family: var(--font-head);
+        text-wrap: balance;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

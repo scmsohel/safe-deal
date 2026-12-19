@@ -21,8 +21,8 @@ Until both are ticked, use test money only.
 - [x] Scaffold Laravel in this repo (Laravel 13.48.0, PHP 8.3)
 - [x] Install Tailwind, Alpine, Livewire, Filament, Pest, Socialite, Spatie packages. Versions are in `docs/decisions.md`
 - [x] Admin access: `users.is_admin`, `php artisan safedeal:make-admin`, only admins enter `/admin` (`/admin` login confirmed working by the owner on 2026-12-19; tests in `tests/Feature/AdminAccessTest.php`)
-- [ ] `.env.example` with placeholders for DB, Google, Telegram
-- [ ] Language files `lang/bn`, `lang/en` and a language switcher, light and dark mode
+- [x] `.env.example` with placeholders for DB, Google, Telegram
+- [x] Language files `lang/bn`, `lang/en`, language switcher, light and dark mode, public layout and home page (written 2026-12-19, needs `update.sh` and a look in the browser; tests in `tests/Feature/LanguageTest.php`)
 - [x] Site runs on the LXC (CT 124, Laravel 13 welcome page opens in the browser). Setup is `bash scripts/setup-server.sh`
 
 ## Phase 2: Accounts
@@ -79,10 +79,8 @@ Until both are ticked, use test money only.
 Done and working on the LXC (CT 124): Laravel 13.48, Filament 5 `/admin` login with an admin account, all Phase 1 packages installed. Server setup is `bash scripts/setup-server.sh`, deploy is `bash scripts/update.sh`, first admin is `php artisan safedeal:make-admin EMAIL`. Pushing from the LXC works over SSH.
 
 **Next person (rest of Phase 1, then Phase 2):**
-1. `.env.example`: add placeholders for Google (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`) and Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`). Set `APP_LOCALE=bn`, `APP_FALLBACK_LOCALE=en`.
-2. Create `lang/bn` and `lang/en`, plus a language switcher (session or cookie based). Digits stay English.
-3. Public layout in Blade + Tailwind with light and dark mode, 390px friendly, tokens from `docs/07-design-system.md`.
-4. Then Phase 2 (Google login). The owner must create a Google OAuth client first and put the keys in `.env` on the server. Explain this to the owner step by step in Banglish.
+1. Check the new public home page in a browser on the LXC (both languages, light and dark, phone width) and run `./vendor/bin/pest`. Fix what is off. The home page so far has only a hero, how-it-works and safety sections. Port the rest of the prototype later (counters from real data, fee calculator, FAQ, contact).
+2. Phase 2 (Google login). The owner must create a Google OAuth client first and put the keys in `.env` on the server. Explain this to the owner step by step in Banglish.
 5. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package must go through a script run on the LXC (see `scripts/install-packages.sh` as the model). Code that needs no new package can be written and pushed from anywhere, then deployed with `update.sh`. You cannot run PHP tests in the sandbox without `vendor/`: ask the owner to run `./vendor/bin/pest` and send the output.
 
 **Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist is not allowed in the owner's Claude plan, so installs go through the LXC.
