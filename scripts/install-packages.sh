@@ -20,7 +20,7 @@ req laravel/socialite
 req spatie/laravel-activitylog spatie/laravel-permission spatie/laravel-backup
 # Tests
 req --dev pestphp/pest pestphp/pest-plugin-laravel -W
-[ -f tests/Pest.php ] || ./vendor/bin/pest --init --no-interaction || true
+[ -f tests/Pest.php ] || { echo no | ./vendor/bin/pest --init || true; }
 
 # Node (only needed to build CSS and JS)
 if ! command -v node >/dev/null; then
