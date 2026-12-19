@@ -22,7 +22,7 @@ Until both are ticked, use test money only.
 - [ ] Install Tailwind, Alpine, Livewire, Filament, Pest, Socialite, Spatie packages. Record versions in `docs/decisions.md`
 - [ ] `.env.example` with placeholders for DB, Google, Telegram
 - [ ] Language files `lang/bn`, `lang/en` and a language switcher, light and dark mode
-- [ ] Run the site on the LXC: nginx, MariaDB, `.env`, migrate (`docs/05-proxmox-lxc-setup.md`, steps 4 to 7). LXC `safe-deal` (CT 124) exists, PHP, Git, Composer installed, repo cloned at `/home/deploy/safe-deal`
+- [x] Site runs on the LXC (CT 124, Laravel 13 welcome page opens in the browser). Setup is `bash scripts/setup-server.sh`
 
 ## Phase 2: Accounts
 
@@ -80,8 +80,8 @@ Laravel 13.48.0 is scaffolded and pushed (commit `f450e97`). Docs and prototypes
 The owner's Proxmox LXC (CT 124, hostname `safe-deal`, Ubuntu 24.04) has nginx, MariaDB, PHP 8.3, Git and Composer installed, and the repo cloned at `/home/deploy/safe-deal` (user `deploy`). Pushing from there uses SSH (`git@github.com:scmsohel/safe-deal.git`). The Claude cloud sandbox cannot reach Packagist, so run `composer` and `npm` on the LXC, not in the sandbox.
 
 **Next person:**
-1. On the LXC run `git pull && bash scripts/setup-server.sh` (nginx, database, `.env`, permissions, cron, migrate in one go; safe to rerun). Check the site opens in a browser. Later updates: `bash scripts/update.sh`.
-2. Then install Livewire, Filament, Tailwind/Alpine (Vite), Pest, Socialite, Spatie packages. Check each one's current docs first. Record versions in `docs/decisions.md`.
+1. The LXC site is up (done 2026-12-19). Later updates: `bash scripts/update.sh`.
+2. Install Livewire, Filament, Tailwind/Alpine (Vite), Pest, Socialite, Spatie packages. Check each one's current docs first. Record versions in `docs/decisions.md`.
 3. Add `lang/bn`, `lang/en` and the language switcher.
 4. Update `.env.example` for every new setting.
 
