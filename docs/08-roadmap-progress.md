@@ -77,6 +77,10 @@ Until both are ticked, use test money only.
 
 All documentation and the three design prototypes are in the repo. No Laravel code exists yet.
 
-**Next person:** start Phase 1. Check the current Laravel docs for the latest version and PHP requirement. Scaffold the project in the repo root, being careful not to delete `docs/`, `design/`, `CLAUDE.md` or `README.md` (create it in a temp folder and copy the files over if needed). Commit and push, then tick the items above.
+**Blocked on 2026-12-19:** the Claude cloud sandbox cannot reach `repo.packagist.org` (HTTP 403), so `composer create-project` fails there. Do not try workarounds. Scaffold from a place that can reach Packagist: the owner's Ubuntu LXC (see `docs/05-proxmox-lxc-setup.md`, steps 1 to 3), or any assistant session with Packagist allowed.
 
-**Still to ask the owner:** does an Ubuntu LXC already exist on the Proxmox? Real Telegram, WhatsApp and Facebook links? The open questions at the bottom of `docs/decisions.md`.
+**Next person:** start Phase 1. Check the current Laravel docs for the latest version and PHP requirement. In a temp folder run `composer create-project laravel/laravel lvtmp`, then copy its contents into the repo root. Keep `docs/`, `design/`, `CLAUDE.md`, `README.md` and merge `.gitignore` (do not overwrite). Commit and push, then tick the items above.
+
+**Owner status:** Ubuntu 24.04 chosen over Debian. The owner was creating the LXC on Proxmox (2 cores, 2 GB RAM, 20 GB, unprivileged). Not yet confirmed done.
+
+**Still to ask the owner:** real Telegram, WhatsApp and Facebook links, and the open questions at the bottom of `docs/decisions.md`.
