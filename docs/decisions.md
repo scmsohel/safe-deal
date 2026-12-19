@@ -32,10 +32,6 @@ Bangla by default and English, switchable. English digits always. Everyday Bangl
 
 Build on an Ubuntu LXC on the owner's Proxmox. Move later to a VPS or cPanel. The domain is on Cloudflare DNS only. Cloudflare is not part of the application.
 
-## 2026-12-20 Test address
-
-The site is reached at `https://safedeal.schome.my.id` (domain `schome.my.id` is on Cloudflare DNS) through a Cloudflare Tunnel from the LXC. Google login redirect: `https://safedeal.schome.my.id/auth/google/callback`.
-
 ## Versions installed
 
 - 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.
