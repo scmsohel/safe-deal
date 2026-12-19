@@ -84,7 +84,9 @@ Written but not yet run on the server (2026-12-20): the profile form (`/profile`
 1. Telegram phone verification: bot, share contact, webhook, `phone` unique, `phone_verified_at`. Needs the owner to create a bot with @BotFather and set `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET` with `scripts/set-env.sh`. Telegram webhooks need the public https address. Explain step by step in Banglish. After this, gate deal creation on `phone_verified_at` and `profile_completed_at`.
 2. Deal limits for new accounts (settings table, Filament settings page).
 3. Then Phase 3: deals and the state machine in `docs/03-deal-state-machine.md`.
-4. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh` is the model). Code without new packages can be pushed from anywhere. PHP tests cannot run in the sandbox (no `vendor/`): ask the owner to run `./vendor/bin/pest` and send the output.
+4. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh` is the model). Code without new packages can be pushed from anywhere. PHP tests cannot run in the sandbox (no `vendor/`): ask the owner to run `bash scripts/test.sh` and send the output.
+
+**Test safety (2026-12-20):** the first server test run used plain `pest` with cached config, so tests ran against the real MariaDB (16 failures: CSRF 419 and extra user rows). `migrate:fresh` is blocked in production so nothing was dropped, but always use `bash scripts/test.sh` now. Check the owner's admin and Google logins still work after that run.
 
 **Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist cannot be allowed on the owner's Claude plan. The owner does not want a domain recorded in the repo or in memory: do not write it into docs.
 

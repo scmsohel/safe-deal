@@ -34,6 +34,7 @@ Read this file fully before touching code. It applies to Claude, ChatGPT, Gemini
 - Respect `prefers-reduced-motion`. Every page needs light and dark mode and must work at 390px width.
 - Check the current Laravel, Filament and Livewire documentation before you write code against them. Versions change. Record the versions you install in `docs/decisions.md`.
 - **Setup and deploy steps live in the repo** (`scripts/` and `docs/05`, `docs/06`), never only in chat. If you tell the owner to run a command, first put it in a script or a doc. When you add something the server needs (a PHP extension, a cron job, a new `.env` setting, a service), also update `scripts/setup-server.sh` and `.env.example`.
+- **Run tests only with `bash scripts/test.sh` on a server.** Plain `./vendor/bin/pest` with cached config can hit the real database. `tests/TestCase.php` refuses to run unless the in-memory test database is in use.
 - Small commits with clear messages. Push after every finished piece.
 
 ## Things you must not do
