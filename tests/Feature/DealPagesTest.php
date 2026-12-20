@@ -30,7 +30,7 @@ function dealForm(array $over = []): array
 
 function openDeal(User $creator, string $role = 'buyer'): Deal
 {
-    return app(DealService::class)->create($creator, $role, dealForm() + ['amount' => 1500]);
+    return app(DealService::class)->create($creator, $role, array_merge(dealForm(), ['amount' => 1500]));
 }
 
 // dealIn() comes from DealServiceTest.php, so run the whole suite (bash scripts/test.sh).
