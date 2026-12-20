@@ -42,4 +42,5 @@
             </ul>
         @endif
     </section>
+    <x-auto-refresh :url="route('deals.pulse')" />
 </x-layouts.app>

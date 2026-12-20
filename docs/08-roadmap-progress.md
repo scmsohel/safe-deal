@@ -84,6 +84,8 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 
 **Done 2026-12-20 (deal pages):** `app/Http/Controllers/DealController.php` (thin, calls `DealService`), routes in `routes/web.php` (`/deals`, `/deals/new`, `/d/{code}`, `/d/{code}/edit`, `POST /d/{code}/{action}`), views in `resources/views/deals/` and `components/deals/`, texts in `lang/{bn,en}/room.php`, tests in `tests/Feature/DealPagesTest.php`. Admins do verify, payout, refund, dispute decision, release, extend and cancel inside the same deal page (admin tools). Written without running (no `vendor/` in the sandbox).
 
+**2026-12-20 later:** the owner tried the flow and said it is fine, but pages did not update by themselves. Added auto refresh: `GET /d/{code}/pulse` and `GET /deals/pulse` return a small version hash, and `resources/views/components/auto-refresh.blade.php` polls every 8 seconds, reloads the page when the hash changes, and shows a "refresh" bar instead if the user is typing. This is polling, not push. Instant chat (Reverb) stays in "Later". Also added "your turn" marks in the deal list (`Deal::needsAction`).
+
 **Next person:**
 1. Ask the owner to run `git pull && bash scripts/test.sh` and send the output. Fix failing tests first (the pages are new; Blade errors are possible). Then `bash scripts/update.sh` (builds Tailwind for the new classes). Then the owner sets the admin payment numbers at `/admin/platform-settings`, and tries a full test-money deal with two Google accounts.
 2. Look at the pages in the browser at 390px width, light and dark, Bangla and English. Fix anything ugly.

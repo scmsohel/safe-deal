@@ -8,6 +8,7 @@ use App\Models\Deal;
 use App\Services\Deals\DealService;
 use App\Services\Settings\SettingsService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -41,6 +42,35 @@ class DealController extends Controller
         $deals = $query->latest('id')->limit(100)->get();
 
         return view('deals.index', ['deals' => $deals]);
+    }
+
+    /** Tiny "did anything change?" answer for the list page. The page reloads itself when it changes. */
+    public function indexPulse(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $query = Deal::query()->select(['id', 'state', 'updated_at']);
+        if (! $user->is_admin) {
+            $query->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id));
+        }
+        $rows = $query->latest('id')->limit(100)->get()->map(fn ($d) => $d->id.':'.$d->state->value.':'.$d->updated_at?->timestamp);
+
+        return response()->json(['v' => md5($rows->implode(','))])->header('Cache-Control', 'no-store');
+    }
+
+    /** Same idea for one deal: state, deadline, chat, deliveries, history and ratings. */
+    public function pulse(Request $request, Deal $deal): JsonResponse
+    {
+        $user = $request->user();
+        if ($deal->roleOf($user) === null) {
+            abort_unless($deal->state === DealState::Invite && $user->id !== $deal->creator_id, 404);
+        }
+
+        $v = md5(implode('|', [
+            $deal->state->value, $deal->updated_at?->timestamp, $deal->due_at?->timestamp,
+            $deal->messages()->max('id'), $deal->deliveries()->max('id'), $deal->events()->max('id'), $deal->ratings()->count(),
+        ]));
+
+        return response()->json(['v' => $v])->header('Cache-Control', 'no-store');
     }
 
     public function create(): View

@@ -34,9 +34,11 @@ Route::middleware('auth')->group(function () {
 
         // Deals. {deal:code} is the random code in the invitation link, never the numeric id.
         Route::get('/deals', [DealController::class, 'index'])->name('deals.index');
+        Route::get('/deals/pulse', [DealController::class, 'indexPulse'])->middleware('throttle:60,1')->name('deals.pulse');
         Route::get('/deals/new', [DealController::class, 'create'])->name('deals.create');
         Route::post('/deals', [DealController::class, 'store'])->middleware('throttle:20,1')->name('deals.store');
         Route::get('/d/{deal:code}', [DealController::class, 'show'])->name('deals.show');
+        Route::get('/d/{deal:code}/pulse', [DealController::class, 'pulse'])->middleware('throttle:60,1')->name('deals.deal-pulse');
         Route::get('/d/{deal:code}/edit', [DealController::class, 'edit'])->name('deals.edit');
         Route::put('/d/{deal:code}', [DealController::class, 'update'])->middleware('throttle:20,1')->name('deals.update');
         Route::post('/d/{deal:code}/{action}', [DealController::class, 'act'])->middleware('throttle:60,1')->name('deals.act');

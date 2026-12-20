@@ -158,4 +158,5 @@
             @endif
         @endunless
     </section>
+    <x-auto-refresh :url="route('deals.deal-pulse', $deal->code)" />
 </x-layouts.app>

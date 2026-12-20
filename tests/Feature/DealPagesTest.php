@@ -230,3 +230,42 @@ it('marks the deals where it is my turn in the list', function () {
     $this->withoutVite()->actingAs($buyer)->get('/deals')->assertSee(__('room.your_turn'));
     $this->actingAs($seller)->get('/deals')->assertDontSee(__('room.your_turn'));
 });
+
+it('gives a pulse that changes when the deal changes', function () {
+    [$deal, $buyer, $seller] = dealIn(DealState::Deliver);
+    $url = "/d/{$deal->code}/pulse";
+
+    $a = $this->actingAs($buyer)->get($url)->assertOk()->json('v');
+    expect($this->get($url)->json('v'))->toBe($a);
+
+    app(DealService::class)->postMessage($deal, $seller, 'Working on it');
+    $b = $this->get($url)->json('v');
+    expect($b)->not->toBe($a);
+
+    app(DealService::class)->deliver($deal, $seller, 'Done');
+    expect($this->get($url)->json('v'))->not->toBe($b);
+});
+
+it('keeps the pulse private', function () {
+    [$deal] = dealIn(DealState::Deliver);
+
+    $this->get("/d/{$deal->code}/pulse")->assertRedirect();
+    $this->actingAs(member())->get("/d/{$deal->code}/pulse")->assertNotFound();
+});
+
+it('gives the list a pulse that changes when one of my deals changes', function () {
+    [$deal, $buyer, $seller] = dealIn(DealState::Check);
+
+    $a = $this->actingAs($buyer)->get('/deals/pulse')->assertOk()->json('v');
+    $this->travel(5)->seconds();
+    app(DealService::class)->confirmReceived($deal, $buyer);
+
+    expect($this->get('/deals/pulse')->json('v'))->not->toBe($a);
+});
+
+it('puts the auto refresh script on the deal and list pages', function () {
+    [$deal, $buyer] = dealIn(DealState::Pay);
+
+    $this->withoutVite()->actingAs($buyer)->get("/d/{$deal->code}")->assertSee("/d/{$deal->code}/pulse", false)->assertSee('id="live-bar"', false);
+    $this->get('/deals')->assertSee('/deals/pulse', false);
+});
