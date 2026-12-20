@@ -11,6 +11,11 @@ class DealMessage extends Model
     protected $guarded = [];
 
 
+    protected static function booted(): void
+    {
+        static::created(fn (self $m) => \App\Broadcasting\DealBroadcaster::notify($m->deal));
+    }
+
     protected function casts(): array
     {
         return [];

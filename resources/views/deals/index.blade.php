@@ -42,5 +42,5 @@
             </ul>
         @endif
     </section>
-    <x-auto-refresh :url="route('deals.pulse')" />
+    <x-auto-refresh :url="route('deals.pulse')" :version="$version" :channels="array_merge(['user.'.auth()->id()], auth()->user()->is_admin ? ['admins'] : [])" />
 </x-layouts.app>

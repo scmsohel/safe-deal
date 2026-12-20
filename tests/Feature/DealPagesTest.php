@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Deals\DealService;
 use App\Services\Settings\SettingsService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Event;
 
 uses(RefreshDatabase::class);
 
@@ -268,4 +269,73 @@ it('puts the auto refresh script on the deal and list pages', function () {
 
     $this->withoutVite()->actingAs($buyer)->get("/d/{$deal->code}")->assertSee("/d/{$deal->code}/pulse", false)->assertSee('id="live-bar"', false)->assertSee('id="live-content"', false);
     $this->get('/deals')->assertSee('/deals/pulse', false);
+});
+
+// ---------------------------------------------------------------- real-time (Reverb)
+
+it('names the channels and sends no private data in the event', function () {
+    $event = new \App\Events\DealUpdated('abc123', [7, 9]);
+
+    expect(collect($event->broadcastOn())->map(fn ($c) => $c->name)->all())
+        ->toBe(['private-deal.abc123', 'private-admins', 'private-user.7', 'private-user.9'])
+        ->and($event->broadcastAs())->toBe('deal.updated')
+        ->and($event->broadcastWith())->toBe([]);
+});
+
+it('lets only the people of a deal, the admin, or an invited stranger listen to its channel', function () {
+    [$deal, $buyer, $seller, $admin] = dealIn(DealState::Pay);
+    $stranger = member();
+
+    foreach ([$buyer, $seller, $admin] as $u) {
+        expect(\App\Broadcasting\DealBroadcaster::canListen($u, $deal->code))->toBeTrue();
+    }
+    expect(\App\Broadcasting\DealBroadcaster::canListen($stranger, $deal->code))->toBeFalse()
+        ->and(\App\Broadcasting\DealBroadcaster::canListen($stranger, 'nosuchcode'))->toBeFalse();
+
+    $invite = openDeal(member());
+    expect(\App\Broadcasting\DealBroadcaster::canListen($stranger, $invite->code))->toBeTrue()
+        ->and(\App\Broadcasting\DealBroadcaster::canListen($invite->creator, $invite->code))->toBeTrue();
+});
+
+it('broadcasts when a message or a state change is saved, and only when Reverb is on', function () {
+    [$deal, $buyer, $seller] = dealIn(DealState::Deliver);
+
+    Event::fake([\App\Events\DealUpdated::class]);
+    app(DealService::class)->postMessage($deal, $buyer, 'quiet');
+    Event::assertNotDispatched(\App\Events\DealUpdated::class);
+
+    config(['broadcasting.default' => 'reverb']);
+    app(DealService::class)->postMessage($deal, $buyer, 'loud');
+    app(DealService::class)->deliver($deal, $seller, 'Here');
+
+    Event::assertDispatched(\App\Events\DealUpdated::class, fn ($e) => $e->code === $deal->code && $e->userIds === [$buyer->id, $seller->id]);
+    Event::assertDispatchedTimes(\App\Events\DealUpdated::class, 2); // one for the message, one for the delivery history row
+});
+
+it('never lets a broken real-time server stop a deal action', function () {
+    [$deal, $buyer] = dealIn(DealState::Deliver);
+
+    // Reverb is "on" but not configured or not running: sending fails, the action must still work.
+    config(['broadcasting.default' => 'reverb']);
+    Event::listen(\App\Events\DealUpdated::class, fn () => throw new RuntimeException('Reverb is down'));
+
+    app(DealService::class)->postMessage($deal, $buyer, 'still saved');
+    expect($deal->messages()->count())->toBe(1);
+});
+
+it('adds the Reverb key to the page only when real-time is on', function () {
+    $buyer = member();
+    $deal = openDeal($buyer);
+
+    $this->withoutVite()->actingAs($buyer)->get('/deals')->assertDontSee('name="reverb-key"', false);
+
+    config(['broadcasting.default' => 'reverb', 'broadcasting.connections.reverb.key' => 'abc123key']);
+    $this->get('/deals')->assertSee('name="reverb-key" content="abc123key"', false);
+});
+
+it('puts the current version in the page so a change made while loading is not missed', function () {
+    [$deal, $buyer] = dealIn(DealState::Deliver);
+
+    $v = $this->withoutVite()->actingAs($buyer)->get("/d/{$deal->code}/pulse")->json('v');
+    $this->get("/d/{$deal->code}")->assertSee($v, false);
 });

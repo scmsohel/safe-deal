@@ -41,20 +41,13 @@ class DealController extends Controller
         }
         $deals = $query->latest('id')->limit(100)->get();
 
-        return view('deals.index', ['deals' => $deals]);
+        return view('deals.index', ['deals' => $deals, 'version' => $this->listVersion($user)]);
     }
 
-    /** Tiny "did anything change?" answer for the list page. The page reloads itself when it changes. */
+    /** Tiny "did anything change?" answer for the list page. */
     public function indexPulse(Request $request): JsonResponse
     {
-        $user = $request->user();
-        $query = Deal::query()->select(['id', 'state', 'updated_at']);
-        if (! $user->is_admin) {
-            $query->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id));
-        }
-        $rows = $query->latest('id')->limit(100)->get()->map(fn ($d) => $d->id.':'.$d->state->value.':'.$d->updated_at?->timestamp);
-
-        return response()->json(['v' => md5($rows->implode(','))])->header('Cache-Control', 'no-store');
+        return response()->json(['v' => $this->listVersion($request->user())])->header('Cache-Control', 'no-store');
     }
 
     /** Same idea for one deal: state, deadline, chat, deliveries, history and ratings. */
@@ -65,12 +58,27 @@ class DealController extends Controller
             abort_unless($deal->state === DealState::Invite && $user->id !== $deal->creator_id, 404);
         }
 
-        $v = md5(implode('|', [
+        return response()->json(['v' => $this->dealVersion($deal)])->header('Cache-Control', 'no-store');
+    }
+
+    /** A short fingerprint of everything the deal page shows. The page carries it, the browser compares. */
+    private function dealVersion(Deal $deal): string
+    {
+        return md5(implode('|', [
             $deal->state->value, $deal->updated_at?->timestamp, $deal->due_at?->timestamp,
             $deal->messages()->max('id'), $deal->deliveries()->max('id'), $deal->events()->max('id'), $deal->ratings()->count(),
         ]));
+    }
 
-        return response()->json(['v' => $v])->header('Cache-Control', 'no-store');
+    private function listVersion(\App\Models\User $user): string
+    {
+        $query = Deal::query()->select(['id', 'state', 'updated_at']);
+        if (! $user->is_admin) {
+            $query->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id));
+        }
+        $rows = $query->latest('id')->limit(100)->get()->map(fn ($d) => $d->id.':'.$d->state->value.':'.$d->updated_at?->timestamp);
+
+        return md5($rows->implode(','));
     }
 
     public function create(): View
@@ -111,6 +119,7 @@ class DealController extends Controller
 
         return view('deals.show', [
             'deal' => $deal,
+            'version' => $this->dealVersion($deal),
             'role' => $role,                       // buyer, seller, admin or null (visitor)
             'isAdmin' => (bool) $user->is_admin,
             'myRole' => $user->id === $deal->buyer_id ? 'buyer' : ($user->id === $deal->seller_id ? 'seller' : null),

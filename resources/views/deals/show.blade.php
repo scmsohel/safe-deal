@@ -158,5 +158,5 @@
             @endif
         @endunless
     </section>
-    <x-auto-refresh :url="route('deals.deal-pulse', $deal->code)" />
+    <x-auto-refresh :url="route('deals.deal-pulse', $deal->code)" :version="$version" :channels="['deal.'.$deal->code]" />
 </x-layouts.app>

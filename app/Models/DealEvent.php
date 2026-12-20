@@ -12,6 +12,12 @@ class DealEvent extends Model
 
     public $timestamps = false;
 
+    protected static function booted(): void
+    {
+        // Every state change, rating, report and deadline note writes one of these rows.
+        static::created(fn (self $e) => \App\Broadcasting\DealBroadcaster::notify($e->deal));
+    }
+
     protected function casts(): array
     {
         return ['created_at' => 'datetime'];

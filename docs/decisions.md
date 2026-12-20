@@ -47,6 +47,15 @@ The owner chose to build phone verification later. Deals can work without it for
 - Late deliveries and late buyer checks never change state by themselves. The buyer may ask for a refund (deliver) and the admin may release (check).
 - Deal history lives in `deal_events` (actor null = the system). Spatie activitylog is not used for deals.
 
+## 2026-12-20 Real-time with Laravel Reverb (owner asked for it)
+
+- Deal pages update instantly through Laravel Reverb (WebSocket, PHP, no Node server in production). Packages: `laravel/reverb`, and `laravel-echo` + `pusher-js` only to build the browser bundle.
+- Private channels only: `deal.{code}`, `user.{id}`, `admins`. The event `DealUpdated` carries no data; the browser fetches the new content over the normal page request.
+- Real-time is **optional**. `DealBroadcaster` sends only when `BROADCAST_CONNECTION=reverb`, and a failure is logged and ignored, so a stopped Reverb never blocks a deal action. Pages keep a polling safety net (30 seconds with real-time, 4 seconds without).
+- The browser uses `window.location` for host and port, so no domain is written in the repo. nginx proxies `/app/` to Reverb on `127.0.0.1:8080`.
+- Hosting note: real-time needs a long-running process (systemd on the LXC, `scripts/setup-realtime.sh`). On shared hosting that cannot run one, leave `BROADCAST_CONNECTION=log` and the site works with polling.
+- Reverb needs the Reverb package from Packagist, so it is installed on the server with `scripts/install-realtime.sh`.
+
 ## Versions installed
 
 - 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.

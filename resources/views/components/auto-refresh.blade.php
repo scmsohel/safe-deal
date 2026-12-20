@@ -1,12 +1,18 @@
-@props(['url', 'every' => 4000])
-{{-- Asks the server every few seconds whether the page changed. If it did and the user is not typing, swap the content in place (no page reload). If that fails, reload. Otherwise show a bar so typed text is never lost. --}}
+@props(['url', 'version' => '', 'channels' => []])
+{{--
+    Keeps the page up to date.
+    1. Real-time: if Reverb is running, the server pushes "something changed" and we fetch the new content.
+    2. Safety net: we also ask the server (a tiny version check) every 30 seconds, or every 4 seconds when real-time is not available.
+    When the version changes we replace only #live-content, no full reload. If the user is typing, a bar is shown instead so nothing is lost.
+--}}
 <button type="button" id="live-bar" hidden onclick="location.reload()"
         class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-brand-fg shadow-lg">
     {{ __('room.new_update') }}
 </button>
 <script>
     (function () {
-        var url = @js($url), every = {{ (int) $every }}, last = null, dirty = false, bar = document.getElementById('live-bar');
+        var url = @js($url), channels = @js($channels), last = @js($version) || null;
+        var every = 4000, dirty = false, timer = null, busy = false, bar = document.getElementById('live-bar');
         document.addEventListener('input', function () { dirty = true; });
 
         function editing() {
@@ -29,8 +35,9 @@
         }
 
         function check() {
-            if (document.hidden) { return; }
-            fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+            if (document.hidden || busy) { return Promise.resolve(); }
+            busy = true;
+            return fetch(url, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
                 .then(function (r) { return r.ok ? r.json() : null; })
                 .then(function (j) {
                     if (!j || !j.v) { return; }
@@ -40,11 +47,22 @@
                         if (dirty || editing()) { bar.hidden = false; } else { swap(); }
                     }
                 })
-                .catch(function () {});
+                .catch(function () {})
+                .then(function () { busy = false; });
         }
 
-        setInterval(check, every);
+        function loop() { timer = setTimeout(function () { check().then(loop); }, every); }
+        loop();
         document.addEventListener('visibilitychange', function () { if (!document.hidden) { check(); } });
-        check();
+
+        // Real-time. The script bundle runs before DOMContentLoaded, so window.safedealLive exists by then.
+        var pushTimer = null;
+        function onPush() { clearTimeout(pushTimer); pushTimer = setTimeout(check, 250); }
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!window.safedealLive || !channels.length) { return; }
+            window.safedealLive(channels, onPush).then(function (ok) {
+                if (ok) { every = 30000; check(); }
+            }).catch(function () {});
+        });
     })();
 </script>

@@ -11,6 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    // Real-time channels (Laravel Reverb). Safe to keep even when Reverb is not installed.
+    ->withBroadcasting(__DIR__.'/../routes/channels.php', ['middleware' => ['web', 'auth']])
     ->withMiddleware(function (Middleware $middleware): void {
         // The site sits behind a reverse proxy or a Cloudflare Tunnel: trust it so https links are built correctly.
         $middleware->trustProxies(at: '*');

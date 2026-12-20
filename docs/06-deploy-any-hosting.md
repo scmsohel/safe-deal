@@ -52,3 +52,18 @@ On an Ubuntu 24.04 VPS, create a `deploy` user with sudo, clone the repo and run
 ## Cache warning
 
 After `php artisan config:cache`, Laravel stops reading `.env`. Use `env()` only inside files in `config/`. After changing `.env` on the server, run `php artisan config:cache` again.
+
+
+## Real-time (optional, Laravel Reverb)
+
+Deal pages update instantly when Reverb runs. Without it they still update by polling every 4 seconds, so this part can be skipped on simple hosting.
+
+What it needs on any server:
+1. A long-running process: `php artisan reverb:start --host=127.0.0.1 --port=8080` kept alive by systemd or Supervisor.
+2. The web server must proxy `/app/` to `http://127.0.0.1:8080` and pass the WebSocket headers (`Upgrade`, `Connection: Upgrade`). Cloudflare Tunnel passes WebSockets without extra setup.
+3. `.env`: `BROADCAST_CONNECTION=reverb`, `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST=127.0.0.1`, `REVERB_PORT=8080`, `REVERB_SCHEME=http`, `REVERB_SERVER_HOST=127.0.0.1`, `REVERB_SERVER_PORT=8080`.
+4. Restart the service after every deploy (`scripts/update.sh` does it on the LXC).
+
+On the Proxmox LXC: `bash scripts/install-realtime.sh` once (installs, sets up nginx and the service), later `bash scripts/setup-realtime.sh` on a new server that already has the code.
+To switch it off: set `BROADCAST_CONNECTION=log` and run `php artisan config:cache`.
+If it does not work: `sudo systemctl status safedeal-reverb` and `sudo journalctl -u safedeal-reverb -n 50`.

@@ -3,6 +3,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @if (\App\Broadcasting\DealBroadcaster::enabled())
+        <meta name="reverb-key" content="{{ config('broadcasting.connections.reverb.key') }}">
+    @endif
     <title>{{ $title ?? __('common.site_name') }}</title>
     <meta name="description" content="{{ $description ?? __('home.meta_description') }}">
 

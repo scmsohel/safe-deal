@@ -121,4 +121,7 @@ php artisan storage:link 2>/dev/null || true
 php artisan config:cache; php artisan route:cache; php artisan view:cache
 sudo systemctl restart "$PHP_SVC" nginx
 
+# Real-time (Reverb) is optional. If it is installed in this project, set it up too.
+if [ -f config/reverb.php ]; then bash scripts/setup-realtime.sh || echo "Real-time setup failed. Run it again later: bash scripts/setup-realtime.sh"; fi
+
 say "Done. Open: $URL"
