@@ -8,7 +8,7 @@
     $link = route('deals.show', $deal->code);
 @endphp
 <x-layouts.app :title="$deal->title.' | '.__('common.site_name')">
-    <section class="mx-auto max-w-3xl px-4 py-8">
+    <section id="live-content" class="mx-auto max-w-3xl px-4 py-8">
         <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-fg">&larr; {{ __('room.my_deals') }}</a>
 
         <div class="mt-3 flex flex-wrap items-start justify-between gap-3">

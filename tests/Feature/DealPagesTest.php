@@ -266,6 +266,6 @@ it('gives the list a pulse that changes when one of my deals changes', function 
 it('puts the auto refresh script on the deal and list pages', function () {
     [$deal, $buyer] = dealIn(DealState::Pay);
 
-    $this->withoutVite()->actingAs($buyer)->get("/d/{$deal->code}")->assertSee("/d/{$deal->code}/pulse", false)->assertSee('id="live-bar"', false);
+    $this->withoutVite()->actingAs($buyer)->get("/d/{$deal->code}")->assertSee("/d/{$deal->code}/pulse", false)->assertSee('id="live-bar"', false)->assertSee('id="live-content"', false);
     $this->get('/deals')->assertSee('/deals/pulse', false);
 });
