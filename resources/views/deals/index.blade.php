@@ -20,7 +20,12 @@
                         <a href="{{ route('deals.show', $d->code) }}" class="block rounded-xl border border-line bg-surface p-4 hover:border-brand">
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <p class="font-semibold">{{ $d->title }}</p>
-                                <x-deals.badge :state="$d->state" />
+                                <span class="flex items-center gap-2">
+                                    @if ($d->needsAction(auth()->user()))
+                                        <span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-black">{{ __('room.your_turn') }}</span>
+                                    @endif
+                                    <x-deals.badge :state="$d->state" />
+                                </span>
                             </div>
                             <p class="mt-1 text-sm text-muted">
                                 ৳{{ number_format($d->amount) }}

@@ -9,6 +9,7 @@ return [
     'code' => 'Code',
     'empty_title' => 'No deals yet',
     'empty_text' => 'Start a deal and send the link to the other person.',
+    'your_turn' => 'Your turn',
     'overdue' => 'Time is over',
     'buyer' => 'Buyer',
     'seller' => 'Seller',

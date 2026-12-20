@@ -204,3 +204,29 @@ it('shows the Bangla page by default and English on request', function () {
     $this->actingAs($buyer)->get('/d/'.$deal->code)->assertSee(__('room.share_title', [], 'bn'));
     $this->withSession(['locale' => 'en'])->get('/d/'.$deal->code)->assertSee(__('room.share_title', [], 'en'));
 });
+
+it('says whose turn it is in every state', function () {
+    $expected = [
+        'pay' => 'buyer', 'verify' => 'admin', 'deliver' => 'seller', 'check' => 'buyer',
+        'redo' => 'seller', 'dispute' => 'admin', 'payout' => 'admin',
+    ];
+    foreach ($expected as $state => $who) {
+        [$deal, $buyer, $seller, $admin] = dealIn(DealState::from($state));
+        $people = ['buyer' => $buyer, 'seller' => $seller, 'admin' => $admin];
+
+        foreach ($people as $role => $user) {
+            expect($deal->needsAction($user))->toBe($role === $who, "$state / $role");
+        }
+    }
+
+    [$invite] = dealIn(DealState::Invite);
+    [$done, $b, $s, $a] = dealIn(DealState::Done);
+    expect($invite->waitingFor())->toBeNull()->and($done->needsAction($a))->toBeFalse();
+});
+
+it('marks the deals where it is my turn in the list', function () {
+    [$deal, $buyer, $seller] = dealIn(DealState::Pay);
+
+    $this->withoutVite()->actingAs($buyer)->get('/deals')->assertSee(__('room.your_turn'));
+    $this->actingAs($seller)->get('/deals')->assertDontSee(__('room.your_turn'));
+});

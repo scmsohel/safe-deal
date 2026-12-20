@@ -80,6 +80,28 @@ class Deal extends Model
         };
     }
 
+    /** Whose turn it is: buyer, seller, admin, or null when nobody has to act (invite, finished). */
+    public function waitingFor(): ?string
+    {
+        return match ($this->state) {
+            DealState::Pay, DealState::Check => 'buyer',
+            DealState::Deliver, DealState::Redo => 'seller',
+            DealState::Verify, DealState::Dispute, DealState::Payout, DealState::Refund => 'admin',
+            default => null,
+        };
+    }
+
+    /** True when this user has something to do on the deal right now. */
+    public function needsAction(User $user): bool
+    {
+        $who = $this->waitingFor();
+        if ($who === null) {
+            return false;
+        }
+
+        return $who === 'admin' ? (bool) $user->is_admin : $this->roleOf($user) === $who;
+    }
+
     public function isOverdue(): bool
     {
         return $this->due_at !== null && $this->due_at->isPast() && ! $this->state->isFinished();
