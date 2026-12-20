@@ -32,17 +32,17 @@ Until all are ticked, use test money only.
 - [x] Google login (Socialite, `GoogleLoginService`). Real login confirmed working by the owner on 2026-12-20
 - [x] Profile completion form (written 2026-12-20: `ProfileController`, `ProfileRequest`, `EnsureProfileComplete`, tests in `tests/Feature/ProfileTest.php`, not yet run on the server). Old line: Profile completion form
 - [ ] **Postponed by the owner (2026-12-20)** Telegram phone verification (share contact, webhook)
-- [ ] Payout method and number, rules acceptance
-- [ ] Deal limits by account age (settings)
+- [x] Payout method and number, rules acceptance (in the profile form)
+- [x] Deal limits by account age (`DealService::maxAmountFor`)
 
 ## Phase 3: Deals
 
-- [ ] Migrations for deals, payments, payouts, messages, events, ratings, reports, settings
-- [ ] `DealService` and the state machine (`docs/03-deal-state-machine.md`) with a Pest test per rule
+- [x] Migrations for deals, payments, payouts, messages, events, ratings, reports, settings (run on the server 2026-12-20)
+- [x] `DealService` and the state machine with a Pest test per rule (written 2026-12-20: `app/Services/Deals/DealService.php`, `tests/Feature/DealServiceTest.php`; NOT yet run on the server)
 - [ ] Create deal (buyer or seller), invite, accept, lock terms
 - [ ] Deal room: status, chat, delivery, revisions (max 2), dispute, report
 - [ ] Ratings and comments
-- [ ] Deadlines through the scheduler (cancel, remind, allow refund or release)
+- [x] Deadlines through the scheduler: `safedeal:process-deadlines` every minute (cancel unpaid and expired invites, remind late verification). Deliver and check deadlines change nothing by themselves
 
 ## Phase 4: Manual payments
 
@@ -78,19 +78,18 @@ Until all are ticked, use test money only.
 
 ## Where I stopped
 
-Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page (Bangla/English, light/dark), Google login (real, owner tested), profile form (tests pass). Server setup `bash scripts/setup-server.sh`, deploy `bash scripts/update.sh`, tests `bash scripts/test.sh`, first admin `php artisan safedeal:make-admin EMAIL`, one `.env` value `bash scripts/set-env.sh KEY`.
+Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page (Bangla/English, light/dark), Google login (real), profile form, admin settings page (`/admin/platform-settings`, tests pass, owner ran `update.sh`). Server setup `bash scripts/setup-server.sh`, deploy `bash scripts/update.sh`, tests `bash scripts/test.sh` (it now clears route and view caches too), first admin `php artisan safedeal:make-admin EMAIL`, one `.env` value `bash scripts/set-env.sh KEY`.
 
-Written but not yet run on the server (2026-12-20): admin settings (`app/Services/Settings/SettingsService.php`, `app/Filament/Pages/PlatformSettings.php`, migration for `settings`). The Filament page was written from the Filament 5 docs without being run, so expect to fix small things. Next: the owner runs `git pull && bash scripts/test.sh` FIRST (before opening `/admin`, a broken page class can break the panel), sends the output, then `bash scripts/update.sh` and opens `/admin/platform-settings`.
+**Done 2026-12-20 (deal backend):** tables migrated on the server. `DealService` with every transition, `ProcessDealDeadlines` command scheduled in `routes/console.php`, `lang/{bn,en}/deal.php` (categories, states, error messages by reason code), `tests/Feature/DealServiceTest.php`. The service and tests were written in the cloud sandbox, which has no `vendor/`, so they have never been run. Expect small test fixes.
 
-**Owner decision 2026-12-20:** phone verification is postponed. Telegram design is ready in mind: user opens `t.me/BOT?start=TOKEN`, bot asks "share contact", webhook checks `contact.user_id == from.id`, normalises `+8801...` to `01...`, stores `phone` (unique), `telegram_id` (unique), `phone_verified_at`. WhatsApp can be added as a second method later (user sends a code to the business number; the sender's number is verified by WhatsApp; free for the first 1,000 service messages a month per Meta pricing, check it again before building). Keep `config('safedeal.require_phone_verified')` in mind when gating deals.
+**Next person:**
+1. Ask the owner to run `git pull && bash scripts/test.sh` and send the output. Fix any failing test first. Then `bash scripts/update.sh`.
+2. Deal pages (Blade + Livewire, Bangla/English, light/dark, 390px): create deal, invite link `/d/{code}` with accept and decline, deal room (status, chat, delivery, fix request, call admin, rating, report), my deals list. Call `DealService` only. Show errors with `__('deal.errors.'.$e->reason)` from `App\Exceptions\DealException`.
+3. Admin screens in Filament: deals list with the "needs me" queue (verify payment, payouts, refunds, disputes, overdue), users block/unblock (`users.blocked_at`), reports and rating hiding (`ratings.hidden_at`). Add a `deal` task: show admin bKash/Nagad/Rocket numbers to the buyer on the pay step.
+4. Spatie activitylog migration is still not published. Deal history uses the `deal_events` table instead.
+5. Phone verification is postponed (see `docs/decisions.md`); `config('safedeal.require_phone_verified')` is already checked in `DealService`. It must be on before real money.
+6. Packages need Packagist. The Claude cloud sandbox cannot reach it, so a new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh`).
 
-**Next person:** Phase 3, deals.
-1. Migrations: `deals`, `payments` (unique `trx_id`), `payouts`, `deliveries`, `deal_messages`, `deal_events`, `ratings`, `reports`, as drafted in `docs/02-architecture.md`. A deal copies `SettingsService::snapshot($amount)` at creation.
-2. `app/Services/Deals/DealService` with every transition in `docs/03-deal-state-machine.md`, each in a DB transaction, each writing a `deal_events` row, each with Pest tests. Per-user limit: `new_account_deal_max` until the user has `new_account_deals` completed deals, else `deal_max`.
-3. Then the deal pages (create, invite and accept, deal room with chat) and the admin screens (verify payment, payout, dispute).
-4. Spatie activitylog was installed but its migration has not been published or run; do that before relying on `activity()`.
-5. Packages need Packagist. The Claude cloud sandbox cannot reach it, so any new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh` is the model). PHP tests cannot run in the sandbox (no `vendor/`): ask the owner to run `bash scripts/test.sh` and send the output.
+**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. The owner does not want a domain written in the repo or in memory: do not write it into docs.
 
-**Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. Packagist cannot be allowed on the owner's Claude plan. The owner does not want a domain written in the repo or in memory: do not write it into docs.
-
-**Still to ask the owner:** real Telegram, WhatsApp and Facebook links, and the open questions at the bottom of `docs/decisions.md`.
+**Still to ask the owner:** who pays send-money and cash-out charges, account recovery, real Telegram, WhatsApp and Facebook links, lawyer's advice (see `docs/decisions.md`).

@@ -36,6 +36,17 @@ Build on an Ubuntu LXC on the owner's Proxmox. Move later to a VPS or cPanel. Th
 
 The owner chose to build phone verification later. Deals can work without it for now (`SAFEDEAL_REQUIRE_PHONE_VERIFIED=false`). It is a gate before real money: see `docs/08-roadmap-progress.md`. Telegram first, WhatsApp as a second method.
 
+## 2026-12-20 Deal rules chosen while building DealService
+
+- Minimum deal is 50 taka (spec value; the settings default was 100 before).
+- Invitations last 7 days (`invite_days` setting, 1 to 60). After that the deal is cancelled by the scheduler.
+- `payments.trx_id` is nullable and unique. When the admin rejects a payment the id moves to `rejected_trx_id`, so the buyer can submit it again. Payout and refund TrxIDs are also unique and cannot reuse a payment TrxID.
+- After a rejected payment the buyer gets a fresh pay window (`pay_hours`). Only an admin can cause this.
+- One payout row per deal and type (unique index), so a deal cannot be paid twice.
+- Admin cannot cancel a deal in the `verify` state: reject the payment first. Cancelling a deal where money is held moves it to `refund` (full amount back).
+- Late deliveries and late buyer checks never change state by themselves. The buyer may ask for a refund (deliver) and the admin may release (check).
+- Deal history lives in `deal_events` (actor null = the system). Spatie activitylog is not used for deals.
+
 ## Versions installed
 
 - 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.
@@ -44,7 +55,6 @@ The owner chose to build phone verification later. Deals can work without it for
 
 ## Open questions
 
-- How long an invitation stays valid
 - Who pays send-money and cash-out charges on payouts
 - Account recovery if a user loses their Google account or phone
 - Money stored as taka integer or poisha
