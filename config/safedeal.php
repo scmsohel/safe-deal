@@ -10,6 +10,9 @@ return [
     // Bangla first. Visitors can switch; the choice is remembered in a cookie.
     'default_locale' => env('SAFEDEAL_DEFAULT_LOCALE', 'bn'),
 
+    // Times on the site are shown in this time zone (they are stored in UTC).
+    'display_timezone' => env('SAFEDEAL_DISPLAY_TIMEZONE', 'Asia/Dhaka'),
+
     // Payout methods a seller can receive money in (mobile wallets).
     'payout_methods' => ['bkash', 'nagad', 'rocket'],
 

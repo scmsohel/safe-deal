@@ -26,6 +26,6 @@ class ProfileController extends Controller
             'profile_completed_at' => $user->profile_completed_at ?? now(),
         ])->save();
 
-        return redirect()->route('dashboard')->with('status', __('account.profile_saved'));
+        return redirect()->intended(route('dashboard'))->with('status', __('account.profile_saved'));
     }
 }

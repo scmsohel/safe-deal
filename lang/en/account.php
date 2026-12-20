@@ -8,7 +8,7 @@ return [
     'login_failed' => 'Could not log you in. Please try again.',
     'welcome' => 'Welcome, :name',
     'next_title' => 'Next step',
-    'next_text' => 'Phone number verification is coming soon. After that you can start a deal.',
+    'next_text' => 'Start a new deal or open your deals.',
     'profile_title' => 'Your profile',
     'profile_intro' => 'Fill in these details before you start a deal. Phone number verification comes in the next step.',
     'name' => 'Full name',

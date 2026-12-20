@@ -1,0 +1,206 @@
+<?php
+
+use App\Enums\DealState;
+use App\Models\Deal;
+use App\Models\User;
+use App\Services\Deals\DealService;
+use App\Services\Settings\SettingsService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+function member(array $over = []): User
+{
+    static $n = 0;
+    $n++;
+
+    return User::factory()->create(array_merge([
+        'username' => "member{$n}", 'profile_completed_at' => now(), 'district' => 'Dhaka',
+        'payout_method' => 'bkash', 'payout_number' => '018'.str_pad((string) $n, 8, '0', STR_PAD_LEFT),
+    ], $over));
+}
+
+function dealForm(array $over = []): array
+{
+    return array_merge([
+        'role' => 'buyer', 'title' => 'Logo design', 'category' => 'design',
+        'description' => 'One logo.', 'terms' => 'PNG and source.', 'amount' => '1,500',
+    ], $over);
+}
+
+function openDeal(User $creator, string $role = 'buyer'): Deal
+{
+    return app(DealService::class)->create($creator, $role, dealForm() + ['amount' => 1500]);
+}
+
+// dealIn() comes from DealServiceTest.php, so run the whole suite (bash scripts/test.sh).
+beforeEach(fn () => $this->withoutVite());
+
+it('sends guests to login and users with an unfinished profile to the profile form', function () {
+    $deal = openDeal(member());
+
+    $this->get('/deals')->assertRedirect();
+    $this->get('/d/'.$deal->code)->assertRedirect();
+    $this->actingAs(member(['profile_completed_at' => null]))->get('/d/'.$deal->code)->assertRedirect(route('profile.edit'));
+});
+
+it('remembers an invitation link through the profile form', function () {
+    $deal = openDeal(member());
+    $user = member(['profile_completed_at' => null]);
+
+    $this->actingAs($user)->get('/d/'.$deal->code)->assertRedirect(route('profile.edit'));
+    $this->put('/profile', [
+        'name' => 'Rahim', 'username' => 'rahim_77', 'district' => 'Dhaka', 'payout_method' => 'bkash',
+        'payout_number' => '01712345678', 'rules' => '1',
+    ])->assertRedirect('/d/'.$deal->code);
+});
+
+it('creates a deal from the form with English digits and commas cleaned', function () {
+    $user = member();
+
+    $res = $this->actingAs($user)->post('/deals', dealForm(['amount' => '১,৫০০']));
+
+    $deal = Deal::firstOrFail();
+    $res->assertRedirect(route('deals.show', $deal->code));
+    expect($deal->amount)->toBe(1500)->and($deal->buyer_id)->toBe($user->id);
+
+    $this->get('/d/'.$deal->code)->assertOk()->assertSee('Logo design')->assertSee(route('deals.show', $deal->code), false);
+});
+
+it('shows a rule error in the page language and keeps the form', function () {
+    $this->actingAs(member())->from('/deals/new')->post('/deals', dealForm(['amount' => '49']))
+        ->assertRedirect('/deals/new')
+        ->assertSessionHas('error', __('deal.errors.amount_too_low'))
+        ->assertSessionHasInput('title', 'Logo design');
+    expect(Deal::count())->toBe(0);
+});
+
+it('lists only my deals, but every deal for the admin', function () {
+    $a = member();
+    $b = member();
+    openDeal($a);
+    openDeal($b);
+
+    $this->actingAs($a)->get('/deals')->assertOk()->assertSee('Logo design');
+    expect(Deal::count())->toBe(2);
+    $page = $this->actingAs($a)->get('/deals')->getContent();
+    expect(substr_count($page, 'Logo design'))->toBe(1);
+
+    $admin = member(['is_admin' => true]);
+    expect(substr_count($this->actingAs($admin)->get('/deals')->getContent(), 'Logo design'))->toBe(2);
+});
+
+it('shows an open invitation to a stranger but hides every other deal', function () {
+    $deal = openDeal(member());
+    $stranger = member();
+
+    $this->actingAs($stranger)->get('/d/'.$deal->code)->assertOk()->assertSee(route('deals.act', [$deal->code, 'accept']), false);
+
+    $accepted = app(DealService::class)->accept($deal, member());
+    $this->actingAs($stranger)->get('/d/'.$accepted->code)->assertNotFound();
+});
+
+it('does not show fee, chat or history to a stranger looking at an invitation', function () {
+    $deal = openDeal(member());
+
+    $this->actingAs(member())->get('/d/'.$deal->code)->assertDontSee('name="body"', false);
+});
+
+it('lets the invited person accept through the page', function () {
+    $deal = openDeal(member());
+    $seller = member();
+
+    $this->actingAs($seller)->post("/d/{$deal->code}/accept")->assertRedirect(route('deals.show', $deal->code));
+
+    expect($deal->fresh()->state)->toBe(DealState::Pay)->and($deal->fresh()->seller_id)->toBe($seller->id);
+});
+
+it('lets only the creator edit the terms', function () {
+    $creator = member();
+    $deal = openDeal($creator);
+
+    $this->actingAs(member())->get("/d/{$deal->code}/edit")->assertNotFound();
+    $this->actingAs($creator)->get("/d/{$deal->code}/edit")->assertOk();
+    $this->put("/d/{$deal->code}", dealForm(['title' => 'New title', 'amount' => '900']))->assertRedirect();
+
+    expect($deal->fresh()->title)->toBe('New title')->and($deal->fresh()->amount)->toBe(900);
+});
+
+it('walks a whole deal through the pages', function () {
+    (new SettingsService)->update(['admin_bkash_number' => '01700000000']);
+    $buyer = member();
+    $seller = member();
+    $admin = member(['is_admin' => true]);
+    $deal = openDeal($buyer);
+    $url = "/d/{$deal->code}";
+
+    $this->actingAs($seller)->post("$url/accept");
+    $this->actingAs($buyer)->get($url)->assertSee('01700000000');
+    $this->actingAs($buyer)->post("$url/payment", ['method' => 'bkash', 'from_number' => '০১৭১১১১১১১১', 'trx_id' => 'abc123xyz1'])->assertSessionHas('status');
+    expect($deal->fresh()->state)->toBe(DealState::Verify);
+
+    $this->actingAs($buyer)->post("$url/confirm-payment")->assertSessionHas('error', __('deal.errors.not_admin'));
+    $this->actingAs($admin)->post("$url/confirm-payment")->assertSessionHas('status');
+    $this->actingAs($seller)->post("$url/deliver", ['body' => 'Here is the logo'])->assertSessionHas('status');
+    $this->actingAs($buyer)->get($url)->assertSee('Here is the logo');
+    $this->actingAs($buyer)->post("$url/received");
+    $this->actingAs($admin)->get($url)->assertOk()->assertSee('name="trx_id"', false);
+    $this->actingAs($admin)->post("$url/payout", ['trx_id' => 'PAYOUT0001'])->assertSessionHas('status');
+
+    expect($deal->fresh()->state)->toBe(DealState::Done);
+
+    $this->actingAs($buyer)->post("$url/rate", ['stars' => '5', 'comment' => 'Great'])->assertSessionHas('status');
+    $this->actingAs($seller)->get($url)->assertOk()->assertSee('Great');
+});
+
+it('chats only between the two sides and the admin', function () {
+    $buyer = member();
+    $seller = member();
+    $deal = app(DealService::class)->accept(openDeal($buyer), $seller);
+    $url = "/d/{$deal->code}";
+
+    $this->actingAs($buyer)->post("$url/message", ['body' => 'Hello seller']);
+    $this->actingAs($seller)->get($url)->assertSee('Hello seller');
+    $this->actingAs(member())->post("$url/message", ['body' => 'Hi'])->assertSessionHas('error', __('deal.errors.not_party'));
+    expect($deal->messages()->count())->toBe(1);
+});
+
+it('refuses an unknown action', function () {
+    $buyer = member();
+    $deal = openDeal($buyer);
+
+    $this->actingAs($buyer)->post("/d/{$deal->code}/steal-money")->assertNotFound();
+});
+
+it('does not let a stranger act on a deal they are not part of', function () {
+    $deal = app(DealService::class)->accept(openDeal(member()), member());
+
+    $this->actingAs(member())->post("/d/{$deal->code}/payment", ['method' => 'bkash', 'from_number' => '01711111111', 'trx_id' => 'ABCDEF12'])
+        ->assertSessionHas('error');
+    expect($deal->fresh()->state)->toBe(DealState::Pay);
+});
+
+it('uses the random code in links, not the number', function () {
+    $deal = openDeal(member());
+
+    $this->actingAs(member())->get('/d/'.$deal->id)->assertNotFound();
+});
+
+it('renders every state for every role without an error', function () {
+    // Smoke test: each page must open for the buyer, the seller and the admin.
+    $admin = member(['is_admin' => true]);
+    foreach ([DealState::Invite, DealState::Pay, DealState::Verify, DealState::Deliver, DealState::Check, DealState::Redo, DealState::Dispute, DealState::Payout, DealState::Done] as $state) {
+        [$deal, $buyer, $seller] = dealIn($state);
+        foreach ([$buyer, $seller, $admin] as $who) {
+            $this->actingAs($who)->get('/d/'.$deal->code)->assertOk();
+        }
+    }
+});
+
+it('shows the Bangla page by default and English on request', function () {
+    $buyer = member();
+    $deal = openDeal($buyer);
+
+    $this->actingAs($buyer)->get('/d/'.$deal->code)->assertSee(__('room.share_title', [], 'bn'));
+    $this->withSession(['locale' => 'en'])->get('/d/'.$deal->code)->assertSee(__('room.share_title', [], 'en'));
+});

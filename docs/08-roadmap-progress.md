@@ -39,15 +39,15 @@ Until all are ticked, use test money only.
 
 - [x] Migrations for deals, payments, payouts, messages, events, ratings, reports, settings (run on the server 2026-12-20)
 - [x] `DealService` and the state machine with a Pest test per rule (written 2026-12-20: `app/Services/Deals/DealService.php`, `tests/Feature/DealServiceTest.php`; NOT yet run on the server)
-- [ ] Create deal (buyer or seller), invite, accept, lock terms
-- [ ] Deal room: status, chat, delivery, revisions (max 2), dispute, report
-- [ ] Ratings and comments
+- [x] Create deal (buyer or seller), invite link `/d/{code}`, accept, edit terms before acceptance (written 2026-12-20, not yet run on the server)
+- [x] Deal room: status, chat, delivery, fix requests, dispute, report (`resources/views/deals/`, `DealController`; not yet run on the server)
+- [x] Ratings and comments (one per side, after done)
 - [x] Deadlines through the scheduler: `safedeal:process-deadlines` every minute (cancel unpaid and expired invites, remind late verification). Deliver and check deadlines change nothing by themselves
 
 ## Phase 4: Manual payments
 
-- [ ] Buyer submits method, number, TrxID (unique index)
-- [ ] Admin verifies, records payout or refund with TrxID
+- [x] Buyer submits method, number, TrxID (unique index)
+- [x] Admin verifies, records payout or refund with TrxID (done inside the deal room page for admins)
 - [ ] Money held and fee figures
 
 ## Phase 5: Admin (Filament)
@@ -82,13 +82,16 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 
 **Done 2026-12-20 (deal backend):** tables migrated on the server. `DealService` with every transition, `ProcessDealDeadlines` command scheduled in `routes/console.php`, `lang/{bn,en}/deal.php` (categories, states, error messages by reason code), `tests/Feature/DealServiceTest.php`. The service and tests were written in the cloud sandbox, which has no `vendor/`, so they have never been run. Expect small test fixes.
 
+**Done 2026-12-20 (deal pages):** `app/Http/Controllers/DealController.php` (thin, calls `DealService`), routes in `routes/web.php` (`/deals`, `/deals/new`, `/d/{code}`, `/d/{code}/edit`, `POST /d/{code}/{action}`), views in `resources/views/deals/` and `components/deals/`, texts in `lang/{bn,en}/room.php`, tests in `tests/Feature/DealPagesTest.php`. Admins do verify, payout, refund, dispute decision, release, extend and cancel inside the same deal page (admin tools). Written without running (no `vendor/` in the sandbox).
+
 **Next person:**
-1. Ask the owner to run `git pull && bash scripts/test.sh` and send the output. Fix any failing test first. Then `bash scripts/update.sh`.
-2. Deal pages (Blade + Livewire, Bangla/English, light/dark, 390px): create deal, invite link `/d/{code}` with accept and decline, deal room (status, chat, delivery, fix request, call admin, rating, report), my deals list. Call `DealService` only. Show errors with `__('deal.errors.'.$e->reason)` from `App\Exceptions\DealException`.
-3. Admin screens in Filament: deals list with the "needs me" queue (verify payment, payouts, refunds, disputes, overdue), users block/unblock (`users.blocked_at`), reports and rating hiding (`ratings.hidden_at`). Add a `deal` task: show admin bKash/Nagad/Rocket numbers to the buyer on the pay step.
-4. Spatie activitylog migration is still not published. Deal history uses the `deal_events` table instead.
-5. Phone verification is postponed (see `docs/decisions.md`); `config('safedeal.require_phone_verified')` is already checked in `DealService`. It must be on before real money.
-6. Packages need Packagist. The Claude cloud sandbox cannot reach it, so a new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh`).
+1. Ask the owner to run `git pull && bash scripts/test.sh` and send the output. Fix failing tests first (the pages are new; Blade errors are possible). Then `bash scripts/update.sh` (builds Tailwind for the new classes). Then the owner sets the admin payment numbers at `/admin/platform-settings`, and tries a full test-money deal with two Google accounts.
+2. Look at the pages in the browser at 390px width, light and dark, Bangla and English. Fix anything ugly.
+3. Admin (Filament): a "needs the admin" queue widget (verify, payout, refund, dispute, overdue), users block/unblock (`users.blocked_at`), reports list (`reports`), hide rating comment (`ratings.hidden_at`). The deal page already holds the admin actions.
+4. In-app notifications or email for "your turn" (nothing tells a user that the other side acted yet). Telegram notifications are a good fit once the bot exists.
+5. Spatie activitylog migration is still not published. Deal history uses `deal_events`.
+6. Phone verification is postponed (`docs/decisions.md`); `config('safedeal.require_phone_verified')` is already checked in `DealService`. It must be on before real money.
+7. Packages need Packagist. The Claude cloud sandbox cannot reach it, so a new Composer or npm package goes through a script run on the LXC (`scripts/install-packages.sh`).
 
 **Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. The owner does not want a domain written in the repo or in memory: do not write it into docs.
 

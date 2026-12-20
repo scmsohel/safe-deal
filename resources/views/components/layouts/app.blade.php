@@ -77,6 +77,7 @@
                 </button>
 
                 @auth
+                    <a href="{{ route('deals.index') }}" class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg sm:inline-block">{{ __('room.my_deals') }}</a>
                     <a href="{{ route('dashboard') }}" class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg sm:inline-block">{{ __('account.dashboard') }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf

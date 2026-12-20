@@ -20,4 +20,9 @@ class Rating extends Model
     {
         return $this->belongsTo(Deal::class);
     }
+
+    public function rater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'rater_id');
+    }
 }

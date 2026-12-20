@@ -21,4 +21,9 @@ class DealEvent extends Model
     {
         return $this->belongsTo(Deal::class);
     }
+
+    public function actor(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'actor_id');
+    }
 }

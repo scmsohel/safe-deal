@@ -13,6 +13,10 @@
         <div class="mt-8 rounded-xl border border-line bg-surface p-5">
             <h2 class="text-lg font-semibold">{{ __('account.next_title') }}</h2>
             <p class="mt-2 text-sm text-muted">{{ __('account.next_text') }}</p>
+            <div class="mt-4 flex flex-wrap gap-3">
+                <a href="{{ route('deals.create') }}" class="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('room.new_deal') }}</a>
+                <a href="{{ route('deals.index') }}" class="rounded-lg border border-line px-4 py-2.5 text-sm font-semibold hover:bg-brand-soft">{{ __('room.my_deals') }}</a>
+            </div>
         </div>
     </section>
 </x-layouts.app>

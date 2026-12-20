@@ -16,6 +16,11 @@ class EnsureProfileComplete
         $user = $request->user();
 
         if ($user && ! $user->profile_completed_at) {
+            // Remember where they wanted to go (for example an invitation link), so the profile form can send them back.
+            if ($request->isMethod('GET')) {
+                $request->session()->put('url.intended', $request->fullUrl());
+            }
+
             return redirect()->route('profile.edit');
         }
 

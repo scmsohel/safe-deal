@@ -20,4 +20,9 @@ class Payment extends Model
     {
         return $this->belongsTo(Deal::class);
     }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
 }

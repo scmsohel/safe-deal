@@ -20,4 +20,9 @@ class DealMessage extends Model
     {
         return $this->belongsTo(Deal::class);
     }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

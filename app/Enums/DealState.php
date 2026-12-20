@@ -34,4 +34,15 @@ enum DealState: string
     {
         return array_map(fn (self $s) => $s->value, array_filter(self::cases(), fn (self $s) => $s->holdsMoney()));
     }
+
+    /** Only for the colour of the badge: wait, action, good or bad. */
+    public function tone(): string
+    {
+        return match ($this) {
+            self::Done => 'good',
+            self::Refunded, self::Cancelled => 'bad',
+            self::Dispute, self::Redo => 'action',
+            default => 'wait',
+        };
+    }
 }
