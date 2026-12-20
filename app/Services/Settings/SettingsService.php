@@ -105,6 +105,7 @@ class SettingsService
             'deliver_hours' => $hours,
             'check_hours' => $hours,
             'max_revisions' => ['required', 'integer', 'min:0', 'max:5'],
+            'invite_days' => ['required', 'integer', 'min:1', 'max:60'],
             'admin_bkash_number' => $number,
             'admin_nagad_number' => $number,
             'admin_rocket_number' => $number,

@@ -68,7 +68,7 @@ it('rejects values that make no sense', function (array $bad) {
     'fee over 100' => [['fee_percent' => 101]],
     'zero hours' => [['pay_hours' => 0]],
     'too many revisions' => [['max_revisions' => 9]],
-    'max below min' => [['deal_max' => 50]],
+    'max below min' => [['deal_max' => 10]],
     'new account limit above the normal limit' => [['new_account_deal_max' => 20000]],
     'bad payment number' => [['admin_nagad_number' => '12345']],
 ])->throws(ValidationException::class);

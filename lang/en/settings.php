@@ -25,6 +25,8 @@ return [
     'deliver_hours' => 'Seller delivers',
     'check_hours' => 'Buyer checks',
     'max_revisions' => 'Most fix requests per deal',
+    'invite_days' => 'An invitation stays open for',
+    'days' => 'days',
 
     'numbers_section' => 'Numbers that receive money',
     'numbers_help' => 'Buyers send money to these numbers. Empty ones are not shown.',

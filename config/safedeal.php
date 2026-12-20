@@ -25,7 +25,7 @@ return [
     'settings_defaults' => [
         'fee_percent' => 0.0,          // launch: 0% fee
         'fee_minimum' => 0,            // taka, the smallest fee charged when a fee applies
-        'deal_min' => 100,             // taka
+        'deal_min' => 50,              // taka
         'deal_max' => 10000,           // taka
         'new_account_deal_max' => 2000, // taka, limit while a user has few completed deals
         'new_account_deals' => 3,      // completed deals needed to leave the new-account limit
@@ -34,8 +34,12 @@ return [
         'deliver_hours' => 24,         // seller must deliver
         'check_hours' => 24,           // buyer must check
         'max_revisions' => 2,          // fix requests per deal
+        'invite_days' => 7,            // how long an invitation stays open
         'admin_bkash_number' => '',    // numbers buyers send money to
         'admin_nagad_number' => '',
         'admin_rocket_number' => '',
     ],
+
+    // Deal categories (names shown in lang/*/deal.php).
+    'categories' => ['design', 'software', 'service', 'gadget', 'other'],
 ];

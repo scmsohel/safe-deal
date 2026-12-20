@@ -69,6 +69,7 @@ class PlatformSettings extends Page
                         TextInput::make('deliver_hours')->label(__('settings.deliver_hours'))->numeric()->integer()->minValue(1)->suffix(__('settings.hours'))->required(),
                         TextInput::make('check_hours')->label(__('settings.check_hours'))->numeric()->integer()->minValue(1)->suffix(__('settings.hours'))->required(),
                         TextInput::make('max_revisions')->label(__('settings.max_revisions'))->numeric()->integer()->minValue(0)->maxValue(5)->required(),
+                        TextInput::make('invite_days')->label(__('settings.invite_days'))->numeric()->integer()->minValue(1)->maxValue(60)->suffix(__('settings.days'))->required(),
                     ]),
 
                 Section::make(__('settings.numbers_section'))
