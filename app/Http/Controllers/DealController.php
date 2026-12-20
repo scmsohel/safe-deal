@@ -22,7 +22,7 @@ class DealController extends Controller
     public const ACTIONS = [
         'accept', 'decline', 'cancel-invite', 'payment', 'confirm-payment', 'reject-payment',
         'deliver', 'cannot-deliver', 'refund-request', 'received', 'fix', 'call-admin',
-        'release', 'decide', 'payout', 'refund', 'admin-cancel', 'extend', 'rate', 'report', 'message',
+        'release', 'decide', 'payout', 'refund', 'admin-cancel', 'extend', 'rate', 'report',
     ];
 
     public function __construct(private DealService $deals) {}
@@ -61,12 +61,58 @@ class DealController extends Controller
         return response()->json(['v' => $this->dealVersion($deal)])->header('Cache-Control', 'no-store');
     }
 
+    /** Chat messages of a deal, newest after ?after=ID. Used by the chat bubble. */
+    public function messages(Request $request, Deal $deal): JsonResponse
+    {
+        $user = $request->user();
+        abort_if($deal->roleOf($user) === null, 404);
+
+        $after = max(0, (int) $request->query('after', 0));
+        $rows = $deal->messages()->with('user:id,username,is_admin')->where('id', '>', $after)->orderBy('id')->limit(200)->get();
+
+        return response()->json(['messages' => $rows->map(fn ($m) => $this->messagePayload($m, $user))->values()])
+            ->header('Cache-Control', 'no-store');
+    }
+
+    public function sendMessage(Request $request, Deal $deal): JsonResponse
+    {
+        $user = $request->user();
+        abort_if($deal->roleOf($user) === null, 404);
+
+        try {
+            $m = $this->deals->postMessage($deal, $user, $request->string('body')->toString());
+        } catch (DealException $e) {
+            return response()->json(['error' => __('deal.errors.'.$e->reason)], 422);
+        }
+
+        return response()->json(['message' => $this->messagePayload($m->load('user:id,username,is_admin'), $user)]);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function chatSnapshot(Deal $deal, \App\Models\User $user): array
+    {
+        return $deal->messages()->with('user:id,username,is_admin')->orderBy('id')->limit(200)->get()
+            ->map(fn ($m) => $this->messagePayload($m, $user))->values()->all();
+    }
+
+    /** @return array{id: int, mine: bool, name: string, body: string, at: string} */
+    private function messagePayload(\App\Models\DealMessage $m, \App\Models\User $viewer): array
+    {
+        return [
+            'id' => $m->id,
+            'mine' => $m->user_id === $viewer->id,
+            'name' => $m->user->is_admin ? __('room.admin') : $m->user->username,
+            'body' => $m->body,
+            'at' => $m->created_at->copy()->timezone(config('safedeal.display_timezone'))->format('d M, h:i A'),
+        ];
+    }
+
     /** A short fingerprint of everything the deal page shows. The page carries it, the browser compares. */
     private function dealVersion(Deal $deal): string
     {
         return md5(implode('|', [
             $deal->state->value, $deal->updated_at?->timestamp, $deal->due_at?->timestamp,
-            $deal->messages()->max('id'), $deal->deliveries()->max('id'), $deal->events()->max('id'), $deal->ratings()->count(),
+            $deal->deliveries()->max('id'), $deal->events()->max('id'), $deal->ratings()->count(),
         ]));
     }
 
@@ -107,7 +153,7 @@ class DealController extends Controller
             abort_unless($deal->state === DealState::Invite && $user->id !== $deal->creator_id, 404);
         }
 
-        $deal->load(['buyer', 'seller', 'creator', 'deliveries', 'messages.user', 'events.actor', 'ratings']);
+        $deal->load(['buyer', 'seller', 'creator', 'deliveries.user', 'events.actor', 'ratings']);
 
         $settings = app(SettingsService::class);
         $adminNumbers = [];
@@ -119,6 +165,7 @@ class DealController extends Controller
 
         return view('deals.show', [
             'deal' => $deal,
+            'chatMessages' => $role ? $this->chatSnapshot($deal, $user) : [],
             'version' => $this->dealVersion($deal),
             'role' => $role,                       // buyer, seller, admin or null (visitor)
             'isAdmin' => (bool) $user->is_admin,
@@ -178,7 +225,6 @@ class DealController extends Controller
                 'extend' => $s->extendTime($deal, $user, (int) $digits('hours'), $text('reason')),
                 'rate' => $s->rate($deal, $user, (int) $digits('stars'), $text('comment')),
                 'report' => $s->report($deal, $user, $text('reason')),
-                'message' => $s->postMessage($deal, $user, $text('body')),
             };
         } catch (DealException $e) {
             return redirect()->route('deals.show', $deal->code)->withInput()->with('error', __('deal.errors.'.$e->reason));

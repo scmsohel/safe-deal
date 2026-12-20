@@ -6,7 +6,7 @@
     When the version changes we replace only #live-content, no full reload. If the user is typing, a bar is shown instead so nothing is lost.
 --}}
 <button type="button" id="live-bar" hidden onclick="location.reload()"
-        class="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-brand-fg shadow-lg">
+        class="fixed inset-x-4 top-20 z-50 mx-auto max-w-md rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-brand-fg shadow-lg">
     {{ __('room.new_update') }}
 </button>
 <script>
@@ -57,11 +57,18 @@
 
         // Real-time. The script bundle runs before DOMContentLoaded, so window.safedealLive exists by then.
         var pushTimer = null;
-        function onPush() { clearTimeout(pushTimer); pushTimer = setTimeout(check, 250); }
+        function onPush() {
+            clearTimeout(pushTimer);
+            pushTimer = setTimeout(function () {
+                check();
+                // Tell the chat bubble too, it listens for this.
+                window.dispatchEvent(new CustomEvent('deal-live-push'));
+            }, 250);
+        }
         document.addEventListener('DOMContentLoaded', function () {
             if (!window.safedealLive || !channels.length) { return; }
             window.safedealLive(channels, onPush).then(function (ok) {
-                if (ok) { every = 30000; check(); }
+                if (ok) { window.safedealLiveOn = true; every = 30000; check(); }
             }).catch(function () {});
         });
     })();

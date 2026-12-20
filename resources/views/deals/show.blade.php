@@ -98,32 +98,6 @@
                 </div>
             @endif
 
-            {{-- Chat --}}
-            <div class="mt-8">
-                <h2 class="font-semibold">{{ __('room.chat') }}</h2>
-                @if ($deal->messages->isEmpty())
-                    <p class="mt-2 text-sm text-muted">{{ __('room.chat_empty') }}</p>
-                @else
-                    <ul class="mt-2 space-y-2">
-                        @foreach ($deal->messages as $m)
-                            <li class="rounded-xl border border-line p-3 {{ $m->user_id === auth()->id() ? 'bg-brand-soft' : 'bg-surface' }}">
-                                <p class="text-xs text-muted">{{ $m->user->is_admin ? __('room.admin') : $m->user->username }} · {{ $fmt($m->created_at) }}</p>
-                                <p class="mt-1 whitespace-pre-line break-words">{{ $m->body }}</p>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-                @if ($state !== DealState::Cancelled)
-                    <form method="POST" action="{{ route('deals.act', [$deal->code, 'message']) }}" class="mt-3 flex flex-col gap-2 sm:flex-row">
-                        @csrf
-                        <label for="chat_body" class="sr-only">{{ __('room.chat_placeholder') }}</label>
-                        <textarea id="chat_body" name="body" rows="2" maxlength="2000" required placeholder="{{ __('room.chat_placeholder') }}" class="{{ $field }} sm:flex-1"></textarea>
-                        <button type="submit" class="rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:bg-brand-soft sm:self-end">{{ __('room.send') }}</button>
-                    </form>
-                    <p class="mt-1 text-xs text-muted">{{ __('room.chat_warning') }}</p>
-                @endif
-            </div>
-
             {{-- Ratings --}}
             @if ($state === DealState::Done)
                 @include('deals._ratings')
@@ -158,5 +132,8 @@
             @endif
         @endunless
     </section>
+    @if ($role)
+        <x-deals.chat :deal="$deal" :messages="$chatMessages" :readonly="$state === DealState::Cancelled" />
+    @endif
     <x-auto-refresh :url="route('deals.deal-pulse', $deal->code)" :version="$version" :channels="['deal.'.$deal->code]" />
 </x-layouts.app>

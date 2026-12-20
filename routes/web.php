@@ -41,6 +41,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/d/{deal:code}/pulse', [DealController::class, 'pulse'])->middleware('throttle:60,1')->name('deals.deal-pulse');
         Route::get('/d/{deal:code}/edit', [DealController::class, 'edit'])->name('deals.edit');
         Route::put('/d/{deal:code}', [DealController::class, 'update'])->middleware('throttle:20,1')->name('deals.update');
+        Route::get('/d/{deal:code}/messages', [DealController::class, 'messages'])->middleware('throttle:120,1')->name('deals.messages');
+        Route::post('/d/{deal:code}/messages', [DealController::class, 'sendMessage'])->middleware('throttle:30,1')->name('deals.messages.send');
         Route::post('/d/{deal:code}/{action}', [DealController::class, 'act'])->middleware('throttle:60,1')->name('deals.act');
     });
 });

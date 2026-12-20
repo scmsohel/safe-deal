@@ -154,16 +154,63 @@ it('walks a whole deal through the pages', function () {
     $this->actingAs($seller)->get($url)->assertOk()->assertSee('Great');
 });
 
-it('chats only between the two sides and the admin', function () {
+it('lets the two sides and the admin chat through the chat bubble, and nobody else', function () {
+    $buyer = member();
+    $seller = member();
+    $admin = member(['is_admin' => true]);
+    $deal = app(DealService::class)->accept(openDeal($buyer), $seller);
+    $send = "/d/{$deal->code}/messages";
+
+    $res = $this->actingAs($buyer)->postJson($send, ['body' => 'Hello seller'])->assertOk();
+    expect($res->json('message.body'))->toBe('Hello seller')->and($res->json('message.mine'))->toBeTrue();
+    $this->actingAs($admin)->postJson($send, ['body' => 'Admin here'])->assertOk();
+
+    $list = $this->actingAs($seller)->getJson($send)->assertOk()->json('messages');
+    expect($list)->toHaveCount(2)
+        ->and($list[0]['mine'])->toBeFalse()
+        ->and($list[0]['name'])->toBe($buyer->username)
+        ->and($list[1]['name'])->toBe(__('room.admin'));
+
+    // ?after= returns only newer messages
+    $newer = $this->getJson($send.'?after='.$list[0]['id'])->json('messages');
+    expect($newer)->toHaveCount(1)->and($newer[0]['body'])->toBe('Admin here');
+
+    // strangers and guests get nothing
+    $stranger = member();
+    $this->actingAs($stranger)->getJson($send)->assertNotFound();
+    $this->actingAs($stranger)->postJson($send, ['body' => 'Hi'])->assertNotFound();
+    expect($deal->messages()->count())->toBe(2);
+});
+
+it('answers a bad chat message with a readable error', function () {
+    $buyer = member();
+    $deal = app(DealService::class)->accept(openDeal($buyer), member());
+
+    $this->actingAs($buyer)->postJson("/d/{$deal->code}/messages", ['body' => '   '])
+        ->assertStatus(422)->assertJson(['error' => __('deal.errors.message_required')]);
+
+    $buyer->forceFill(['blocked_at' => now()])->save();
+    $this->postJson("/d/{$deal->code}/messages", ['body' => 'hi'])->assertStatus(422)->assertJson(['error' => __('deal.errors.blocked')]);
+});
+
+it('shows the chat bubble with the old messages to the two sides only', function () {
     $buyer = member();
     $seller = member();
     $deal = app(DealService::class)->accept(openDeal($buyer), $seller);
-    $url = "/d/{$deal->code}";
+    app(DealService::class)->postMessage($deal, $buyer, 'First hello');
 
-    $this->actingAs($buyer)->post("$url/message", ['body' => 'Hello seller']);
-    $this->actingAs($seller)->get($url)->assertSee('Hello seller');
-    $this->actingAs(member())->post("$url/message", ['body' => 'Hi'])->assertSessionHas('error', __('deal.errors.not_party'));
-    expect($deal->messages()->count())->toBe(1);
+    $this->withoutVite()->actingAs($seller)->get("/d/{$deal->code}")->assertSee('dealChat(', false)->assertSee('First hello');
+
+    $invite = openDeal(member());
+    $this->actingAs($buyer)->get("/d/{$invite->code}")->assertOk()->assertDontSee('dealChat(', false);
+});
+
+it('does not use the old form chat any more', function () {
+    $buyer = member();
+    $deal = app(DealService::class)->accept(openDeal($buyer), member());
+
+    $this->actingAs($buyer)->post("/d/{$deal->code}/message", ['body' => 'old way'])->assertNotFound();
+    expect($deal->messages()->count())->toBe(0);
 });
 
 it('refuses an unknown action', function () {
@@ -239,12 +286,12 @@ it('gives a pulse that changes when the deal changes', function () {
     $a = $this->actingAs($buyer)->get($url)->assertOk()->json('v');
     expect($this->get($url)->json('v'))->toBe($a);
 
+    // Chat messages do not change the page content (the chat bubble updates itself), so the version stays.
     app(DealService::class)->postMessage($deal, $seller, 'Working on it');
-    $b = $this->get($url)->json('v');
-    expect($b)->not->toBe($a);
+    expect($this->get($url)->json('v'))->toBe($a);
 
     app(DealService::class)->deliver($deal, $seller, 'Done');
-    expect($this->get($url)->json('v'))->not->toBe($b);
+    expect($this->get($url)->json('v'))->not->toBe($a);
 });
 
 it('keeps the pulse private', function () {
