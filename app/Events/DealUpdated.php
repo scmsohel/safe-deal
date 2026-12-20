@@ -4,15 +4,14 @@ namespace App\Events;
 
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
-use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Illuminate\Foundation\Events\Dispatchable;
 
 /**
  * "Something changed on this deal." It carries no data on purpose: the browser asks the server
  * for the new page, so nothing private travels over the socket.
- * Sent only after the database transaction is saved, and right away (no queue worker needed).
+ * Sent right away (no queue worker needed). DealBroadcaster sends it only after the database transaction is saved.
  */
-class DealUpdated implements ShouldBroadcastNow, ShouldDispatchAfterCommit
+class DealUpdated implements ShouldBroadcastNow
 {
     use Dispatchable;
 

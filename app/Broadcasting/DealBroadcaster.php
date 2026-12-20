@@ -6,6 +6,7 @@ use App\Enums\DealState;
 use App\Events\DealUpdated;
 use App\Models\Deal;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Real-time is optional. If Reverb is not installed or not running, nothing here may break a deal action:
@@ -24,8 +25,13 @@ class DealBroadcaster
             return;
         }
 
-        // rescue() logs the problem and carries on, so a stopped Reverb never blocks a payment or a delivery.
-        rescue(fn () => event(new DealUpdated($deal->code, array_values(array_filter([$deal->buyer_id, $deal->seller_id])))));
+        $code = $deal->code;
+        $userIds = array_values(array_filter([$deal->buyer_id, $deal->seller_id]));
+
+        // Send after the transaction is saved (so the browser never sees half-saved data).
+        // rescue() sits INSIDE the callback: it runs at commit time, and a stopped or broken Reverb
+        // must never turn a saved payment or delivery into an error page.
+        DB::afterCommit(fn () => rescue(fn () => event(new DealUpdated($code, $userIds))));
     }
 
     /** Who may listen to the private channel of one deal. Same rule as who may open the page. */
