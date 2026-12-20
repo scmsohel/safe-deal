@@ -29,6 +29,84 @@
                 </fieldset>
             @endunless
 
+            @unless ($editing)
+                <script>
+                    function userPicker(cfg) {
+                        return {
+                            q: '', results: [], open: false, picked: cfg.picked, idx: -1, timer: null, searched: false,
+                            search() {
+                                var self = this, q = this.q.trim().replace(/^@/, '');
+                                clearTimeout(this.timer);
+                                if (q.length < 2) { this.results = []; this.open = false; this.searched = false; return; }
+                                this.timer = setTimeout(function () {
+                                    fetch(cfg.url + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                                        .then(function (r) { return r.ok ? r.json() : null; })
+                                        .then(function (j) { if (j) { self.results = j.users; self.idx = -1; self.searched = true; self.open = true; } })
+                                        .catch(function () {});
+                                }, 250);
+                            },
+                            pick(u) { this.picked = u; this.open = false; this.q = ''; this.results = []; },
+                            clear() { this.picked = null; this.$nextTick(function () { document.getElementById('invitee_q').focus(); }); },
+                            move(d) {
+                                if (!this.results.length) { return; }
+                                this.open = true;
+                                this.idx = (this.idx + d + this.results.length) % this.results.length;
+                            },
+                            choose() { if (this.idx >= 0 && this.results[this.idx]) { this.pick(this.results[this.idx]); } },
+                            meta(u) {
+                                var parts = [];
+                                if (u.district) { parts.push(u.district); }
+                                parts.push(u.deals_done > 0 ? cfg.dealsDone.replace(':n', u.deals_done) : cfg.newUser);
+                                if (u.rating !== null) { parts.push('★ ' + u.rating + ' (' + u.rating_count + ')'); }
+                                return parts.join(' · ');
+                            }
+                        };
+                    }
+                </script>
+
+                <div x-data="userPicker(@js(['url' => route('users.search'), 'picked' => $picked, 'dealsDone' => __('room.deals_done', ['n' => ':n']), 'newUser' => __('room.new_user')]))" class="relative"
+                     @click.outside="open = false">
+                    <label for="invitee_q" class="font-medium">{{ __('room.invitee_label') }}</label>
+                    <input type="hidden" name="invitee" :value="picked ? picked.username : ''">
+
+                    {{-- Chosen person --}}
+                    <div x-show="picked" x-cloak class="mt-1 flex items-start justify-between gap-3 rounded-lg border border-brand bg-brand-soft p-3">
+                        <div class="min-w-0">
+                            <p class="font-semibold">
+                                <span x-text="picked && picked.name"></span>
+                                <span class="font-normal text-muted" x-text="picked ? '@' + picked.username : ''"></span>
+                                <span x-show="picked && picked.verified" class="ml-1 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-brand-fg">✓ {{ __('room.verified') }}</span>
+                            </p>
+                            <p class="text-sm text-muted" x-text="picked ? meta(picked) : ''"></p>
+                        </div>
+                        <button type="button" @click="clear()" class="shrink-0 rounded-lg border border-line px-3 py-1 text-sm hover:bg-bg">{{ __('room.change') }}</button>
+                    </div>
+
+                    {{-- Search box --}}
+                    <div x-show="!picked">
+                        <input id="invitee_q" type="text" x-model="q" @input="search()" autocomplete="off" role="combobox" aria-autocomplete="list"
+                               :aria-expanded="open" aria-controls="invitee_list" placeholder="{{ __('room.invitee_placeholder') }}"
+                               @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="if (open && idx >= 0) { choose(); }" @keydown.escape="open = false"
+                               class="{{ $field }}">
+                        <ul id="invitee_list" role="listbox" x-show="open" x-cloak class="absolute inset-x-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-xl border border-line bg-surface shadow-lg">
+                            <template x-for="(u, i) in results" :key="u.username">
+                                <li role="option" :aria-selected="i === idx" @mousedown.prevent="pick(u)" @mouseenter="idx = i"
+                                    class="cursor-pointer px-3 py-2" :class="i === idx ? 'bg-brand-soft' : ''">
+                                    <p class="font-semibold">
+                                        <span x-text="u.name"></span>
+                                        <span class="font-normal text-muted" x-text="'@' + u.username"></span>
+                                        <span x-show="u.verified" class="ml-1 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-brand-fg">✓ {{ __('room.verified') }}</span>
+                                    </p>
+                                    <p class="text-sm text-muted" x-text="meta(u)"></p>
+                                </li>
+                            </template>
+                            <li x-show="searched && results.length === 0" class="px-3 py-3 text-sm text-muted">{{ __('room.invitee_none') }}</li>
+                        </ul>
+                    </div>
+                    <p class="mt-1 text-sm text-muted">{{ __('room.invitee_help') }}</p>
+                </div>
+            @endunless
+
             <div>
                 <label for="title" class="font-medium">{{ __('room.title') }}</label>
                 <input id="title" name="title" type="text" maxlength="120" required value="{{ old('title', $deal?->title) }}" class="{{ $field }}" placeholder="{{ __('room.title_example') }}">

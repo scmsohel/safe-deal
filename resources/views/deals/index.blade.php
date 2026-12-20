@@ -30,6 +30,7 @@
                             <p class="mt-1 text-sm text-muted">
                                 ৳{{ number_format($d->amount) }}
                                 @if ($mine) · {{ __('room.you_are_'.$mine) }} @endif
+                                @if ($d->state === \App\Enums\DealState::Invite && $d->invitee_id === auth()->id()) · {{ __('room.invited_you', ['name' => $d->creator->username]) }} @endif
                                 @if ($d->buyer) · {{ __('room.buyer') }}: {{ $d->buyer->username }} @endif
                                 @if ($d->seller) · {{ __('room.seller') }}: {{ $d->seller->username }} @endif
                             </p>

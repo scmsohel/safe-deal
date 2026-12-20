@@ -56,6 +56,15 @@ The owner chose to build phone verification later. Deals can work without it for
 - Hosting note: real-time needs a long-running process (systemd on the LXC, `scripts/setup-realtime.sh`). On shared hosting that cannot run one, leave `BROADCAST_CONNECTION=log` and the site works with polling.
 - Reverb needs the Reverb package from Packagist, so it is installed on the server with `scripts/install-realtime.sh`.
 
+## 2026-12-21 Inviting a person by username (owner asked)
+
+- When a deal is created, the creator can pick the other person by typing a username or a name. Suggestions show name, @username, district, completed deals, average rating and a Verified badge. Only real data is shown ("New user" when there are no completed deals).
+- The picked person is stored as `deals.invitee_id`. Only they can open, accept or decline the deal; it shows in their deal list with "Your turn". Anyone else gets 404, even with the link. The link still works for the invited person.
+- Leaving the box empty keeps the old way: a link that anyone can open.
+- The amount must fit the invited person's limit (new accounts have the lower limit), checked when the deal is created or its amount is edited.
+- The Verified badge needs `users.phone_verified_at`. The column exists now, but nothing sets it until phone verification is built, so nobody has the badge yet.
+- Search needs a finished profile, hides blocked users and yourself, needs 2 or more letters, and returns at most 8 people. Searching exposes name and username to any logged-in user with a finished profile; revisit if privacy becomes a concern.
+
 ## Versions installed
 
 - 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.

@@ -42,6 +42,7 @@ class User extends Authenticatable implements FilamentUser
             'is_admin' => 'boolean',
             'blocked_at' => 'datetime',
             'profile_completed_at' => 'datetime',
+            'phone_verified_at' => 'datetime',
         ];
     }
 }

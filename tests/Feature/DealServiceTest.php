@@ -701,3 +701,64 @@ it('lets people who are not in a deal do nothing to it', function () {
         ->and(reasonOf(fn () => svc()->deliver($deal, $stranger, 'x')))->toBe('wrong_state')
         ->and(reasonOf(fn () => svc()->callAdmin($deal, $stranger, 'x')))->toBe('not_party');
 });
+
+// ---------------------------------------------------------------- inviting a chosen person
+
+function experienced(): User
+{
+    $u = person();
+    foreach (range(1, 3) as $i) {
+        Deal::create(terms() + [
+            'code' => 'exp'.$u->id.$i, 'creator_id' => $u->id, 'buyer_id' => $u->id, 'seller_id' => person()->id,
+            'pay_hours' => 12, 'verify_hours' => 2, 'deliver_hours' => 24, 'check_hours' => 24, 'max_revisions' => 2,
+            'state' => 'done', 'state_changed_at' => now(),
+        ]);
+    }
+
+    return $u;
+}
+
+it('lets only the chosen person accept or decline an invitation', function () {
+    $buyer = person();
+    $seller = person();
+    $other = person();
+    $deal = svc()->create($buyer, 'buyer', terms() + ['invitee_id' => $seller->id]);
+
+    expect($deal->invitee_id)->toBe($seller->id)
+        ->and(reasonOf(fn () => svc()->accept($deal, $other)))->toBe('not_invitee')
+        ->and(reasonOf(fn () => svc()->decline($deal, $other)))->toBe('not_invitee')
+        ->and($deal->fresh()->state)->toBe(DealState::Invite);
+
+    $accepted = svc()->accept($deal, $seller);
+    expect($accepted->state)->toBe(DealState::Pay)->and($accepted->seller_id)->toBe($seller->id)->and($accepted->buyer_id)->toBe($buyer->id);
+});
+
+it('still lets anyone with the link accept when no person was chosen', function () {
+    $deal = svc()->create(person(), 'buyer', terms());
+
+    expect($deal->invitee_id)->toBeNull()
+        ->and(svc()->accept($deal, person())->state)->toBe(DealState::Pay);
+});
+
+it('refuses to invite someone who cannot take part', function (string $who) {
+    $creator = person();
+    $inviteeId = match ($who) {
+        'yourself' => $creator->id,
+        'a blocked user' => person(['blocked_at' => now()])->id,
+        'a user with an unfinished profile' => person(['profile_completed_at' => null])->id,
+        default => 999999,
+    };
+
+    expect(reasonOf(fn () => svc()->create($creator, 'buyer', terms() + ['invitee_id' => $inviteeId])))->toBe('bad_invitee');
+    expect(Deal::count())->toBe(0);
+})->with(['yourself', 'a blocked user', 'a user with an unfinished profile', 'nobody']);
+
+it('stops a deal that is above what the invited new account may use', function () {
+    $creator = experienced();
+    $newcomer = person();
+
+    expect(reasonOf(fn () => svc()->create($creator, 'buyer', terms(['amount' => 5000]) + ['invitee_id' => $newcomer->id])))->toBe('invitee_limit');
+
+    $deal = svc()->create($creator, 'buyer', terms(['amount' => 2000]) + ['invitee_id' => $newcomer->id]);
+    expect(reasonOf(fn () => svc()->editTerms($deal, $creator, terms(['amount' => 5000]))))->toBe('invitee_limit');
+});

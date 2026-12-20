@@ -24,8 +24,14 @@
             </div>
         @elseif ($deal->creator_id === auth()->id())
             <div class="{{ $box }}" x-data="{ copied: false }">
-                <h2 class="text-lg font-semibold">{{ __('room.share_title') }}</h2>
-                <p class="mt-1 text-sm text-muted">{{ __('room.share_help', ['date' => $fmt($deal->invite_expires_at)]) }}</p>
+                @if ($deal->invitee)
+                    <h2 class="text-lg font-semibold">{{ __('room.invite_sent_to', ['name' => $deal->invitee->name.' (@'.$deal->invitee->username.')']) }}</h2>
+                    <p class="mt-1 text-sm text-muted">{{ __('room.invite_waiting', ['date' => $fmt($deal->invite_expires_at)]) }}</p>
+                    <p class="mt-3 text-sm">{{ __('room.invite_only_note', ['name' => '@'.$deal->invitee->username]) }}</p>
+                @else
+                    <h2 class="text-lg font-semibold">{{ __('room.share_title') }}</h2>
+                    <p class="mt-1 text-sm text-muted">{{ __('room.share_help', ['date' => $fmt($deal->invite_expires_at)]) }}</p>
+                @endif
                 <div class="mt-3 flex flex-col gap-2 sm:flex-row">
                     <input id="invite_link" type="text" readonly value="{{ $link }}" onfocus="this.select()" class="{{ $field }} sm:flex-1" aria-label="{{ __('room.share_title') }}">
                     <button type="button" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-fg"

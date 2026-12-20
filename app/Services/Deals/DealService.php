@@ -59,9 +59,11 @@ class DealService
 
         $clean = $this->cleanTerms($data);
         $this->checkAmount($clean['amount'], $user);
+        $inviteeId = $this->checkInvitee($user, $data['invitee_id'] ?? null, $clean['amount']);
 
-        return DB::transaction(function () use ($user, $role, $clean) {
+        return DB::transaction(function () use ($user, $role, $clean, $inviteeId) {
             $deal = Deal::create($clean + $this->settings->snapshot($clean['amount']) + [
+                'invitee_id' => $inviteeId,
                 'code' => $this->newCode(),
                 'creator_id' => $user->id,
                 'buyer_id' => $role === 'buyer' ? $user->id : null,
@@ -88,6 +90,7 @@ class DealService
 
             $clean = $this->cleanTerms($data);
             $this->checkAmount($clean['amount'], $user);
+            $this->checkInvitee($user, $d->invitee_id, $clean['amount']);
             $d->update($clean + $this->settings->snapshot($clean['amount']));
             $this->log($d, $user, 'terms_edited', DealState::Invite, DealState::Invite);
         });
@@ -100,6 +103,9 @@ class DealService
             $this->mustBe($d, DealState::Invite);
             if ($user->id === $d->creator_id) {
                 throw new DealException('own_invite');
+            }
+            if ($d->invitee_id !== null && $d->invitee_id !== $user->id) {
+                throw new DealException('not_invitee');
             }
             if ($d->invite_expires_at && $d->invite_expires_at->isPast()) {
                 throw new DealException('invite_expired');
@@ -121,6 +127,9 @@ class DealService
             $this->mustBe($d, DealState::Invite);
             if ($user->id === $d->creator_id) {
                 throw new DealException('own_invite');
+            }
+            if ($d->invitee_id !== null && $d->invitee_id !== $user->id) {
+                throw new DealException('not_invitee');
             }
             $this->move($d, DealState::Cancelled, $user, 'declined');
         });
@@ -585,6 +594,23 @@ class DealService
         if (config('safedeal.require_phone_verified') && empty($user->phone_verified_at)) {
             throw new DealException('phone_not_verified');
         }
+    }
+
+    /** The person the creator picked by username must be able to take this deal. Returns their id, or null for a link-only invitation. */
+    private function checkInvitee(User $creator, mixed $inviteeId, int $amount): ?int
+    {
+        if (! $inviteeId) {
+            return null;
+        }
+        $invitee = User::find($inviteeId);
+        if (! $invitee || $invitee->id === $creator->id || $invitee->blocked_at || ! $invitee->profile_completed_at) {
+            throw new DealException('bad_invitee');
+        }
+        if ($amount > $this->maxAmountFor($invitee)) {
+            throw new DealException('invitee_limit');
+        }
+
+        return $invitee->id;
     }
 
     private function checkAmount(int $amount, User $user): void

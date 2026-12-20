@@ -39,6 +39,29 @@ class Deal extends Model
         return $this->belongsTo(User::class, 'seller_id');
     }
 
+    public function invitee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'invitee_id');
+    }
+
+    /** Deals this user may see: their own, plus invitations sent to them. */
+    public function scopeVisibleTo(\Illuminate\Database\Eloquent\Builder $q, User $user): void
+    {
+        $q->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id)
+            ->orWhere(fn ($q) => $q->where('state', DealState::Invite->value)->where('invitee_id', $user->id)));
+    }
+
+    /**
+     * A person who is not in the deal yet may open it while it is an open invitation:
+     * anyone with the link, or only the chosen person when the creator picked one.
+     */
+    public function isOpenInviteFor(User $user): bool
+    {
+        return $this->state === DealState::Invite
+            && $user->id !== $this->creator_id
+            && ($this->invitee_id === null || $this->invitee_id === $user->id);
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
@@ -94,6 +117,10 @@ class Deal extends Model
     /** True when this user has something to do on the deal right now. */
     public function needsAction(User $user): bool
     {
+        if ($this->state === DealState::Invite) {
+            return $this->invitee_id !== null && $this->invitee_id === $user->id;
+        }
+
         $who = $this->waitingFor();
         if ($who === null) {
             return false;

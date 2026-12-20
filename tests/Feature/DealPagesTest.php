@@ -386,3 +386,116 @@ it('puts the current version in the page so a change made while loading is not m
     $v = $this->withoutVite()->actingAs($buyer)->get("/d/{$deal->code}/pulse")->json('v');
     $this->get("/d/{$deal->code}")->assertSee($v, false);
 });
+
+// ---------------------------------------------------------------- inviting a person by username
+
+it('suggests people by username or name with real numbers and the verified badge', function () {
+    $me = member();
+    [$deal, $buyer, $seller] = dealIn(DealState::Done);
+    app(DealService::class)->rate($deal, $buyer, 4, 'Good');
+    $seller->forceFill(['name' => 'Karim Hossain', 'phone_verified_at' => now()])->save();
+    $plain = member(['name' => 'Karima Begum']);
+
+    $byName = $this->actingAs($me)->getJson('/users/search?q=karim')->assertOk()->json('users');
+    expect(collect($byName)->pluck('username')->all())->toContain($seller->username, $plain->username);
+
+    $card = collect($this->getJson('/users/search?q='.$seller->username)->json('users'))->firstWhere('username', $seller->username);
+    expect($card['name'])->toBe('Karim Hossain')
+        ->and($card['deals_done'])->toBe(1)
+        ->and($card['rating'])->toEqual(4)
+        ->and($card['rating_count'])->toBe(1)
+        ->and($card['verified'])->toBeTrue();
+
+    $newOne = collect($this->getJson('/users/search?q='.$plain->username)->json('users'))->firstWhere('username', $plain->username);
+    expect($newOne['deals_done'])->toBe(0)->and($newOne['rating'])->toBeNull()->and($newOne['verified'])->toBeFalse();
+});
+
+it('leaves out yourself, blocked users, unfinished profiles, and short searches', function () {
+    $me = member(['name' => 'Zed Tester']);
+    member(['name' => 'Zed Blocked', 'blocked_at' => now()]);
+    member(['name' => 'Zed Unfinished', 'profile_completed_at' => null]);
+    $ok = member(['name' => 'Zed Visible']);
+
+    $names = collect($this->actingAs($me)->getJson('/users/search?q=zed')->json('users'))->pluck('name')->all();
+    expect($names)->toBe(['Zed Visible'])->and($ok->username)->not->toBeEmpty();
+
+    expect($this->getJson('/users/search?q=z')->json('users'))->toBe([])
+        ->and($this->getJson('/users/search')->json('users'))->toBe([]);
+});
+
+it('matches an underscore in a username literally and ignores wildcards', function () {
+    $me = member();
+    $a = member(['username' => 'rahim_01']);
+    member(['username' => 'rahimx01']);
+
+    $found = collect($this->actingAs($me)->getJson('/users/search?q=rahim_')->json('users'))->pluck('username')->all();
+    expect($found)->toBe(['rahim_01'])
+        ->and($this->getJson('/users/search?q=%25%25')->json('users'))->toBe([]);
+});
+
+it('keeps people search for logged-in users with a finished profile', function () {
+    $this->getJson('/users/search?q=abc')->assertUnauthorized();
+    $this->actingAs(member(['profile_completed_at' => null]))->getJson('/users/search?q=abc')->assertRedirect();
+});
+
+it('invites a chosen person from the form and shows the deal only to them', function () {
+    $creator = member();
+    $invitee = member();
+    $stranger = member();
+
+    $res = $this->actingAs($creator)->post('/deals', dealForm(['invitee' => '@'.strtoupper($invitee->username)]));
+    $deal = Deal::firstOrFail();
+    $res->assertRedirect(route('deals.show', $deal->code));
+    expect($deal->invitee_id)->toBe($invitee->id);
+
+    $this->get('/d/'.$deal->code)->assertOk()->assertSee('@'.$invitee->username);
+
+    // the invited person sees it in the list with "your turn" and can open it
+    $this->actingAs($invitee)->get('/deals')->assertSee($deal->title)->assertSee(__('room.your_turn'))->assertSee(__('room.invited_you', ['name' => $creator->username]));
+    $this->get('/d/'.$deal->code)->assertOk();
+    $this->get("/d/{$deal->code}/pulse")->assertOk();
+
+    // anyone else gets nothing, even with the link
+    $this->actingAs($stranger)->get('/d/'.$deal->code)->assertNotFound();
+    $this->get("/d/{$deal->code}/pulse")->assertNotFound();
+    $this->get('/deals')->assertDontSee($deal->title);
+    $this->post("/d/{$deal->code}/accept")->assertSessionHas('error', __('deal.errors.not_invitee'));
+
+    $this->actingAs($invitee)->post("/d/{$deal->code}/accept")->assertSessionHas('status');
+    expect($deal->fresh()->state)->toBe(DealState::Pay);
+});
+
+it('shows an error and makes no deal when the chosen username does not exist', function () {
+    $this->actingAs(member())->from('/deals/new')->post('/deals', dealForm(['invitee' => 'nobody_here']))
+        ->assertSessionHas('error', __('deal.errors.bad_invitee'))->assertSessionHasInput('invitee', 'nobody_here');
+
+    expect(Deal::count())->toBe(0);
+});
+
+it('still makes a link-only deal when no person is chosen', function () {
+    $this->actingAs(member())->post('/deals', dealForm(['invitee' => '']));
+
+    expect(Deal::firstOrFail()->invitee_id)->toBeNull();
+});
+
+it('shows the person picker on the new deal page, with the chosen person kept after an error', function () {
+    $creator = member();
+    $invitee = member(['name' => 'Rafi Ahmed']);
+
+    $this->withoutVite()->actingAs($creator)->get('/deals/new')->assertOk()->assertSee('userPicker(', false)->assertSee('name="invitee"', false);
+
+    $this->from('/deals/new')->post('/deals', dealForm(['invitee' => $invitee->username, 'amount' => '1']));
+    $this->get('/deals/new')->assertSee('Rafi Ahmed');
+});
+
+it('tells the chosen person it is their turn, and no one else', function () {
+    $creator = member();
+    $invitee = member();
+    $deal = app(DealService::class)->create($creator, 'buyer', dealForm(['amount' => 500]) + ['invitee_id' => $invitee->id]);
+
+    expect($deal->needsAction($invitee))->toBeTrue()
+        ->and($deal->needsAction($creator))->toBeFalse()
+        ->and($deal->needsAction(member()))->toBeFalse()
+        ->and(\App\Broadcasting\DealBroadcaster::canListen($invitee, $deal->code))->toBeTrue()
+        ->and(\App\Broadcasting\DealBroadcaster::canListen(member(), $deal->code))->toBeFalse();
+});

@@ -2,7 +2,6 @@
 
 namespace App\Broadcasting;
 
-use App\Enums\DealState;
 use App\Events\DealUpdated;
 use App\Models\Deal;
 use App\Models\User;
@@ -26,7 +25,7 @@ class DealBroadcaster
         }
 
         $code = $deal->code;
-        $userIds = array_values(array_filter([$deal->buyer_id, $deal->seller_id]));
+        $userIds = array_values(array_filter([$deal->buyer_id, $deal->seller_id, $deal->invitee_id]));
 
         // Send after the transaction is saved (so the browser never sees half-saved data).
         // rescue() sits INSIDE the callback: it runs at commit time, and a stopped or broken Reverb
@@ -42,7 +41,6 @@ class DealBroadcaster
             return false;
         }
 
-        return $deal->roleOf($user) !== null
-            || ($deal->state === DealState::Invite && $user->id !== $deal->creator_id);
+        return $deal->roleOf($user) !== null || $deal->isOpenInviteFor($user);
     }
 }

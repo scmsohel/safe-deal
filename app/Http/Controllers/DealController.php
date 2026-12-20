@@ -31,13 +31,13 @@ class DealController extends Controller
     {
         $user = $request->user();
 
-        $query = Deal::query()->with(['buyer:id,username', 'seller:id,username']);
+        $query = Deal::query()->with(['buyer:id,username', 'seller:id,username', 'creator:id,username']);
         if ($user->is_admin) {
             // Admin sees every deal, with the ones that wait for the admin first.
             $waiting = "'".implode("','", ['verify', 'payout', 'refund', 'dispute'])."'";
             $query->orderByRaw("CASE WHEN state IN ($waiting) THEN 0 ELSE 1 END");
         } else {
-            $query->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id));
+            $query->visibleTo($user);
         }
         $deals = $query->latest('id')->limit(100)->get();
 
@@ -55,7 +55,7 @@ class DealController extends Controller
     {
         $user = $request->user();
         if ($deal->roleOf($user) === null) {
-            abort_unless($deal->state === DealState::Invite && $user->id !== $deal->creator_id, 404);
+            abort_unless($deal->isOpenInviteFor($user), 404);
         }
 
         return response()->json(['v' => $this->dealVersion($deal)])->header('Cache-Control', 'no-store');
@@ -120,22 +120,59 @@ class DealController extends Controller
     {
         $query = Deal::query()->select(['id', 'state', 'updated_at']);
         if (! $user->is_admin) {
-            $query->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id));
+            $query->visibleTo($user);
         }
         $rows = $query->latest('id')->limit(100)->get()->map(fn ($d) => $d->id.':'.$d->state->value.':'.$d->updated_at?->timestamp);
 
         return md5($rows->implode(','));
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('deals.create', ['deal' => null]);
+        // After a form error the chosen person is still selected.
+        $picked = null;
+        $handle = strtolower(ltrim(trim((string) old('invitee')), '@'));
+        if ($handle !== '' && ($u = \App\Models\User::where('username', $handle)->first())) {
+            $picked = app(\App\Services\Users\UserCardService::class)->card($u);
+        }
+
+        return view('deals.create', ['deal' => null, 'picked' => $picked]);
+    }
+
+    /** Suggestions while typing a username or a name. Real people with a finished profile only. */
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $q = strtolower(ltrim(trim($request->string('q')->toString()), '@'));
+        if (mb_strlen($q) < 2) {
+            return response()->json(['users' => []]);
+        }
+        // "!" is the escape character, so a typed _ or % is matched literally (works on MariaDB and SQLite).
+        $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q);
+
+        $users = \App\Models\User::query()
+            ->whereNotNull('profile_completed_at')->whereNotNull('username')->whereNull('blocked_at')
+            ->where('id', '!=', $request->user()->id)
+            ->where(fn ($w) => $w->whereRaw("username like ? escape '!'", [$like.'%'])->orWhereRaw("lower(name) like ? escape '!'", ['%'.$like.'%']))
+            ->orderByRaw("case when username like ? escape '!' then 0 else 1 end", [$like.'%'])->orderBy('username')
+            ->limit(8)->get();
+
+        return response()->json(['users' => app(\App\Services\Users\UserCardService::class)->cards($users)])
+            ->header('Cache-Control', 'no-store');
     }
 
     public function store(Request $request): RedirectResponse
     {
+        $handle = strtolower(ltrim(trim($request->string('invitee')->toString()), '@'));
+        $inviteeId = null;
+        if ($handle !== '') {
+            $inviteeId = \App\Models\User::where('username', $handle)->value('id');
+            if (! $inviteeId) {
+                return back()->withInput()->with('error', __('deal.errors.bad_invitee'));
+            }
+        }
+
         try {
-            $deal = $this->deals->create($request->user(), (string) $request->input('role'), $this->termsInput($request));
+            $deal = $this->deals->create($request->user(), (string) $request->input('role'), $this->termsInput($request) + ['invitee_id' => $inviteeId]);
         } catch (DealException $e) {
             return back()->withInput()->with('error', __('deal.errors.'.$e->reason));
         }
@@ -150,10 +187,10 @@ class DealController extends Controller
 
         if ($role === null) {
             // A stranger may only see a still-open invitation made by someone else.
-            abort_unless($deal->state === DealState::Invite && $user->id !== $deal->creator_id, 404);
+            abort_unless($deal->isOpenInviteFor($user), 404);
         }
 
-        $deal->load(['buyer', 'seller', 'creator', 'deliveries.user', 'events.actor', 'ratings']);
+        $deal->load(['buyer', 'seller', 'creator', 'invitee', 'deliveries.user', 'events.actor', 'ratings']);
 
         $settings = app(SettingsService::class);
         $adminNumbers = [];
@@ -180,7 +217,7 @@ class DealController extends Controller
     {
         abort_unless($deal->creator_id === $request->user()->id && $deal->state === DealState::Invite, 404);
 
-        return view('deals.create', ['deal' => $deal]);
+        return view('deals.create', ['deal' => $deal, 'picked' => null]);
     }
 
     public function update(Request $request, Deal $deal): RedirectResponse
