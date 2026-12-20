@@ -14,11 +14,22 @@ composer require laravel/reverb --no-interaction || FAILED+=("composer require l
 echo "==> npm install laravel-echo pusher-js"
 npm install laravel-echo pusher-js --no-audit --no-fund || FAILED+=("npm install")
 
-# reverb:install publishes config/reverb.php and config/broadcasting.php and adds REVERB_* keys to .env.
+# reverb:install is meant to publish config/reverb.php and config/broadcasting.php and add REVERB_* keys to .env.
+# It sometimes stops without doing it when run without a keyboard, so we also publish the files ourselves.
 # Our routes/channels.php and bootstrap/app.php already have the broadcasting setup.
 echo "==> php artisan reverb:install"
-php artisan reverb:install --no-interaction || true
-[ -f config/reverb.php ] && [ -f config/broadcasting.php ] || FAILED+=("reverb:install did not create config/reverb.php and config/broadcasting.php")
+php artisan reverb:install --no-interaction || echo "(reverb:install did not finish, publishing the config files directly)"
+
+if [ ! -f config/broadcasting.php ]; then
+  echo "==> php artisan config:publish broadcasting"
+  php artisan config:publish broadcasting --no-interaction || true
+fi
+if [ ! -f config/reverb.php ]; then
+  echo "==> publishing Reverb config"
+  php artisan vendor:publish --provider="Laravel\\Reverb\\ReverbServiceProvider" --no-interaction || true
+fi
+[ -f config/broadcasting.php ] || FAILED+=("config/broadcasting.php was not created")
+[ -f config/reverb.php ] || FAILED+=("config/reverb.php was not created")
 
 if [ ${#FAILED[@]} -gt 0 ]; then
   echo; echo "SOME STEPS FAILED:"; printf ' - %s\n' "${FAILED[@]}"
