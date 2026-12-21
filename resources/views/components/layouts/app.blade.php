@@ -88,11 +88,8 @@
                         <button type="submit" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('account.logout') }}</button>
                     </form>
                 @else
-                    @if (config('services.google.client_id'))
-                        <a href="{{ route('login') }}" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('account.login_google') }}</a>
-                    @else
-                        <span class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted sm:inline-block">{{ __('common.login_soon') }}</span>
-                    @endif
+                    <a href="{{ route('login') }}" class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg sm:inline-block">{{ __('account.nav_login') }}</a>
+                    <a href="{{ route('register') }}" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('account.nav_register') }}</a>
                 @endauth
 
                 <button type="button" @click="open = !open" :aria-expanded="open" aria-label="{{ __('common.menu') }}"
@@ -105,6 +102,9 @@
         <nav x-show="open" x-cloak @click="open = false" class="border-t border-line px-4 py-3 text-sm md:hidden" aria-label="Mobile">
             <a href="#how" class="block py-2 text-muted hover:text-fg">{{ __('common.nav_how') }}</a>
             <a href="#safety" class="block py-2 text-muted hover:text-fg">{{ __('common.nav_safety') }}</a>
+            @guest
+                <a href="{{ route('login') }}" class="block py-2 font-medium hover:text-brand">{{ __('account.nav_login') }}</a>
+            @endguest
         </nav>
     </header>
 

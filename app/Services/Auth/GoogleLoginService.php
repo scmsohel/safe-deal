@@ -28,6 +28,14 @@ class GoogleLoginService
                 $user->name = $google->getName() ?: strstr($email, '@', true);
             }
 
+            // A manual account's email is not verified. If somebody signed up with an email that is not theirs,
+            // the real owner can still log in with Google, and the password the squatter chose must stop working.
+            // (Admins are made by the owner with a command, so they keep their password.)
+            if ($user->exists && $user->email_verified_at === null && $user->password !== null && ! $user->is_admin) {
+                $user->password = null;
+                $user->setRememberToken(null);
+            }
+
             $user->forceFill([
                 'google_id' => $google->getId(),
                 'avatar_url' => $google->getAvatar() ?: $user->avatar_url,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\GoogleController;
+use App\Http\Controllers\Auth\ManualAuthController;
 use App\Http\Controllers\DealController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
@@ -18,9 +19,13 @@ Route::get('/lang/{locale}', function (Request $request, string $locale) {
         ->withCookie(cookie('locale', $locale, 60 * 24 * 365));
 })->name('lang');
 
-// Google login
+// Login and sign-up: email or username with a password, or Google.
 Route::middleware('guest')->group(function () {
-    Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('login');
+    Route::get('/login', [ManualAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [ManualAuthController::class, 'login'])->middleware('throttle:20,1')->name('login.attempt');
+    Route::get('/register', [ManualAuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [ManualAuthController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
+    Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
 });
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
 Route::post('/logout', [GoogleController::class, 'logout'])->middleware('auth')->name('logout');

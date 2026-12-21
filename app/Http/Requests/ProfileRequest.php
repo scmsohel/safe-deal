@@ -24,7 +24,7 @@ class ProfileRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:60'],
-            'username' => ['required', 'regex:/^[a-z][a-z0-9_]{2,19}$/', Rule::unique('users', 'username')->ignore($this->user()->id)],
+            'username' => ['required', 'regex:/^[a-z][a-z0-9_]{2,19}$/', Rule::notIn(config('safedeal.reserved_usernames')), Rule::unique('users', 'username')->ignore($this->user()->id)],
             'district' => ['required', Rule::in(config('safedeal.districts'))],
             'facebook_url' => ['nullable', 'url:http,https', 'max:255', 'regex:/^https?:\/\/([a-z0-9-]+\.)?(facebook|fb)\.com\//i'],
             'payout_method' => ['required', Rule::in(config('safedeal.payout_methods'))],

@@ -57,7 +57,7 @@
                     </div>
                     <div>
                         <label for="payout_number" class="font-medium">{{ __('account.payout_number') }}</label>
-                        <input id="payout_number" name="payout_number" type="tel" inputmode="numeric" value="{{ old('payout_number', $user->payout_number) }}" required class="{{ $field }}" placeholder="01XXXXXXXXX">
+                        <input id="payout_number" name="payout_number" type="tel" inputmode="numeric" value="{{ old('payout_number', $user->payout_number ?? $user->phone) }}" required class="{{ $field }}" placeholder="01XXXXXXXXX">
                         @error('payout_number') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                     </div>
                 </div>

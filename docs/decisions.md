@@ -65,6 +65,14 @@ The owner chose to build phone verification later. Deals can work without it for
 - The Verified badge needs `users.phone_verified_at`. The column exists now, but nothing sets it until phone verification is built, so nobody has the badge yet.
 - Search needs a finished profile, hides blocked users and yourself, needs 2 or more letters, and returns at most 8 people. Searching exposes name and username to any logged-in user with a finished profile; revisit if privacy becomes a concern.
 
+## Manual sign-up and login (2026-12-21, owner asked)
+
+- Changes the locked line "Login: Google". Google login stays; people can now also sign up with name, username, email, phone number and a password, and log in with email or username plus password. Pages: `/login`, `/register` (the route name `login` is now the login page, Google is `auth.google`).
+- Rules in `App\Services\Auth\ManualAuthService`; sign-up input in `App\Http\Requests\RegisterRequest`. Password: 8 to 64 characters, typed twice, hashed by the model. Phone: Bangladeshi mobile, cleaned (Bangla digits, spaces, +88), one account per number (unique index `users.phone`). Reserved usernames (`config('safedeal.reserved_usernames')`, also checked in the profile form).
+- Login: 5 wrong tries for one name from one address wait a minute (`RateLimiter`), plus a route throttle. A wrong name and a wrong password give the same message.
+- The email of a manual account is NOT verified (no mail sending yet) and the phone is not verified (postponed). Risk: somebody signs up with an email that is not theirs. Safe handling: when the real owner logs in with Google and the account has an unverified email and a password (and is not an admin), `GoogleLoginService` removes that password. Real money still needs phone verification first (gate in the roadmap).
+- No "forgot password" yet (no mail sending). Until then a person who lost the password can log in with Google if the email matches. Decide before launch: email reset (needs SMTP) or Telegram code.
+
 ## Chat presence and seen (2026-12-21)
 
 - Online status is simple: `users.last_seen_at`, written at most once a minute by middleware, online = active in the last 2 minutes. No Reverb presence channels, so it also works with polling only and needs no extra server part.

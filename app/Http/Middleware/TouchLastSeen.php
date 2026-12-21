@@ -12,6 +12,9 @@ class TouchLastSeen
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $response = $next($request);
+
+        // After the request, so a person who just signed up or logged in is counted too.
         $user = $request->user();
 
         if ($user && (! $user->last_seen_at || $user->last_seen_at->lt(now()->subMinute()))) {
@@ -20,6 +23,6 @@ class TouchLastSeen
             $user->last_seen_at = now();
         }
 
-        return $next($request);
+        return $response;
     }
 }
