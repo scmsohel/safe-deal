@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\ManualAuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DealController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
@@ -25,6 +26,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [ManualAuthController::class, 'login'])->middleware('throttle:20,1')->name('login.attempt');
     Route::get('/register', [ManualAuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [ManualAuthController::class, 'register'])->middleware('throttle:10,1')->name('register.store');
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendCode'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password', [PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1')->name('password.update');
     Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
 });
 Route::get('/auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');

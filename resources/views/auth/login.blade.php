@@ -24,6 +24,7 @@
                         <button type="button" @click="show = !show" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-sm text-muted hover:text-fg" x-text="show ? @js(__('account.password_hide')) : @js(__('account.password_show'))">{{ __('account.password_show') }}</button>
                     </div>
                     @error('password') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
+                    <p class="mt-2 text-sm"><a href="{{ route('password.request') }}" class="text-brand hover:underline">{{ __('account.forgot_link') }}</a></p>
                 </div>
 
                 <label class="flex items-start gap-3">

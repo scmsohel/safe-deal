@@ -73,6 +73,14 @@ The owner chose to build phone verification later. Deals can work without it for
 - The email of a manual account is NOT verified (no mail sending yet) and the phone is not verified (postponed). Risk: somebody signs up with an email that is not theirs. Safe handling: when the real owner logs in with Google and the account has an unverified email and a password (and is not an admin), `GoogleLoginService` removes that password. Real money still needs phone verification first (gate in the roadmap).
 - No "forgot password" yet (no mail sending). Until then a person who lost the password can log in with Google if the email matches. Decide before launch: email reset (needs SMTP) or Telegram code.
 
+## Forgot password with an emailed code (2026-12-21, owner asked)
+
+- `/forgot-password` asks for the account email and mails a 6-digit code; `/reset-password` takes email, code and a new password. Rules in `App\Services\Auth\PasswordResetService`, table `password_reset_codes` (only a hash of the code is stored).
+- Code works 15 minutes, once; a new code replaces the old one; 5 wrong tries kill it; one code a minute and 5 an hour per email; route throttles on top. The page gives the same answer for an unknown email. A broken mail server never shows an error page (logged instead).
+- A good reset marks the email as verified (the person could read that mailbox), ends "keep me logged in" cookies, and also lets a Google-only account set a password.
+- Needs outgoing email: `bash scripts/setup-mail.sh`, see `docs/10-email-setup.md`. Until then mail goes to the log only.
+- This closes the "no forgot password" gap noted in the manual login entry above. Telegram codes can be added later next to it.
+
 ## Chat presence and seen (2026-12-21)
 
 - Online status is simple: `users.last_seen_at`, written at most once a minute by middleware, online = active in the last 2 minutes. No Reverb presence channels, so it also works with polling only and needs no extra server part.
