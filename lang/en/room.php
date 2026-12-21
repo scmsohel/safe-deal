@@ -215,4 +215,13 @@ return [
         'report' => 'Report sent to the admin.',
         'message' => 'Message sent.',
     ],
+    'online' => 'Online',
+    'seen_never' => 'Not seen yet',
+    'seen_just_now' => 'Last seen just now',
+    'seen_min' => 'Last seen :n min ago',
+    'seen_hour' => 'Last seen :n h ago',
+    'seen_date' => 'Last seen :date',
+    'chat_with' => 'Chat about',
+    'chat_waiting' => 'Waiting for the other person to join.',
+    'msg_seen' => 'Seen',
 ];

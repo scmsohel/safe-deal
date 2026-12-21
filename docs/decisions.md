@@ -65,6 +65,12 @@ The owner chose to build phone verification later. Deals can work without it for
 - The Verified badge needs `users.phone_verified_at`. The column exists now, but nothing sets it until phone verification is built, so nobody has the badge yet.
 - Search needs a finished profile, hides blocked users and yourself, needs 2 or more letters, and returns at most 8 people. Searching exposes name and username to any logged-in user with a finished profile; revisit if privacy becomes a concern.
 
+## Chat presence and seen (2026-12-21)
+
+- Online status is simple: `users.last_seen_at`, written at most once a minute by middleware, online = active in the last 2 minutes. No Reverb presence channels, so it also works with polling only and needs no extra server part.
+- "Seen" uses `deal_chat_reads` (last read message id per person per deal). Reading is recorded only when the chat box is open (`?read=1`), not on every page load.
+- Everyone in a deal can see when the other side was last active. Revisit if privacy becomes a concern.
+
 ## Versions installed
 
 - 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.

@@ -43,6 +43,7 @@ class User extends Authenticatable implements FilamentUser
             'blocked_at' => 'datetime',
             'profile_completed_at' => 'datetime',
             'phone_verified_at' => 'datetime',
+            'last_seen_at' => 'datetime',
         ];
     }
 }

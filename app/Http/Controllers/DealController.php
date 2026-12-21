@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Broadcasting\DealBroadcaster;
 use App\Enums\DealState;
 use App\Exceptions\DealException;
 use App\Models\Deal;
+use App\Services\Deals\ChatPresence;
 use App\Services\Deals\DealService;
 use App\Services\Settings\SettingsService;
 use Illuminate\Contracts\View\View;
@@ -25,7 +27,7 @@ class DealController extends Controller
         'release', 'decide', 'payout', 'refund', 'admin-cancel', 'extend', 'rate', 'report',
     ];
 
-    public function __construct(private DealService $deals) {}
+    public function __construct(private DealService $deals, private ChatPresence $presence) {}
 
     public function index(Request $request): View
     {
@@ -70,7 +72,12 @@ class DealController extends Controller
         $after = max(0, (int) $request->query('after', 0));
         $rows = $deal->messages()->with('user:id,username,is_admin')->where('id', '>', $after)->orderBy('id')->limit(200)->get();
 
-        return response()->json(['messages' => $rows->map(fn ($m) => $this->messagePayload($m, $user))->values()])
+        // The chat box sends ?read=1 while it is open: the person is looking at the messages now.
+        if ($request->boolean('read') && $this->presence->markRead($deal, $user)) {
+            DealBroadcaster::notify($deal);
+        }
+
+        return response()->json(['messages' => $rows->map(fn ($m) => $this->messagePayload($m, $user))->values()] + $this->chatHeader($deal, $user))
             ->header('Cache-Control', 'no-store');
     }
 
@@ -85,7 +92,29 @@ class DealController extends Controller
             return response()->json(['error' => __('deal.errors.'.$e->reason)], 422);
         }
 
+        // What I just wrote, I have read.
+        $this->presence->markRead($deal, $user);
+
         return response()->json(['message' => $this->messagePayload($m->load('user:id,username,is_admin'), $user)]);
+    }
+
+    /**
+     * What the chat box header shows: the deal name, the other side with online dot and last seen,
+     * and how far they read my messages.
+     *
+     * @return array{title: string, peers: list<array<string, mixed>>, peer_read_id: int, peer_read_at: ?string}
+     */
+    private function chatHeader(Deal $deal, \App\Models\User $user): array
+    {
+        $people = $this->presence->peers($deal, $user);
+        $read = $this->presence->peerRead($deal, $people);
+
+        return [
+            'title' => $deal->title,
+            'peers' => array_map(fn ($p) => $this->presence->card($deal, $p), $people),
+            'peer_read_id' => $read['id'],
+            'peer_read_at' => $read['at'],
+        ];
     }
 
     /** @return list<array<string, mixed>> */
@@ -203,6 +232,7 @@ class DealController extends Controller
         return view('deals.show', [
             'deal' => $deal,
             'chatMessages' => $role ? $this->chatSnapshot($deal, $user) : [],
+            'chatHeader' => $role ? $this->chatHeader($deal, $user) : null,
             'version' => $this->dealVersion($deal),
             'role' => $role,                       // buyer, seller, admin or null (visitor)
             'isAdmin' => (bool) $user->is_admin,

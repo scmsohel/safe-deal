@@ -182,6 +182,48 @@ it('lets the two sides and the admin chat through the chat bubble, and nobody el
     expect($deal->messages()->count())->toBe(2);
 });
 
+it('shows who is on the other side, whether they are online, the deal name and when they read', function () {
+    $buyer = member();
+    $seller = member(['last_seen_at' => null]);
+    $admin = member(['is_admin' => true]);
+    $deal = app(DealService::class)->accept(openDeal($buyer), $seller);
+    $url = "/d/{$deal->code}/messages";
+
+    // The buyer sees the seller: offline, never seen, and the deal name.
+    $j = $this->actingAs($buyer)->getJson($url)->assertOk()->json();
+    expect($j['title'])->toBe($deal->title)
+        ->and($j['peers'])->toHaveCount(1)
+        ->and($j['peers'][0]['username'])->toBe($seller->username)
+        ->and($j['peers'][0]['online'])->toBeFalse()
+        ->and($j['peers'][0]['status'])->toBe(__('room.seen_never'));
+
+    // Using the site marks a person online (the request itself is enough).
+    $this->actingAs($seller)->getJson($url)->assertOk();
+    expect($seller->fresh()->last_seen_at)->not->toBeNull();
+    $j = $this->actingAs($buyer)->getJson($url)->json();
+    expect($j['peers'][0]['online'])->toBeTrue()->and($j['peers'][0]['status'])->toBe(__('room.online'));
+
+    // After a while the dot turns grey and the text says when.
+    $seller->forceFill(['last_seen_at' => now()->subMinutes(15)])->save();
+    $j = $this->actingAs($buyer)->getJson($url)->json();
+    expect($j['peers'][0]['online'])->toBeFalse()->and($j['peers'][0]['status'])->toBe(__('room.seen_min', ['n' => 15]));
+
+    // "Seen": the seller opens the chat (read=1), and the buyer then sees how far they read.
+    $sent = $this->actingAs($buyer)->postJson($url, ['body' => 'Hello'])->json('message');
+    expect($this->actingAs($buyer)->getJson($url)->json('peer_read_id'))->toBe(0);
+    $this->actingAs($seller)->getJson($url.'?read=1')->assertOk();
+    $j = $this->actingAs($buyer)->getJson($url)->json();
+    expect($j['peer_read_id'])->toBe($sent['id'])->and($j['peer_read_at'])->not->toBeNull();
+
+    // A plain list call without read=1 does not count as reading.
+    $second = $this->actingAs($buyer)->postJson($url, ['body' => 'Second'])->json('message');
+    $this->actingAs($seller)->getJson($url)->assertOk();
+    expect($this->actingAs($buyer)->getJson($url)->json('peer_read_id'))->toBe($sent['id'])->and($second['id'])->toBeGreaterThan($sent['id']);
+
+    // The admin sees both sides.
+    expect($this->actingAs($admin)->getJson($url)->json('peers'))->toHaveCount(2);
+});
+
 it('answers a bad chat message with a readable error', function () {
     $buyer = member();
     $deal = app(DealService::class)->accept(openDeal($buyer), member());

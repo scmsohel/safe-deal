@@ -133,7 +133,7 @@
         @endunless
     </section>
     @if ($role)
-        <x-deals.chat :deal="$deal" :messages="$chatMessages" :readonly="$state === DealState::Cancelled" />
+        <x-deals.chat :deal="$deal" :messages="$chatMessages" :header="$chatHeader" :readonly="$state === DealState::Cancelled" />
     @endif
     <x-auto-refresh :url="route('deals.deal-pulse', $deal->code)" :version="$version" :channels="['deal.'.$deal->code]" />
 </x-layouts.app>
