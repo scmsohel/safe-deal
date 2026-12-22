@@ -39,7 +39,7 @@
                 <ol class="dl-steps mt-6 mb-2" aria-label="{{ __('room.timeline') }}">
                     @foreach ($trackSteps as $i => $st)
                         <li class="{{ $i < $trackAt ? 'is-done' : ($i === $trackAt ? 'is-now' : '') }}" @if ($i === $trackAt) aria-current="step" @endif>
-                            <span class="sd-dot">{{ $i < $trackAt ? '✓' : $i + 1 }}</span>
+                            <span class="sd-dot">{{ $i + 1 }}</span>
                             <span class="sd-tlabel">{{ __('room.step_'.$st) }}</span>
                         </li>
                     @endforeach

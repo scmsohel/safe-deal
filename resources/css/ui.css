@@ -181,7 +181,7 @@
 .dl-steps li + li::before {
     content: '';
     position: absolute;
-    top: 13px;
+    top: 11px;
     right: 50%;
     width: 100%;
     height: 2px;
@@ -199,8 +199,8 @@
     z-index: 1;
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     border: 2px solid var(--line);
     background: var(--surface);
@@ -209,15 +209,14 @@
     font-weight: 700;
 }
 
-.dl-steps .is-done .sd-dot {
+.dl-steps .is-done .sd-dot,
+.dl-steps .is-now .sd-dot {
     background: var(--brand);
     border-color: var(--brand);
     color: var(--brand-fg);
 }
 
 .dl-steps .is-now .sd-dot {
-    border-color: var(--brand);
-    color: var(--brand);
     animation: sd-pulse 2s ease-in-out infinite;
 }
 
