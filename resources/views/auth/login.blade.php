@@ -1,12 +1,12 @@
 @php
-    $field = 'mt-1 block w-full rounded-lg border border-line bg-bg px-3 py-2 text-fg placeholder:text-muted focus:border-brand';
+    $field = 'sd-input mt-1';
 @endphp
 <x-layouts.app :title="__('account.login_title').' | '.__('common.site_name')">
-    <section class="mx-auto max-w-md px-4 py-12">
-        <h1 class="text-3xl font-bold">{{ __('account.login_title') }}</h1>
+    <section class="sd-page"><div class="mx-auto max-w-md px-4 py-12 sd-rise">
+        <h1 class="text-3xl font-bold tracking-tight">{{ __('account.login_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.login_intro') }}</p>
 
-        <div class="mt-8">
+        <div class="sd-panel mt-6">
             @include('auth._google')
 
             <form method="POST" action="{{ route('login.attempt') }}" class="space-y-5" novalidate>
@@ -32,10 +32,10 @@
                     <span class="text-sm">{{ __('account.remember') }}</span>
                 </label>
 
-                <button type="submit" class="w-full rounded-lg bg-brand px-5 py-3 font-semibold text-brand-fg hover:opacity-90">{{ __('account.login_button') }}</button>
+                <button type="submit" class="sd-btn sd-btn-primary sd-btn-block">{{ __('account.login_button') }}</button>
             </form>
 
             <p class="mt-6 text-center text-sm text-muted">{{ __('account.no_account') }} <a href="{{ route('register') }}" class="font-semibold text-brand hover:underline">{{ __('account.register_link') }}</a></p>
         </div>
-    </section>
+    </div></section>
 </x-layouts.app>

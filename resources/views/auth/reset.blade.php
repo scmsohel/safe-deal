@@ -1,12 +1,12 @@
 @php
-    $field = 'mt-1 block w-full rounded-lg border border-line bg-bg px-3 py-2 text-fg placeholder:text-muted focus:border-brand';
+    $field = 'sd-input mt-1';
 @endphp
 <x-layouts.app :title="__('account.reset_title').' | '.__('common.site_name')">
-    <section class="mx-auto max-w-md px-4 py-12">
-        <h1 class="text-3xl font-bold">{{ __('account.reset_title') }}</h1>
+    <section class="sd-page"><div class="mx-auto max-w-md px-4 py-12 sd-rise">
+        <h1 class="text-3xl font-bold tracking-tight">{{ __('account.reset_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.reset_intro') }}</p>
 
-        <form method="POST" action="{{ route('password.update') }}" class="mt-8 space-y-5" novalidate>
+        <form method="POST" action="{{ route('password.update') }}" class="sd-panel mt-6 space-y-5" novalidate>
             @csrf
             <div>
                 <label for="email" class="font-medium">{{ __('account.email') }}</label>
@@ -36,9 +36,9 @@
                 </div>
             </div>
 
-            <button type="submit" class="w-full rounded-lg bg-brand px-5 py-3 font-semibold text-brand-fg hover:opacity-90">{{ __('account.reset_button') }}</button>
+            <button type="submit" class="sd-btn sd-btn-primary sd-btn-block">{{ __('account.reset_button') }}</button>
         </form>
 
         <p class="mt-6 text-center text-sm text-muted">{{ __('account.no_code') }} <a href="{{ route('password.request') }}" class="font-semibold text-brand hover:underline">{{ __('account.send_again') }}</a></p>
-    </section>
+    </div></section>
 </x-layouts.app>

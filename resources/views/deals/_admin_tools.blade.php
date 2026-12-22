@@ -1,4 +1,4 @@
-<details class="mt-6 rounded-xl border border-line bg-surface p-4">
+<details class="mt-6 rounded-2xl border border-line bg-surface shadow-sm p-4">
     <summary class="cursor-pointer font-semibold">{{ __('room.admin_tools') }}</summary>
     <div class="mt-4 grid gap-5 sm:grid-cols-2">
         @if ($deal->due_at)

@@ -1,12 +1,12 @@
 <x-layouts.app :title="__('room.my_deals').' | '.__('common.site_name')">
-    <section id="live-content" class="mx-auto max-w-3xl px-4 py-10">
+    <section id="live-content" class="sd-page"><div class="mx-auto max-w-3xl px-4 py-10">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-3xl font-bold">{{ auth()->user()->is_admin ? __('room.all_deals') : __('room.my_deals') }}</h1>
-            <a href="{{ route('deals.create') }}" class="rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('room.new_deal') }}</a>
+            <a href="{{ route('deals.create') }}" class="sd-btn sd-btn-primary sd-btn-sm">{{ __('room.new_deal') }}</a>
         </div>
 
         @if ($deals->isEmpty())
-            <div class="mt-8 rounded-xl border border-dashed border-line p-8 text-center">
+            <div class="mt-8 sd-panel text-center" style="border-style: dashed; box-shadow: none">
                 <p class="font-semibold">{{ __('room.empty_title') }}</p>
                 <p class="mt-1 text-sm text-muted">{{ __('room.empty_text') }}</p>
             </div>
@@ -17,12 +17,12 @@
                         $mine = auth()->id() === $d->buyer_id ? 'buyer' : (auth()->id() === $d->seller_id ? 'seller' : null);
                     @endphp
                     <li>
-                        <a href="{{ route('deals.show', $d->code) }}" class="block rounded-xl border border-line bg-surface p-4 hover:border-brand">
+                        <a href="{{ route('deals.show', $d->code) }}" class="sd-deal">
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <p class="font-semibold">{{ $d->title }}</p>
                                 <span class="flex items-center gap-2">
                                     @if ($d->needsAction(auth()->user()))
-                                        <span class="rounded-full bg-accent px-2.5 py-0.5 text-xs font-bold text-black">{{ __('room.your_turn') }}</span>
+                                        <span class="sd-chip sd-chip-turn">{{ __('room.your_turn') }}</span>
                                     @endif
                                     <x-deals.badge :state="$d->state" />
                                 </span>
@@ -42,6 +42,6 @@
                 @endforeach
             </ul>
         @endif
-    </section>
+    </div></section>
     <x-auto-refresh :url="route('deals.pulse')" :version="$version" :channels="array_merge(['user.'.auth()->id()], auth()->user()->is_admin ? ['admins'] : [])" />
 </x-layouts.app>

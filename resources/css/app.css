@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './landing.css';
+@import './ui.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 

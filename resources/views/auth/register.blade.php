@@ -1,12 +1,12 @@
 @php
-    $field = 'mt-1 block w-full rounded-lg border border-line bg-bg px-3 py-2 text-fg placeholder:text-muted focus:border-brand';
+    $field = 'sd-input mt-1';
 @endphp
 <x-layouts.app :title="__('account.register_title').' | '.__('common.site_name')">
-    <section class="mx-auto max-w-md px-4 py-12">
-        <h1 class="text-3xl font-bold">{{ __('account.register_title') }}</h1>
+    <section class="sd-page"><div class="mx-auto max-w-md px-4 py-12 sd-rise">
+        <h1 class="text-3xl font-bold tracking-tight">{{ __('account.register_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.register_intro') }}</p>
 
-        <div class="mt-8">
+        <div class="sd-panel mt-6">
             @include('auth._google')
 
             <form method="POST" action="{{ route('register.store') }}" class="space-y-5" novalidate>
@@ -53,10 +53,10 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full rounded-lg bg-brand px-5 py-3 font-semibold text-brand-fg hover:opacity-90">{{ __('account.register_button') }}</button>
+                <button type="submit" class="sd-btn sd-btn-primary sd-btn-block">{{ __('account.register_button') }}</button>
             </form>
 
             <p class="mt-6 text-center text-sm text-muted">{{ __('account.have_account') }} <a href="{{ route('login') }}" class="font-semibold text-brand hover:underline">{{ __('account.login_title') }}</a></p>
         </div>
-    </section>
+    </div></section>
 </x-layouts.app>

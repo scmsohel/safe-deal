@@ -1,12 +1,12 @@
 @php
-    $field = 'mt-1 block w-full rounded-lg border border-line bg-bg px-3 py-2 text-fg placeholder:text-muted focus:border-brand';
+    $field = 'sd-input mt-1';
 @endphp
 <x-layouts.app :title="__('account.profile_title').' | '.__('common.site_name')">
-    <section class="mx-auto max-w-2xl px-4 py-12">
+    <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-12 sd-rise">
         <h1 class="text-3xl font-bold">{{ __('account.profile_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.profile_intro') }}</p>
 
-        <form method="POST" action="{{ route('profile.update') }}" class="mt-8 space-y-6" novalidate>
+        <form method="POST" action="{{ route('profile.update') }}" class="sd-panel mt-6 space-y-6" novalidate>
             @csrf
             @method('PUT')
 
@@ -40,7 +40,7 @@
                 @error('facebook_url') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
 
-            <fieldset class="rounded-xl border border-line bg-surface p-4">
+            <fieldset class="rounded-2xl border border-line bg-surface shadow-sm p-4">
                 <legend class="px-2 font-semibold">{{ __('account.payout_title') }}</legend>
                 <p class="text-sm text-muted">{{ __('account.payout_help') }}</p>
 
@@ -71,7 +71,7 @@
                 @error('rules') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
 
-            <button type="submit" class="rounded-lg bg-brand px-5 py-3 font-semibold text-brand-fg hover:opacity-90">{{ __('account.save') }}</button>
+            <button type="submit" class="sd-btn sd-btn-primary">{{ __('account.save') }}</button>
         </form>
-    </section>
+    </div></section>
 </x-layouts.app>

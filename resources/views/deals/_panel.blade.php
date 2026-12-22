@@ -2,8 +2,8 @@
     use App\Enums\DealState;
     $isBuyer = $myRole === 'buyer';
     $isSeller = $myRole === 'seller';
-    $box = 'mt-6 rounded-xl border border-brand bg-brand-soft p-4 sm:p-5';
-    $quiet = 'mt-6 rounded-xl border border-line bg-surface p-4 text-sm text-muted';
+    $box = 'mt-6 rounded-2xl border border-brand bg-brand-soft p-4 sm:p-5';
+    $quiet = 'mt-6 rounded-2xl border border-line bg-surface shadow-sm p-4 text-sm text-muted';
     $lastFix = $deal->events->where('event', 'fix_requested')->last();
     $fixesLeft = max(0, $deal->max_revisions - $deal->revisions_used);
 @endphp
@@ -34,12 +34,12 @@
                 @endif
                 <div class="mt-3 flex flex-col gap-2 sm:flex-row">
                     <input id="invite_link" type="text" readonly value="{{ $link }}" onfocus="this.select()" class="{{ $field }} sm:flex-1" aria-label="{{ __('room.share_title') }}">
-                    <button type="button" class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-fg"
+                    <button type="button" class="sd-btn sd-btn-primary sd-btn-sm"
                             @click="navigator.clipboard?.writeText(@js($link)).then(() => { copied = true; setTimeout(() => copied = false, 2000) }).catch(() => document.getElementById('invite_link').select())"
                             x-text="copied ? @js(__('room.copied')) : @js(__('room.copy'))">{{ __('room.copy') }}</button>
                 </div>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <a href="{{ route('deals.edit', $deal->code) }}" class="rounded-lg border border-line px-4 py-2.5 text-sm font-semibold hover:bg-bg">{{ __('room.edit_deal') }}</a>
+                    <a href="{{ route('deals.edit', $deal->code) }}" class="sd-btn sd-btn-ghost sd-btn-sm">{{ __('room.edit_deal') }}</a>
                     <x-deals.action :deal="$deal" action="cancel-invite" :label="__('room.cancel_invite')" tone="danger" :confirm="__('room.confirm_cancel')"></x-deals.action>
                 </div>
             </div>

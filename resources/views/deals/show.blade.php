@@ -1,6 +1,6 @@
 @php
     use App\Enums\DealState;
-    $field = 'mt-1 block w-full rounded-lg border border-line bg-bg px-3 py-2 text-fg placeholder:text-muted focus:border-brand';
+    $field = 'sd-input mt-1';
     $tz = config('safedeal.display_timezone');
     $fmt = fn ($t) => $t?->copy()->timezone($tz)->format('d M Y, h:i A');
     $state = $deal->state;
@@ -8,7 +8,7 @@
     $link = route('deals.show', $deal->code);
 @endphp
 <x-layouts.app :title="$deal->title.' | '.__('common.site_name')">
-    <section id="live-content" class="mx-auto max-w-3xl px-4 py-8">
+    <section id="live-content" class="sd-page"><div class="mx-auto max-w-3xl px-4 py-8">
         <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-fg">&larr; {{ __('room.my_deals') }}</a>
 
         <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
@@ -21,22 +21,22 @@
 
         {{-- Money and time --}}
         <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-xl border border-line bg-surface p-3">
+            <div class="rounded-2xl border border-line bg-surface shadow-sm p-3">
                 <dt class="text-xs text-muted">{{ __('room.amount') }}</dt>
                 <dd class="text-lg font-bold">৳{{ number_format($deal->amount) }}</dd>
             </div>
             @unless ($visitor)
-                <div class="rounded-xl border border-line bg-surface p-3">
+                <div class="rounded-2xl border border-line bg-surface shadow-sm p-3">
                     <dt class="text-xs text-muted">{{ __('room.fee') }}</dt>
                     <dd class="text-lg font-bold">৳{{ number_format($deal->fee_amount) }}</dd>
                 </div>
-                <div class="rounded-xl border border-line bg-surface p-3">
+                <div class="rounded-2xl border border-line bg-surface shadow-sm p-3">
                     <dt class="text-xs text-muted">{{ __('room.seller_gets') }}</dt>
                     <dd class="text-lg font-bold">৳{{ number_format($deal->sellerPayoutAmount()) }}</dd>
                 </div>
             @endunless
             @if ($deal->due_at && ! $state->isFinished())
-                <div class="rounded-xl border border-line bg-surface p-3 {{ $deal->isOverdue() ? 'border-red-500' : '' }}">
+                <div class="rounded-2xl border border-line bg-surface shadow-sm p-3 {{ $deal->isOverdue() ? 'border-red-500' : '' }}">
                     <dt class="text-xs text-muted">{{ __('room.deadline') }}</dt>
                     <dd class="text-sm font-semibold">{{ $fmt($deal->due_at) }}</dd>
                     @if ($deal->isOverdue()) <dd class="text-xs font-medium text-red-700 dark:text-red-300">{{ __('room.overdue') }}</dd> @endif
@@ -47,7 +47,7 @@
         {{-- Who --}}
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
             @foreach (['buyer' => $deal->buyer, 'seller' => $deal->seller] as $r => $p)
-                <div class="rounded-xl border border-line bg-surface p-3">
+                <div class="rounded-2xl border border-line bg-surface shadow-sm p-3">
                     <p class="text-xs text-muted">{{ __('room.'.$r) }}</p>
                     @if ($p)
                         <p class="font-semibold">{{ $p->username }}@if ($myRole === $r) <span class="font-normal text-muted">({{ __('room.you') }})</span>@endif</p>
@@ -89,7 +89,7 @@
                     <h2 class="font-semibold">{{ __('room.deliveries') }}</h2>
                     <ul class="mt-2 space-y-2">
                         @foreach ($deal->deliveries as $dl)
-                            <li class="rounded-xl border border-line bg-surface p-3">
+                            <li class="rounded-2xl border border-line bg-surface shadow-sm p-3">
                                 <p class="text-xs text-muted">{{ $dl->user->username }} · {{ $fmt($dl->created_at) }}</p>
                                 <p class="mt-1 whitespace-pre-line break-words">{{ $dl->body }}</p>
                             </li>
@@ -131,7 +131,7 @@
                 </details>
             @endif
         @endunless
-    </section>
+    </div></section>
     @if ($role)
         <x-deals.chat :deal="$deal" :messages="$chatMessages" :header="$chatHeader" :readonly="$state === DealState::Cancelled" />
     @endif
