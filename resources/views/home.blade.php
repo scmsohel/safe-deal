@@ -37,7 +37,7 @@
                 </div>
                 <ul class="sd-pills" style="list-style: none; margin-bottom: 0;">
                     @foreach (__('home.hero_pills') as $pill)
-                        <li class="sd-pill"><x-icon name="ok" :size="14" />{{ $pill }}</li>
+                        <li class="sd-pill"><x-sd-icon name="ok" :size="14" />{{ $pill }}</li>
                     @endforeach
                 </ul>
                 <p class="sd-paylist">{{ __('home.pay_via') }}: <b>bKash</b> · <b>Nagad</b> · <b>Rocket</b></p>
@@ -46,7 +46,7 @@
             <div>
                 <div class="sd-stage" role="img" aria-label="{{ __('home.mock_note') }}">
                     <div class="sd-float sd-f1"><span class="sd-coin-s">৳</span><span>{{ __('home.float_held') }}<b>৳1,500</b></span></div>
-                    <div class="sd-float sd-f2"><x-icon name="shield" :size="18" style="color: var(--brand)" /><span>{{ __('home.float_step') }}</span></div>
+                    <div class="sd-float sd-f2"><x-sd-icon name="shield" :size="18" style="color: var(--brand)" /><span>{{ __('home.float_step') }}</span></div>
 
                     <div class="sd-browser">
                         <div class="sd-dots"><i></i><i></i><i></i></div>
@@ -80,7 +80,7 @@
     <div class="sd-wrap">
         <div class="sd-trust" data-reveal>
             @foreach (__('home.trust') as $i => $label)
-                <div class="sd-card"><span class="sd-ico"><x-icon :name="$trustIcons[$i]" /></span>{{ $label }}</div>
+                <div class="sd-card"><span class="sd-ico"><x-sd-icon :name="$trustIcons[$i]" /></span>{{ $label }}</div>
             @endforeach
         </div>
     </div>
@@ -170,7 +170,7 @@
                         </div>
                     </div>
                     <div class="sd-screen" x-show="i === 3" x-cloak x-transition.opacity.duration.300ms style="justify-items: center; text-align: center;">
-                        <span class="sd-tick"><x-icon name="ok" :size="28" /></span>
+                        <span class="sd-tick"><x-sd-icon name="ok" :size="28" /></span>
                         <span class="sd-screen-title">{{ __('home.scr_done_title') }}</span>
                         <p class="sd-muted sd-small">{{ __('home.scr_done_text') }}</p>
                     </div>
@@ -189,9 +189,9 @@
             <div class="sd-card" data-reveal>
                 <div class="sd-journey">
                     <span class="sd-coin" aria-hidden="true">৳</span>
-                    <div class="sd-node"><i><x-icon name="user" :size="26" /></i><b>{{ __('home.journey_buyer') }}</b><span>{{ __('home.journey_buyer_t') }}</span></div>
-                    <div class="sd-node mid"><i><x-icon name="lock" :size="26" /></i><b>{{ __('home.journey_mid') }}</b><span>{{ __('home.journey_mid_t') }}</span></div>
-                    <div class="sd-node"><i><x-icon name="user" :size="26" /></i><b>{{ __('home.journey_seller') }}</b><span>{{ __('home.journey_seller_t') }}</span></div>
+                    <div class="sd-node"><i><x-sd-icon name="user" :size="26" /></i><b>{{ __('home.journey_buyer') }}</b><span>{{ __('home.journey_buyer_t') }}</span></div>
+                    <div class="sd-node mid"><i><x-sd-icon name="lock" :size="26" /></i><b>{{ __('home.journey_mid') }}</b><span>{{ __('home.journey_mid_t') }}</span></div>
+                    <div class="sd-node"><i><x-sd-icon name="user" :size="26" /></i><b>{{ __('home.journey_seller') }}</b><span>{{ __('home.journey_seller_t') }}</span></div>
                 </div>
             </div>
         </div>
@@ -206,7 +206,7 @@
             </div>
             <div class="sd-uses" data-reveal>
                 @foreach (__('home.uses') as $i => $label)
-                    <div class="sd-card sd-lift"><span class="sd-ico"><x-icon :name="$useIcons[$i]" /></span>{{ $label }}</div>
+                    <div class="sd-card sd-lift"><span class="sd-ico"><x-sd-icon :name="$useIcons[$i]" /></span>{{ $label }}</div>
                 @endforeach
             </div>
             <div class="sd-ban" data-reveal>
@@ -226,7 +226,7 @@
             <div class="sd-grid3">
                 @foreach ($fill(__('home.safety'), $vars) as $i => $item)
                     <div class="sd-card sd-lift" data-reveal style="--d: {{ ($i % 3) * 0.08 }}s">
-                        <span class="sd-ico"><x-icon :name="$safetyIcons[$i]" /></span>
+                        <span class="sd-ico"><x-sd-icon :name="$safetyIcons[$i]" /></span>
                         <h3 class="sd-h3">{{ $item['title'] }}</h3>
                         <p>{{ $item['text'] }}</p>
                     </div>
@@ -341,7 +341,7 @@
                 <div class="sd-contact" data-reveal>
                     @foreach ($contacts as $name => $url)
                         <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" class="sd-card sd-lift">
-                            <span class="sd-ico"><x-icon :name="$contactIcons[$name]" /></span>
+                            <span class="sd-ico"><x-sd-icon :name="$contactIcons[$name]" /></span>
                             <h3 class="sd-h3">{{ $contactNames[$name] }}</h3>
                             <span class="go">{{ __('home.contact_open') }} →</span>
                         </a>

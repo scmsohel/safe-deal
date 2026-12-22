@@ -50,7 +50,7 @@
     <header x-data="{ open: false }" class="sd-header">
         <div class="sd-wrap sd-bar">
             <a href="{{ route('home') }}" class="sd-brand">
-                <span class="sd-logo" aria-hidden="true"><x-icon name="shield" :size="20" /></span>
+                <span class="sd-logo" aria-hidden="true"><x-sd-icon name="shield" :size="20" /></span>
                 {{ __('common.site_name') }}
             </a>
 
@@ -119,7 +119,7 @@
             <div class="sd-fgrid">
                 <div>
                     <a href="{{ route('home') }}" class="sd-brand">
-                        <span class="sd-logo" aria-hidden="true"><x-icon name="shield" :size="20" /></span>
+                        <span class="sd-logo" aria-hidden="true"><x-sd-icon name="shield" :size="20" /></span>
                         {{ __('common.site_name') }}
                     </a>
                     <p class="sd-muted sd-small" style="margin-top: 12px; max-width: 26em;">{{ __('common.footer_note') }}</p>
