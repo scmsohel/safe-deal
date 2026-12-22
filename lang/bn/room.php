@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'step_pay' => 'টাকা জমা',
+    'step_verify' => 'যাচাই',
+    'step_deliver' => 'ডেলিভারি',
+    'step_check' => 'বুঝে নেওয়া',
+    'step_payout' => 'টাকা ছাড়',
+    'step_done' => 'শেষ',
     'my_deals' => 'আমার ডিল',
     'all_deals' => 'সব ডিল',
     'new_deal' => 'নতুন ডিল',

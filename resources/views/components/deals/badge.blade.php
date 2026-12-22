@@ -1,10 +1,10 @@
 @props(['state'])
 @php
     $cls = match ($state->tone()) {
-        'good' => 'sd-chip-good',
-        'bad' => 'sd-chip-bad',
-        'action' => 'sd-chip-action',
+        'good' => 'sd-tag-good',
+        'bad' => 'sd-tag-bad',
+        'action' => 'sd-tag-action',
         default => '',
     };
 @endphp
-<span class="sd-chip {{ $cls }}">{{ __('deal.states.'.$state->value) }}</span>
+<span class="sd-tag {{ $cls }}">{{ __('deal.states.'.$state->value) }}</span>

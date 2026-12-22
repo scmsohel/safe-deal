@@ -11,53 +11,71 @@
     <section id="live-content" class="sd-page"><div class="mx-auto max-w-3xl px-4 py-8">
         <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-fg">&larr; {{ __('room.my_deals') }}</a>
 
-        <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
-            <div class="min-w-0">
-                <h1 class="break-words text-2xl font-bold sm:text-3xl">{{ $deal->title }}</h1>
-                <p class="mt-1 text-sm text-muted">{{ __('deal.categories.'.$deal->category) }} · {{ __('room.code') }}: <span class="font-mono">{{ $deal->code }}</span></p>
-            </div>
-            <x-deals.badge :state="$state" />
-        </div>
+        @php
+            $trackSteps = ['pay', 'verify', 'deliver', 'check', 'payout', 'done'];
+            $trackAt = match ($state) {
+                DealState::Pay => 0,
+                DealState::Verify => 1,
+                DealState::Deliver, DealState::Redo => 2,
+                DealState::Check, DealState::Dispute => 3,
+                DealState::Payout, DealState::Refund => 4,
+                DealState::Done => 5,
+                default => null,
+            };
+        @endphp
 
-        {{-- Money and time --}}
-        <dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-2xl border border-line bg-surface shadow-sm p-3">
-                <dt class="text-xs text-muted">{{ __('room.amount') }}</dt>
-                <dd class="text-lg font-bold">৳{{ number_format($deal->amount) }}</dd>
+        <div class="sd-panel sd-hero-deal mt-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-muted">{{ __('deal.categories.'.$deal->category) }} · <span class="font-mono normal-case">{{ $deal->code }}</span></p>
+                    <h1 class="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{{ $deal->title }}</h1>
+                </div>
+                <x-deals.badge :state="$state" />
             </div>
-            @unless ($visitor)
-                <div class="rounded-2xl border border-line bg-surface shadow-sm p-3">
-                    <dt class="text-xs text-muted">{{ __('room.fee') }}</dt>
-                    <dd class="text-lg font-bold">৳{{ number_format($deal->fee_amount) }}</dd>
-                </div>
-                <div class="rounded-2xl border border-line bg-surface shadow-sm p-3">
-                    <dt class="text-xs text-muted">{{ __('room.seller_gets') }}</dt>
-                    <dd class="text-lg font-bold">৳{{ number_format($deal->sellerPayoutAmount()) }}</dd>
-                </div>
-            @endunless
-            @if ($deal->due_at && ! $state->isFinished())
-                <div class="rounded-2xl border border-line bg-surface shadow-sm p-3 {{ $deal->isOverdue() ? 'border-red-500' : '' }}">
-                    <dt class="text-xs text-muted">{{ __('room.deadline') }}</dt>
-                    <dd class="text-sm font-semibold">{{ $fmt($deal->due_at) }}</dd>
-                    @if ($deal->isOverdue()) <dd class="text-xs font-medium text-red-700 dark:text-red-300">{{ __('room.overdue') }}</dd> @endif
-                </div>
+
+            <p class="sd-amount mt-4">৳{{ number_format($deal->amount) }}</p>
+
+            @if ($trackAt !== null)
+                <ol class="sd-track mt-6 mb-2" aria-label="{{ __('room.timeline') }}">
+                    @foreach ($trackSteps as $i => $st)
+                        <li class="{{ $i < $trackAt ? 'is-done' : ($i === $trackAt ? 'is-now' : '') }}" @if ($i === $trackAt) aria-current="step" @endif>
+                            <span class="sd-dot">{{ $i < $trackAt ? '✓' : $i + 1 }}</span>
+                            <span class="sd-tlabel">{{ __('room.step_'.$st) }}</span>
+                        </li>
+                    @endforeach
+                </ol>
             @endif
-        </dl>
+
+            <dl class="sd-facts mt-5">
+                @unless ($visitor)
+                    <div><dt>{{ __('room.fee') }}</dt><dd>৳{{ number_format($deal->fee_amount) }}</dd></div>
+                    <div><dt>{{ __('room.seller_gets') }}</dt><dd>৳{{ number_format($deal->sellerPayoutAmount()) }}</dd></div>
+                @endunless
+                @if ($deal->due_at && ! $state->isFinished())
+                    <div class="{{ $deal->isOverdue() ? 'is-bad' : '' }}">
+                        <dt>{{ __('room.deadline') }}</dt>
+                        <dd>{{ $fmt($deal->due_at) }}@if ($deal->isOverdue()) <span class="sd-tag sd-tag-bad">{{ __('room.overdue') }}</span>@endif</dd>
+                    </div>
+                @endif
+            </dl>
+        </div>
 
         {{-- Who --}}
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
             @foreach (['buyer' => $deal->buyer, 'seller' => $deal->seller] as $r => $p)
-                <div class="rounded-2xl border border-line bg-surface shadow-sm p-3">
-                    <p class="text-xs text-muted">{{ __('room.'.$r) }}</p>
-                    @if ($p)
-                        <p class="font-semibold">{{ $p->username }}@if ($myRole === $r) <span class="font-normal text-muted">({{ __('room.you') }})</span>@endif</p>
-                        <p class="text-sm text-muted">{{ $p->district ? __('districts.'.$p->district) : '' }}</p>
-                        @if ($p->facebook_url && ! $visitor)
-                            <a href="{{ $p->facebook_url }}" rel="nofollow noopener" target="_blank" class="text-sm text-brand underline">Facebook</a>
+                <div class="sd-party">
+                    <span class="sd-avatar" aria-hidden="true">{{ $p ? mb_strtoupper(mb_substr($p->username, 0, 1)) : '?' }}</span>
+                    <div class="min-w-0">
+                        <p class="text-xs text-muted">{{ __('room.'.$r) }}</p>
+                        @if ($p)
+                            <p class="truncate font-semibold">{{ $p->username }}@if ($myRole === $r) <span class="font-normal text-muted">({{ __('room.you') }})</span>@endif</p>
+                            <p class="truncate text-sm text-muted">{{ $p->district ? __('districts.'.$p->district) : '' }}
+                                @if ($p->facebook_url && ! $visitor) · <a href="{{ $p->facebook_url }}" rel="nofollow noopener" target="_blank" class="text-brand underline">Facebook</a>@endif
+                            </p>
+                        @else
+                            <p class="text-muted">{{ __('room.not_yet') }}</p>
                         @endif
-                    @else
-                        <p class="text-muted">{{ __('room.not_yet') }}</p>
-                    @endif
+                    </div>
                 </div>
             @endforeach
         </div>
@@ -71,7 +89,7 @@
         @endif
 
         {{-- Details --}}
-        <div class="mt-8 space-y-4">
+        <div class="sd-panel mt-6 space-y-5">
             <div>
                 <h2 class="font-semibold">{{ __('room.description') }}</h2>
                 <p class="mt-1 whitespace-pre-line break-words text-muted">{{ $deal->description }}</p>
@@ -106,7 +124,7 @@
             {{-- Timeline --}}
             <div class="mt-8">
                 <h2 class="font-semibold">{{ __('room.timeline') }}</h2>
-                <ol class="mt-2 space-y-2 border-l border-line pl-4">
+                <ol class="sd-timeline mt-3">
                     @foreach ($deal->events as $e)
                         @continue(! $isAdmin && in_array($e->event, ['reported', 'verify_overdue', 'rated'], true))
                         <li>
@@ -120,7 +138,7 @@
 
             {{-- Report --}}
             @if ($myRole)
-                <details class="mt-8 rounded-xl border border-line p-3">
+                <details class="sd-panel mt-8" style="padding: 14px 18px">
                     <summary class="cursor-pointer text-sm text-muted">{{ __('room.report_title') }}</summary>
                     <div class="mt-3">
                         <x-deals.action :deal="$deal" action="report" :label="__('room.report_send')" tone="neutral">

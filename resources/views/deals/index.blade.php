@@ -22,7 +22,7 @@
                                 <p class="font-semibold">{{ $d->title }}</p>
                                 <span class="flex items-center gap-2">
                                     @if ($d->needsAction(auth()->user()))
-                                        <span class="sd-chip sd-chip-turn">{{ __('room.your_turn') }}</span>
+                                        <span class="sd-tag sd-tag-turn">{{ __('room.your_turn') }}</span>
                                     @endif
                                     <x-deals.badge :state="$d->state" />
                                 </span>

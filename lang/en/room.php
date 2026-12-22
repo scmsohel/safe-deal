@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'step_pay' => 'Pay',
+    'step_verify' => 'Verify',
+    'step_deliver' => 'Deliver',
+    'step_check' => 'Check',
+    'step_payout' => 'Payout',
+    'step_done' => 'Done',
     'my_deals' => 'My deals',
     'all_deals' => 'All deals',
     'new_deal' => 'New deal',
