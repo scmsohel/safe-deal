@@ -1,5 +1,5 @@
 @php
-    $field = 'sd-input mt-1';
+    $field = 'ui-input mt-1';
 @endphp
 <x-layouts.app :title="__('account.register_title').' | '.__('common.site_name')">
     <section class="sd-page"><div class="mx-auto max-w-md px-4 py-12 sd-rise">

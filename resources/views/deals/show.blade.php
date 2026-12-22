@@ -1,6 +1,6 @@
 @php
     use App\Enums\DealState;
-    $field = 'sd-input mt-1';
+    $field = 'ui-input mt-1';
     $tz = config('safedeal.display_timezone');
     $fmt = fn ($t) => $t?->copy()->timezone($tz)->format('d M Y, h:i A');
     $state = $deal->state;
@@ -33,10 +33,10 @@
                 <x-deals.badge :state="$state" />
             </div>
 
-            <p class="sd-amount mt-4">৳{{ number_format($deal->amount) }}</p>
+            <p class="dl-amount mt-4">৳{{ number_format($deal->amount) }}</p>
 
             @if ($trackAt !== null)
-                <ol class="sd-track mt-6 mb-2" aria-label="{{ __('room.timeline') }}">
+                <ol class="dl-steps mt-6 mb-2" aria-label="{{ __('room.timeline') }}">
                     @foreach ($trackSteps as $i => $st)
                         <li class="{{ $i < $trackAt ? 'is-done' : ($i === $trackAt ? 'is-now' : '') }}" @if ($i === $trackAt) aria-current="step" @endif>
                             <span class="sd-dot">{{ $i < $trackAt ? '✓' : $i + 1 }}</span>

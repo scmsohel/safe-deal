@@ -1,6 +1,6 @@
 @php
     $editing = $deal !== null;
-    $field = 'sd-input mt-1';
+    $field = 'ui-input mt-1';
     $role = old('role', 'buyer');
 @endphp
 <x-layouts.app :title="($editing ? __('room.edit_deal') : __('room.new_deal')).' | '.__('common.site_name')">
