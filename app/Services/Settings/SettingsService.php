@@ -92,6 +92,7 @@ class SettingsService
     {
         $hours = ['required', 'integer', 'min:1', 'max:720'];
         $number = ['nullable', 'regex:/^01[3-9]\d{8}$/'];
+        $link = ['nullable', 'url:https', 'max:255'];
 
         return [
             'fee_percent' => ['required', 'numeric', 'min:0', 'max:100'],
@@ -109,6 +110,9 @@ class SettingsService
             'admin_bkash_number' => $number,
             'admin_nagad_number' => $number,
             'admin_rocket_number' => $number,
+            'contact_telegram' => $link,
+            'contact_whatsapp' => $link,
+            'contact_facebook' => $link,
         ];
     }
 

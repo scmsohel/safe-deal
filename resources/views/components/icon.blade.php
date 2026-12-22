@@ -1,0 +1,26 @@
+@props(['name', 'size' => 20])
+@php
+    // Simple line icons (24x24, stroke). Paths follow the design prototype.
+    $paths = [
+    'shield' => 'M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM8.5 12l2.500 2.500 4.500-5',
+    'lock' => 'M6 11V8a6 6 0 0112 0v3M5 11h14v10H5z',
+    'clock' => 'M12 7v5l3 2M12 21a9 9 0 100-18 9 9 0 000 18z',
+    'repeat' => 'M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3',
+    'scale' => 'M12 3v18M5 21h14M5 7h14M5 7l-3 7a3.5 3.5 0 006 0zM19 7l-3 7a3.5 3.5 0 006 0z',
+    'doc' => 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6',
+    'users' => 'M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM22 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
+    'user' => 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4 4.500-6 8-6s7 2 8 6',
+    'box' => 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+    'code' => 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',
+    'pen' => 'M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z',
+    'tool' => 'M14 6a4 4 0 105 5l-9 9-3-3 9-9',
+    'phone' => 'M7 3h10v18H7zM11 18h2',
+    'chat' => 'M21 12a8 8 0 01-11.5 7.200L3 21l1.800-5.500A8 8 0 1121 12z',
+    'ok' => 'M5 13l4 4L19 7',
+    'list' => 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+    'flag' => 'M5 21V4M5 4h12l-2 4 2 4H5',
+    'home' => 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+    'plus' => 'M12 5v14M5 12h14',
+    ];
+@endphp
+<svg width="{{ $size }}" height="{{ $size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {{ $attributes }}><path d="{{ $paths[$name] ?? '' }}"/></svg>

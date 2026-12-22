@@ -12,6 +12,7 @@
 
     {{-- Set dark mode before first paint so the page does not flash white. --}}
     <script>
+        document.documentElement.classList.add('js');
         try {
             var t = localStorage.getItem('theme');
             if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -32,9 +33,7 @@
         {{ __('common.skip_to_content') }}
     </a>
 
-    <div class="bg-accent-soft text-fg text-sm">
-        <p class="mx-auto max-w-6xl px-4 py-2 text-center">{{ __('common.beta_notice') }}</p>
-    </div>
+    <p class="sd-beta">{{ __('common.beta_notice') }}</p>
 
     @if (session('status'))
         <div role="status" class="bg-brand-soft text-fg text-sm">
@@ -48,63 +47,66 @@
         </div>
     @endif
 
-    <header x-data="{ open: false }" class="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
-        <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
-            <a href="{{ route('home') }}" class="flex items-center gap-2 font-head text-lg font-bold">
-                <span class="grid size-9 place-items-center rounded-lg bg-brand text-brand-fg" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-                </span>
+    <header x-data="{ open: false }" class="sd-header">
+        <div class="sd-wrap sd-bar">
+            <a href="{{ route('home') }}" class="sd-brand">
+                <span class="sd-logo" aria-hidden="true"><x-icon name="shield" :size="20" /></span>
                 {{ __('common.site_name') }}
             </a>
 
-            <nav class="hidden items-center gap-6 text-sm md:flex" aria-label="Main">
-                <a href="#how" class="text-muted hover:text-fg">{{ __('common.nav_how') }}</a>
-                <a href="#safety" class="text-muted hover:text-fg">{{ __('common.nav_safety') }}</a>
+            <nav class="sd-nav" aria-label="Main">
+                <a href="{{ route('home') }}#how">{{ __('common.nav_how') }}</a>
+                <a href="{{ route('home') }}#safety">{{ __('common.nav_safety') }}</a>
+                <a href="{{ route('home') }}#fee">{{ __('common.nav_fee') }}</a>
+                <a href="{{ route('home') }}#faq">{{ __('common.nav_faq') }}</a>
             </nav>
 
-            <div class="flex items-center gap-2">
-                <div class="flex rounded-lg border border-line p-0.5 text-sm" role="group" aria-label="{{ __('common.language') }}">
+            <div class="sd-actions">
+                <div class="sd-lang" role="group" aria-label="{{ __('common.language') }}">
                     @foreach (config('safedeal.locales') as $code => $name)
-                        <a href="{{ route('lang', $code) }}"
-                           @if ($code === app()->getLocale()) aria-current="true" @endif
-                           class="rounded-md px-2.5 py-1 {{ $code === app()->getLocale() ? 'bg-brand text-brand-fg' : 'text-muted hover:text-fg' }}">{{ $name }}</a>
+                        <a href="{{ route('lang', $code) }}" @if ($code === app()->getLocale()) aria-current="true" @endif>{{ $name }}</a>
                     @endforeach
                 </div>
 
-                <button type="button"
+                <button type="button" class="sd-iconbtn"
                         x-data="{ dark: document.documentElement.classList.contains('dark') }"
                         @click="dark = !dark; document.documentElement.classList.toggle('dark', dark); try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch (e) {}"
-                        :aria-label="dark ? @js(__('common.theme_light')) : @js(__('common.theme_dark'))"
-                        class="grid size-9 place-items-center rounded-lg border border-line text-muted hover:text-fg">
-                    <svg x-show="!dark" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.800A9 9 0 1111.200 3a7 7 0 009.800 9.800z"/></svg>
-                    <svg x-show="dark" x-cloak class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
+                        :aria-label="dark ? @js(__('common.theme_light')) : @js(__('common.theme_dark'))">
+                    <svg x-show="!dark" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.800A9 9 0 1111.200 3a7 7 0 009.800 9.800z"/></svg>
+                    <svg x-show="dark" x-cloak width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M2 12h2M20 12h2M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/></svg>
                 </button>
 
                 @auth
-                    <a href="{{ route('deals.index') }}" class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg sm:inline-block">{{ __('room.my_deals') }}</a>
-                    <a href="{{ route('dashboard') }}" class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg sm:inline-block">{{ __('account.dashboard') }}</a>
+                    <a href="{{ route('deals.index') }}" class="sd-link">{{ __('room.my_deals') }}</a>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('account.logout') }}</button>
+                        <button type="submit" class="sd-btn sd-btn-primary sd-btn-sm">{{ __('account.logout') }}</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="hidden rounded-lg border border-line px-3 py-1.5 text-sm text-muted hover:text-fg sm:inline-block">{{ __('account.nav_login') }}</a>
-                    <a href="{{ route('register') }}" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-brand-fg hover:opacity-90">{{ __('account.nav_register') }}</a>
+                    <a href="{{ route('login') }}" class="sd-link">{{ __('account.nav_login') }}</a>
+                    <a href="{{ route('register') }}" class="sd-btn sd-btn-primary sd-btn-sm sd-hide-xs">{{ __('account.nav_register') }}</a>
                 @endauth
 
-                <button type="button" @click="open = !open" :aria-expanded="open" aria-label="{{ __('common.menu') }}"
-                        class="grid size-9 place-items-center rounded-lg border border-line text-muted md:hidden">
-                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                <button type="button" class="sd-iconbtn sd-menubtn" @click="open = !open" :aria-expanded="open" aria-label="{{ __('common.menu') }}">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
                 </button>
             </div>
         </div>
 
-        <nav x-show="open" x-cloak @click="open = false" class="border-t border-line px-4 py-3 text-sm md:hidden" aria-label="Mobile">
-            <a href="#how" class="block py-2 text-muted hover:text-fg">{{ __('common.nav_how') }}</a>
-            <a href="#safety" class="block py-2 text-muted hover:text-fg">{{ __('common.nav_safety') }}</a>
-            @guest
-                <a href="{{ route('login') }}" class="block py-2 font-medium hover:text-brand">{{ __('account.nav_login') }}</a>
-            @endguest
+        <nav x-show="open" x-cloak @click="open = false" class="sd-menu md:hidden" aria-label="Mobile">
+            <div class="sd-wrap">
+                <a href="{{ route('home') }}#how">{{ __('common.nav_how') }}</a>
+                <a href="{{ route('home') }}#safety">{{ __('common.nav_safety') }}</a>
+                <a href="{{ route('home') }}#fee">{{ __('common.nav_fee') }}</a>
+                <a href="{{ route('home') }}#faq">{{ __('common.nav_faq') }}</a>
+                @auth
+                    <a href="{{ route('deals.index') }}">{{ __('room.my_deals') }}</a>
+                    <a href="{{ route('dashboard') }}">{{ __('account.dashboard') }}</a>
+                @else
+                    <a href="{{ route('login') }}">{{ __('account.nav_login') }}</a>
+                    <a href="{{ route('register') }}">{{ __('account.nav_register') }}</a>
+                @endauth
+            </div>
         </nav>
     </header>
 
@@ -112,10 +114,42 @@
         {{ $slot }}
     </main>
 
-    <footer class="border-t border-line">
-        <div class="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
-            <p>{{ __('common.footer_note') }}</p>
-            <p>&copy; {{ date('Y') }} {{ __('common.site_name') }}. {{ __('common.rights') }}.</p>
+    <footer class="sd-footer">
+        <div class="sd-wrap">
+            <div class="sd-fgrid">
+                <div>
+                    <a href="{{ route('home') }}" class="sd-brand">
+                        <span class="sd-logo" aria-hidden="true"><x-icon name="shield" :size="20" /></span>
+                        {{ __('common.site_name') }}
+                    </a>
+                    <p class="sd-muted sd-small" style="margin-top: 12px; max-width: 26em;">{{ __('common.footer_note') }}</p>
+                </div>
+                <div>
+                    <h4>{{ __('home.footer_service') }}</h4>
+                    <ul>
+                        @auth
+                            <li><a href="{{ route('deals.create') }}">{{ __('room.new_deal') }}</a></li>
+                            <li><a href="{{ route('deals.index') }}">{{ __('room.my_deals') }}</a></li>
+                            <li><a href="{{ route('profile.edit') }}">{{ __('account.profile_title') }}</a></li>
+                        @else
+                            <li><a href="{{ route('register') }}">{{ __('account.nav_register') }}</a></li>
+                            <li><a href="{{ route('login') }}">{{ __('account.nav_login') }}</a></li>
+                        @endauth
+                    </ul>
+                </div>
+                <div>
+                    <h4>{{ __('home.footer_payments') }}</h4>
+                    <ul>
+                        <li><span>bKash</span></li>
+                        <li><span>Nagad</span></li>
+                        <li><span>Rocket</span></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="sd-fine">
+                <p>&copy; {{ date('Y') }} {{ __('common.site_name') }}. {{ __('common.rights') }}.</p>
+                <p>{{ __('home.footer_trademark') }}</p>
+            </div>
         </div>
     </footer>
 

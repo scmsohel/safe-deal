@@ -14,4 +14,6 @@ return [
     'beta_notice' => 'This site is still being built. Real-money deals have not started yet.',
     'footer_note' => 'Built for safe deals between a buyer and a seller.',
     'rights' => 'All rights reserved',
+    'nav_fee' => 'Fees',
+    'nav_faq' => 'FAQ',
 ];

@@ -16,6 +16,9 @@ return [
     // Usernames nobody may take, so nobody can pretend to be the site or its admin.
     'reserved_usernames' => ['admin', 'administrator', 'root', 'support', 'help', 'staff', 'moderator', 'system', 'safedeal', 'safe_deal', 'official'],
 
+    // The public home page shows counters and recent deals. They are kept for this many seconds (0 = always fresh).
+    'home_cache_seconds' => env('SAFEDEAL_HOME_CACHE_SECONDS', 60),
+
     // Payout methods a seller can receive money in (mobile wallets).
     'payout_methods' => ['bkash', 'nagad', 'rocket'],
 
@@ -44,6 +47,9 @@ return [
         'admin_bkash_number' => '',    // numbers buyers send money to
         'admin_nagad_number' => '',
         'admin_rocket_number' => '',
+        'contact_telegram' => '',      // public contact links on the home page (https only, empty = not shown)
+        'contact_whatsapp' => '',
+        'contact_facebook' => '',
     ],
 
     // Deal categories (names shown in lang/*/deal.php).

@@ -6,7 +6,7 @@ it('shows Bangla by default', function () {
     $this->withoutVite()->get('/')
         ->assertOk()
         ->assertSee('lang="bn"', false)
-        ->assertSee(trans('home.hero_title', [], 'bn'));
+        ->assertSee(trans('home.hero_title_a', [], 'bn'));
 });
 
 it('switches to English and remembers the choice', function () {
@@ -17,7 +17,7 @@ it('switches to English and remembers the choice', function () {
 
     $this->withoutVite()->get('/')
         ->assertSee('lang="en"', false)
-        ->assertSee(trans('home.hero_title', [], 'en'));
+        ->assertSee(trans('home.hero_title_a', [], 'en'));
 });
 
 it('rejects a language the site does not offer', function () {

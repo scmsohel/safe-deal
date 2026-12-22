@@ -30,4 +30,6 @@ return [
 
     'numbers_section' => 'Numbers that receive money',
     'numbers_help' => 'Buyers send money to these numbers. Empty ones are not shown.',
+    'contact_section' => 'Contact links on the home page',
+    'contact_help' => 'Only https links. Leave a box empty and that contact is not shown. The home page never shows a placeholder link.',
 ];

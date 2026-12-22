@@ -4,11 +4,12 @@ use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\ManualAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DealController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'home')->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 // Language switch: remembers the choice in the session and in a cookie for one year.
 Route::get('/lang/{locale}', function (Request $request, string $locale) {
