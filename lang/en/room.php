@@ -25,7 +25,7 @@ return [
     'invitee_help' => 'Pick the person from the list. Only they can open and accept this deal, and it appears in their deal list. Leave it empty to get a link you can send to anyone.',
     'invitee_none' => 'Nobody found with this name.',
     'verified' => 'Verified',
-    'deals_done' => ':n deals done',
+    'deals_done' => 'Successful deals: :n',
     'new_user' => 'New user',
     'change' => 'Change',
     'invite_sent_to' => 'Invitation sent to :name',

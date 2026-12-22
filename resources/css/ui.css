@@ -322,3 +322,73 @@
         animation: none;
     }
 }
+
+/* ---------- person card (deal invite picker) ---------- */
+.ui-usercard {
+    --uc-bg: #e3f3fd;
+    --uc-line: #5bb8ee;
+    --uc-fg: #0a4f7a;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--uc-line);
+    border-radius: 14px;
+    background: var(--uc-bg);
+    min-width: 0;
+    transition: box-shadow 0.2s ease;
+}
+
+.dark .ui-usercard {
+    --uc-bg: #0f2c3d;
+    --uc-line: #2a6f99;
+    --uc-fg: #8fd0f5;
+}
+
+.ui-usercard.is-active {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--uc-line) 35%, transparent);
+}
+
+.ui-ucico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--uc-fg);
+    box-shadow: var(--shadow);
+}
+
+.ui-ucname {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--fg);
+}
+
+.ui-ucsub {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--uc-fg);
+}
+
+.ui-ucstar {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    font-weight: 700;
+    box-shadow: var(--shadow);
+}
+
+.ui-ucstar span:first-child {
+    color: var(--accent);
+}

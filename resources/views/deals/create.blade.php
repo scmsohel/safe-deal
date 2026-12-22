@@ -54,12 +54,10 @@
                             },
                             choose() { if (this.idx >= 0 && this.results[this.idx]) { this.pick(this.results[this.idx]); } },
                             meta(u) {
-                                var parts = [];
-                                if (u.district) { parts.push(u.district); }
-                                parts.push(u.deals_done > 0 ? cfg.dealsDone.replace(':n', u.deals_done) : cfg.newUser);
-                                if (u.rating !== null) { parts.push('★ ' + u.rating + ' (' + u.rating_count + ')'); }
-                                return parts.join(' · ');
-                            }
+                                return cfg.dealsDone.replace(':n', u.deals_done);
+                            },
+                            stars(u) { return u.rating !== null ? u.rating : '—'; }
+                        
                         };
                     }
                 </script>
@@ -70,16 +68,17 @@
                     <input type="hidden" name="invitee" :value="picked ? picked.username : ''">
 
                     {{-- Chosen person --}}
-                    <div x-show="picked" x-cloak class="mt-1 flex items-start justify-between gap-3 rounded-lg border border-brand bg-brand-soft p-3">
-                        <div class="min-w-0">
-                            <p class="font-semibold">
+                    <div x-show="picked" x-cloak class="ui-usercard mt-1">
+                        <span class="ui-ucico" aria-hidden="true"><x-sd-icon name="user" :size="22" /></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="ui-ucname">
                                 <span x-text="picked && picked.name"></span>
-                                <span class="font-normal text-muted" x-text="picked ? '@' + picked.username : ''"></span>
-                                <span x-show="picked && picked.verified" class="ml-1 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-brand-fg">✓ {{ __('room.verified') }}</span>
-                            </p>
-                            <p class="text-sm text-muted" x-text="picked ? meta(picked) : ''"></p>
-                        </div>
-                        <button type="button" @click="clear()" class="shrink-0 rounded-lg border border-line px-3 py-1 text-sm hover:bg-bg">{{ __('room.change') }}</button>
+                                <span x-show="picked && picked.verified" class="sd-tag sd-tag-good">✓ {{ __('room.verified') }}</span>
+                            </span>
+                            <span class="ui-ucsub"><span x-text="picked ? '@' + picked.username : ''"></span> · <span x-text="picked ? meta(picked) : ''"></span></span>
+                        </span>
+                        <span class="ui-ucstar"><span aria-hidden="true">★</span> <span x-text="picked ? stars(picked) : ''"></span></span>
+                        <button type="button" @click="clear()" class="sd-btn sd-btn-ghost sd-btn-sm shrink-0">{{ __('room.change') }}</button>
                     </div>
 
                     {{-- Search box --}}
@@ -88,22 +87,20 @@
                                :aria-expanded="open" aria-controls="invitee_list" placeholder="{{ __('room.invitee_placeholder') }}"
                                @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="if (open && idx >= 0) { choose(); }" @keydown.escape="open = false"
                                class="{{ $field }}">
-                        <ul id="invitee_list" role="listbox" x-show="open" x-cloak class="absolute inset-x-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-line bg-surface shadow-sm shadow-lg">
+                        <ul id="invitee_list" role="listbox" x-show="open" x-cloak class="absolute inset-x-0 z-30 mt-1 max-h-80 overflow-y-auto rounded-2xl border border-line bg-surface shadow-lg">
                             <template x-for="(u, i) in results" :key="u.username">
-                                <li role="option" :aria-selected="i === idx" @mousedown.prevent="pick(u)" @mouseenter="idx = i"
-                                    class="flex cursor-pointer items-center gap-3 px-3 py-2.5" :class="i === idx ? 'bg-brand-soft' : ''">
-                                    <span class="sd-avatar" aria-hidden="true" x-text="u.name.charAt(0).toUpperCase()"></span>
-                                    <span class="min-w-0 flex-1">
-                                        <span class="block truncate font-semibold">
-                                            <span x-text="u.name"></span>
-                                            <span class="font-normal text-muted" x-text="'@' + u.username"></span>
+                                <li role="option" :aria-selected="i === idx" @mousedown.prevent="pick(u)" @mouseenter="idx = i" class="p-1.5">
+                                    <div class="ui-usercard" :class="i === idx ? 'is-active' : ''">
+                                        <span class="ui-ucico" aria-hidden="true"><x-sd-icon name="user" :size="22" /></span>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="ui-ucname">
+                                                <span x-text="u.name"></span>
+                                                <span x-show="u.verified" class="sd-tag sd-tag-good">✓ {{ __('room.verified') }}</span>
+                                            </span>
+                                            <span class="ui-ucsub"><span x-text="'@' + u.username"></span> · <span x-text="meta(u)"></span></span>
                                         </span>
-                                        <span class="block text-sm text-muted" x-text="meta(u)"></span>
-                                    </span>
-                                    <span class="flex shrink-0 flex-col items-end gap-1">
-                                        <span x-show="u.verified" class="sd-tag sd-tag-good">✓ {{ __('room.verified') }}</span>
-                                        <span x-show="u.rating !== null" class="sd-tag sd-tag-action" x-text="'★ ' + u.rating"></span>
-                                    </span>
+                                        <span class="ui-ucstar"><span aria-hidden="true">★</span> <span x-text="stars(u)"></span></span>
+                                    </div>
                                 </li>
                             </template>
                             <li x-show="searched && results.length === 0" class="px-3 py-3 text-sm text-muted">{{ __('room.invitee_none') }}</li>
