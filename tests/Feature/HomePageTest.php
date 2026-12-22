@@ -12,7 +12,7 @@ it('renders the home page in Bangla and English with empty states and no fake da
     $this->withoutVite()->get('/')
         ->assertOk()
         ->assertSee(trans('home.hero_title_a', [], 'bn'))
-        ->assertSee(trans('home.empty_deals', [], 'bn'));
+        ->assertDontSee(trans('home.recent_title', [], 'bn'));
 
     $this->withoutVite()->withSession(['locale' => 'en'])->get('/')
         ->assertOk()

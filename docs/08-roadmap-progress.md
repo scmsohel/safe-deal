@@ -116,3 +116,5 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 **Owner notes:** Proxmox `local-lvm` was 97% full and `media` 99% full on 2026-12-19. Warn the owner before storage runs out. The owner does not want a domain written in the repo or in memory: do not write it into docs.
 
 **Still to ask the owner:** who pays send-money and cash-out charges, account recovery, real Telegram, WhatsApp and Facebook links, lawyer's advice (see `docs/decisions.md`).
+
+**Home page picture layout (2026-12-22, owner asked):** the drawn mock screens are replaced by picture boxes (`<x-home-image>`): `hero`, `who`, `step-open`, `step-pay`, `step-deliver`, `step-release`. Files go in `public/images/home/` (sizes in its README); a box turns into the picture when the file exists. New "who it is for" section; the four steps are picture and text rows; "recent" is hidden until there is a finished deal or a review. Checked only with a hand-made static preview (no Laravel in the sandbox): tests not run, header and footer not previewed. NEXT: owner sends the pictures.

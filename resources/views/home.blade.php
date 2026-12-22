@@ -14,6 +14,8 @@
         : __('home.faq_fee_paid', ['pct' => rtrim(rtrim(number_format($calc['basis_points'] / 100, 2, '.', ''), '0'), '.'), 'min' => $calc['minimum']]);
     $startAmount = min(max(1500, $calc['deal_min']), $calc['deal_max']);
     $trustIcons = ['doc', 'lock', 'clock', 'scale'];
+    $whoIcons = ['users', 'pen', 'phone', 'user'];
+    $stepImages = ['open', 'pay', 'deliver', 'release'];
     $useIcons = ['pen', 'code', 'tool', 'phone', 'box'];
     $safetyIcons = ['lock', 'users', 'clock', 'repeat', 'scale', 'doc'];
     $contactIcons = ['telegram' => 'chat', 'whatsapp' => 'phone', 'facebook' => 'users'];
@@ -43,36 +45,7 @@
                 <p class="sd-paylist">{{ __('home.pay_via') }}: <b>bKash</b> · <b>Nagad</b> · <b>Rocket</b></p>
             </div>
 
-            <div>
-                <div class="sd-stage" role="img" aria-label="{{ __('home.mock_note') }}">
-                    <div class="sd-float sd-f1"><span class="sd-coin-s">৳</span><span>{{ __('home.float_held') }}<b>৳1,500</b></span></div>
-                    <div class="sd-float sd-f2"><x-sd-icon name="shield" :size="18" style="color: var(--brand)" /><span>{{ __('home.float_step') }}</span></div>
-
-                    <div class="sd-browser">
-                        <div class="sd-dots"><i></i><i></i><i></i></div>
-                        <div class="sd-bbody">
-                            <div class="sd-mock-head"><span>{{ __('home.mock_title') }}</span><span class="sd-chip">{{ __('home.mock_status') }}</span></div>
-                            <ol class="sd-track">
-                                <li data-n="1" class="on"></li><li data-n="2" class="on"></li><li data-n="3" class="on"></li><li data-n="4" class="on now"></li><li data-n="5"></li><li data-n="6"></li>
-                            </ol>
-                            <div class="sd-turn"><span>{{ __('home.mock_turn') }}</span><span>{{ __('home.mock_hint') }}</span></div>
-                            <div class="sd-bubble">{{ __('home.mock_msg') }}</div>
-                            <div class="sd-mock-btn">{{ __('home.mock_btn') }}</div>
-                        </div>
-                    </div>
-
-                    <div class="sd-phone" aria-hidden="true">
-                        <div class="sd-phone-h">{{ __('home.phone_title') }}</div>
-                        <div class="sd-phone-b">
-                            <span class="sd-muted">{{ __('home.phone_to') }}</span>
-                            <b>01XXXXXXXXX</b>
-                            <strong>৳1,500</strong>
-                            <span class="box">{{ __('home.phone_trx') }} …</span>
-                        </div>
-                    </div>
-                </div>
-                <p class="sd-note">{{ __('home.mock_note') }}</p>
-            </div>
+            <x-home-image name="hero" :label="__('home.img.hero')" size="1200 x 900" :eager="true" />
         </div>
     </section>
 
@@ -102,6 +75,27 @@
         </div>
     @endif
 
+    {{-- Who it is for --}}
+    <section class="sd-sec">
+        <div class="sd-wrap">
+            <div class="sd-head" data-reveal>
+                <span class="sd-kicker">{{ __('home.who_kicker') }}</span>
+                <h2 class="sd-h2">{{ __('home.who_title') }}</h2>
+                <p class="sd-lead">{{ __('home.who_text') }}</p>
+            </div>
+            <x-home-image name="who" :label="__('home.img.who')" size="1600 x 700" ratio="16 / 7" data-reveal />
+            <div class="sd-who">
+                @foreach (__('home.who') as $i => $item)
+                    <div class="sd-card sd-lift" data-reveal>
+                        <span class="sd-ico"><x-sd-icon :name="$whoIcons[$i]" /></span>
+                        <h3 class="sd-h3">{{ $item['title'] }}</h3>
+                        <p>{{ $item['text'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
     {{-- 4. Problem and solution --}}
     <section class="sd-sec">
         <div class="sd-wrap">
@@ -122,7 +116,7 @@
         </div>
     </section>
 
-    {{-- 5. How it works (click a step; it also moves on by itself unless the visitor wants less motion) --}}
+    {{-- 5. How it works: one picture and text row for each step --}}
     <section id="how" class="sd-sec">
         <div class="sd-wrap">
             <div class="sd-head" data-reveal>
@@ -130,70 +124,21 @@
                 <h2 class="sd-h2">{{ __('home.how_title') }}</h2>
                 <p class="sd-lead">{{ __('home.how_hint') }}</p>
             </div>
-            <div class="sd-how" data-reveal
-                 x-data="{ i: 0, auto: true, t: null,
-                    init() { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.auto = false; return; }
-                             this.t = setInterval(() => { if (this.auto) { this.i = (this.i + 1) % 4; } }, 6500); },
-                    pick(n) { this.i = n; this.auto = false; } }"
-                 @mouseenter="auto = false">
-                <div class="sd-steps" role="tablist">
-                    @foreach ($fill(__('home.steps'), $vars) as $n => $step)
-                        <button type="button" role="tab" class="sd-step" :aria-selected="i === {{ $n }}" @click="pick({{ $n }})">
-                            <span class="sd-step-n">{{ $n + 1 }}</span>
-                            <span><b>{{ $step['title'] }}</b><span class="t">{{ $step['text'] }}</span></span>
-                        </button>
-                    @endforeach
-                </div>
-
-                <div class="sd-browser" aria-hidden="true">
-                    <div class="sd-dots"><i></i><i></i><i></i></div>
-                    <div class="sd-screen" x-show="i === 0" x-transition.opacity.duration.300ms>
-                        <span class="sd-screen-title">{{ __('home.scr_new') }}</span>
-                        <div class="sd-field"><span>{{ __('home.scr_product') }}</span><b>{{ __('home.scr_product_v') }}</b></div>
-                        <div class="sd-field"><span>{{ __('home.scr_terms') }}</span><b>{{ __('home.scr_terms_v') }}</b></div>
-                        <div class="sd-field"><span>{{ __('home.scr_price') }}</span><b>৳1,500</b></div>
-                        <div class="sd-mock-btn">{{ __('home.scr_open') }}</div>
-                    </div>
-                    <div class="sd-screen" x-show="i === 1" x-cloak x-transition.opacity.duration.300ms>
-                        <span class="sd-screen-title">{{ __('home.scr_pay_title') }}</span>
-                        <div class="sd-field"><span>{{ __('home.scr_pay_to') }}</span><b>01XXXXXXXXX</b></div>
-                        <div class="sd-field"><span>{{ __('home.scr_price') }}</span><b>৳1,500</b></div>
-                        <div class="sd-field"><span>{{ __('home.scr_trx') }}</span><b>…</b></div>
-                        <div class="sd-mock-btn">{{ __('home.scr_trx_btn') }}</div>
-                    </div>
-                    <div class="sd-screen" x-show="i === 2" x-cloak x-transition.opacity.duration.300ms>
-                        <span class="sd-screen-title">{{ __('home.scr_deliver_title') }}</span>
-                        <div class="sd-field"><span>{{ __('home.mock_title') }}</span><b>{{ __('home.scr_deliver_file') }}</b></div>
-                        <div class="sd-row2">
-                            <div class="sd-mock-btn alt">{{ __('home.scr_fix') }}</div>
-                            <div class="sd-mock-btn">{{ __('home.scr_ok') }}</div>
-                        </div>
-                    </div>
-                    <div class="sd-screen" x-show="i === 3" x-cloak x-transition.opacity.duration.300ms style="justify-items: center; text-align: center;">
-                        <span class="sd-tick"><x-sd-icon name="ok" :size="28" /></span>
-                        <span class="sd-screen-title">{{ __('home.scr_done_title') }}</span>
-                        <p class="sd-muted sd-small">{{ __('home.scr_done_text') }}</p>
+            @foreach ($fill(__('home.steps'), $vars) as $n => $step)
+                <div class="sd-show" data-reveal>
+                    <x-home-image :name="'step-'.$stepImages[$n]" :label="__('home.img.'.$stepImages[$n])" size="1200 x 900" />
+                    <div class="sd-show-text">
+                        <span class="sd-kicker">{{ __('home.step_word') }} {{ $n + 1 }}</span>
+                        <h3>{{ $step['title'] }}</h3>
+                        <p>{{ $step['text'] }}</p>
+                        <ul class="sd-points">
+                            @foreach ([$step['a'], $step['b'], $step['c']] as $point)
+                                <li><x-sd-icon name="ok" :size="18" />{{ $point }}</li>
+                            @endforeach
+                        </ul>
                     </div>
                 </div>
-            </div>
-        </div>
-    </section>
-
-    {{-- 6. Money journey --}}
-    <section class="sd-sec">
-        <div class="sd-wrap">
-            <div class="sd-head" data-reveal>
-                <span class="sd-kicker">{{ __('home.journey_kicker') }}</span>
-                <h2 class="sd-h2">{{ __('home.journey_title') }}</h2>
-            </div>
-            <div class="sd-card" data-reveal>
-                <div class="sd-journey">
-                    <span class="sd-coin" aria-hidden="true">৳</span>
-                    <div class="sd-node"><i><x-sd-icon name="user" :size="26" /></i><b>{{ __('home.journey_buyer') }}</b><span>{{ __('home.journey_buyer_t') }}</span></div>
-                    <div class="sd-node mid"><i><x-sd-icon name="lock" :size="26" /></i><b>{{ __('home.journey_mid') }}</b><span>{{ __('home.journey_mid_t') }}</span></div>
-                    <div class="sd-node"><i><x-sd-icon name="user" :size="26" /></i><b>{{ __('home.journey_seller') }}</b><span>{{ __('home.journey_seller_t') }}</span></div>
-                </div>
-            </div>
+            @endforeach
         </div>
     </section>
 
@@ -269,6 +214,7 @@
     </section>
 
     {{-- 10. Recent deals and reviews: finished deals and visible reviews only, names half hidden --}}
+    @if (count($recentDeals) > 0 || count($reviews) > 0)
     <section class="sd-sec">
         <div class="sd-wrap">
             <div class="sd-head" data-reveal>
@@ -311,6 +257,8 @@
             </div>
         </div>
     </section>
+
+    @endif
 
     {{-- 11. FAQ --}}
     <section id="faq" class="sd-sec">
