@@ -1,6 +1,9 @@
 <?php
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Arr;
+
+uses(RefreshDatabase::class);
 
 it('shows Bangla by default', function () {
     $this->withoutVite()->get('/')
