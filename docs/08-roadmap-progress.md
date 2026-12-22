@@ -102,6 +102,8 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 
 **App pages restyled (2026-12-22, owner said "baki gula koro"):** login, register, forgot, reset, profile, dashboard, deal list, deal create/edit, deal room now use shared classes from `resources/css/ui.css` (`sd-page` soft glow, `sd-rise` fade-in on load, `sd-panel`, `sd-input`, `sd-chip*`, `sd-deal`, `sd-btn*` from landing.css). Deal state badge and action buttons (`components/deals/badge`, `action`) use them too. `#live-content` pages (list, room) have no entrance animation on purpose, because auto-refresh swaps that area. Logic untouched. Written without running or looking at it in a browser: owner must check each page at 390px, light and dark. Not restyled yet: chat bubble, `_panel` inner boxes (only buttons and radius), Filament admin (its own theme).
 
+**Invitee search by phone (2026-12-22, owner asked):** `GET /users/search` also matches a FULL mobile number (any format, `RegisterRequest::cleanPhone`), never part of one, and never returns the number (no number collecting). Results show avatar, name, @username, deals done, rating chip and the Verified chip (Verified still needs phone verification, postponed). Test in `DealPagesTest`. Not run.
+
 **Next person:**
 1. Ask the owner to run `git pull && bash scripts/test.sh` and send the output. Fix failing tests first (the pages are new; Blade errors are possible). Then `bash scripts/update.sh` (builds Tailwind for the new classes). Then the owner sets the admin payment numbers at `/admin/platform-settings`, and tries a full test-money deal with two Google accounts.
 2. Look at the pages in the browser at 390px width, light and dark, Bangla and English. Fix anything ugly.

@@ -168,20 +168,32 @@ class DealController extends Controller
         return view('deals.create', ['deal' => null, 'picked' => $picked]);
     }
 
-    /** Suggestions while typing a username or a name. Real people with a finished profile only. */
+    /**
+     * Suggestions while typing a username, a name or a full mobile number. Real people with a finished profile only.
+     * A phone number matches only when the whole number is typed (never a part of it), and the number is never sent back,
+     * so nobody can use this box to collect or guess numbers.
+     */
     public function searchUsers(Request $request): JsonResponse
     {
-        $q = strtolower(ltrim(trim($request->string('q')->toString()), '@'));
+        $raw = trim($request->string('q')->toString());
+        $q = strtolower(ltrim($raw, '@'));
         if (mb_strlen($q) < 2) {
             return response()->json(['users' => []]);
         }
         // "!" is the escape character, so a typed _ or % is matched literally (works on MariaDB and SQLite).
         $like = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $q);
+        $phone = \App\Http\Requests\RegisterRequest::cleanPhone($raw);
+        $isPhone = (bool) preg_match('/^01[3-9]\d{8}$/', $phone);
 
         $users = \App\Models\User::query()
             ->whereNotNull('profile_completed_at')->whereNotNull('username')->whereNull('blocked_at')
             ->where('id', '!=', $request->user()->id)
-            ->where(fn ($w) => $w->whereRaw("username like ? escape '!'", [$like.'%'])->orWhereRaw("lower(name) like ? escape '!'", ['%'.$like.'%']))
+            ->where(function ($w) use ($like, $isPhone, $phone) {
+                $w->whereRaw("username like ? escape '!'", [$like.'%'])->orWhereRaw("lower(name) like ? escape '!'", ['%'.$like.'%']);
+                if ($isPhone) {
+                    $w->orWhere('phone', $phone);
+                }
+            })
             ->orderByRaw("case when username like ? escape '!' then 0 else 1 end", [$like.'%'])->orderBy('username')
             ->limit(8)->get();
 

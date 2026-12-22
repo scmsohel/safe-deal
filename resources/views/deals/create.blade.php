@@ -91,13 +91,19 @@
                         <ul id="invitee_list" role="listbox" x-show="open" x-cloak class="absolute inset-x-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-2xl border border-line bg-surface shadow-sm shadow-lg">
                             <template x-for="(u, i) in results" :key="u.username">
                                 <li role="option" :aria-selected="i === idx" @mousedown.prevent="pick(u)" @mouseenter="idx = i"
-                                    class="cursor-pointer px-3 py-2" :class="i === idx ? 'bg-brand-soft' : ''">
-                                    <p class="font-semibold">
-                                        <span x-text="u.name"></span>
-                                        <span class="font-normal text-muted" x-text="'@' + u.username"></span>
-                                        <span x-show="u.verified" class="ml-1 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-brand-fg">✓ {{ __('room.verified') }}</span>
-                                    </p>
-                                    <p class="text-sm text-muted" x-text="meta(u)"></p>
+                                    class="flex cursor-pointer items-center gap-3 px-3 py-2.5" :class="i === idx ? 'bg-brand-soft' : ''">
+                                    <span class="sd-avatar" aria-hidden="true" x-text="u.name.charAt(0).toUpperCase()"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate font-semibold">
+                                            <span x-text="u.name"></span>
+                                            <span class="font-normal text-muted" x-text="'@' + u.username"></span>
+                                        </span>
+                                        <span class="block text-sm text-muted" x-text="meta(u)"></span>
+                                    </span>
+                                    <span class="flex shrink-0 flex-col items-end gap-1">
+                                        <span x-show="u.verified" class="sd-tag sd-tag-good">✓ {{ __('room.verified') }}</span>
+                                        <span x-show="u.rating !== null" class="sd-tag sd-tag-action" x-text="'★ ' + u.rating"></span>
+                                    </span>
                                 </li>
                             </template>
                             <li x-show="searched && results.length === 0" class="px-3 py-3 text-sm text-muted">{{ __('room.invitee_none') }}</li>

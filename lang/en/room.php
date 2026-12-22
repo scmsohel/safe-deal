@@ -21,7 +21,7 @@ return [
     'chat_error' => 'Could not send the message. Please try again.',
     'chat_unread' => 'New messages',
     'invitee_label' => 'Who do you want to deal with? (optional)',
-    'invitee_placeholder' => 'Type a username or a name',
+    'invitee_placeholder' => 'Type a name, a username or a full mobile number',
     'invitee_help' => 'Pick the person from the list. Only they can open and accept this deal, and it appears in their deal list. Leave it empty to get a link you can send to anyone.',
     'invitee_none' => 'Nobody found with this name.',
     'verified' => 'Verified',

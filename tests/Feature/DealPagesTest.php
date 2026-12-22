@@ -541,3 +541,15 @@ it('tells the chosen person it is their turn, and no one else', function () {
         ->and(\App\Broadcasting\DealBroadcaster::canListen($invitee, $deal->code))->toBeTrue()
         ->and(\App\Broadcasting\DealBroadcaster::canListen(member(), $deal->code))->toBeFalse();
 });
+
+it('finds a person by the full mobile number, but never by part of it, and never shows the number', function () {
+    $me = User::factory()->create(['profile_completed_at' => now(), 'username' => 'meuser']);
+    $seller = User::factory()->create(['profile_completed_at' => now(), 'username' => 'phoneguy', 'name' => 'Zed Phone', 'phone' => '01712345678']);
+
+    $full = $this->actingAs($me)->getJson('/users/search?q='.urlencode('+880 1712-345678'))->assertOk()->json('users');
+    expect(collect($full)->pluck('username')->all())->toBe(['phoneguy'])
+        ->and(json_encode($full))->not->toContain('01712345678');
+
+    expect($this->getJson('/users/search?q=017123')->json('users'))->toBe([])
+        ->and($this->getJson('/users/search?q=0171234567')->json('users'))->toBe([]);
+});
