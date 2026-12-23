@@ -17,7 +17,7 @@ return [
     'fee_payer_buyer_text' => 'টাকার সাথে ফি যোগ হবে',
     'fee_payer_seller' => 'বিক্রেতা দেবেন',
     'fee_payer_seller_text' => 'পাওনা থেকে কাটা হবে',
-    'fee_payer_split' => '50 / 50',
+    'fee_payer_split' => '৫০ / ৫০',
     'fee_payer_split_text' => 'দুজনে অর্ধেক',
     'calc_title' => 'টাকার হিসাব',
     'calc_empty' => 'হিসাব দেখতে টাকার পরিমাণ লিখুন।',
