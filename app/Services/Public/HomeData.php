@@ -19,7 +19,7 @@ class HomeData
     public function __construct(private SettingsService $settings) {}
 
     /**
-     * Live counters. A counter that is still 0 is left out, so the page never shows a row of zeros.
+     * Live counters: users, verified users, completed deals. All three are shown, unless all are still 0.
      *
      * @return list<array{key: string, value: int}>
      */
@@ -31,11 +31,13 @@ class HomeData
             'deals' => Deal::where('state', DealState::Done->value)->count(),
         ]);
 
+        if (array_sum($all) === 0) {
+            return [];
+        }
+
         $out = [];
         foreach ($all as $key => $value) {
-            if ($value > 0) {
-                $out[] = ['key' => $key, 'value' => (int) $value];
-            }
+            $out[] = ['key' => $key, 'value' => (int) $value];
         }
 
         return $out;

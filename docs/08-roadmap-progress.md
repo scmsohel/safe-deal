@@ -126,3 +126,5 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 **Header (2026-12-23, owner asked):** one flag button for the language (`<x-flag>`), "New deal" button (only "+" on phones), and a profile picture with the verified seal that opens My deals, Profile, Log out. Previewed only as a static copy; tests not run. The seal stays grey for everyone until phone verification is built.
 
 **Header (2026-12-23, owner asked):** language button is text (BN/EN) again, smaller "New deal", menu centred, the section on screen is underlined in the menu (`resources/js/app.js`). Checked on a static copy only.
+
+**Counters (2026-12-23, owner asked):** the big green counter box is gone; users, verified users and completed deals are small chips under the payment line. A zero is shown (verified stays 0 until phone verification exists). Not tested on Laravel.

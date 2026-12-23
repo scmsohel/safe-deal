@@ -17,7 +17,6 @@ return [
     'counter_users' => 'Registered users',
     'counter_verified' => 'Verified users',
     'counter_deals' => 'Completed deals',
-    'counter_note' => 'Live numbers from the site.',
     'problem_kicker' => 'The problem',
     'problem_title' => 'Pay first and you risk the money. Ship first and you risk the product.',
     'bad_title' => 'Without Safe Deal',

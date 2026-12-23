@@ -42,7 +42,17 @@
                         <li class="sd-pill"><x-sd-icon name="ok" :size="14" />{{ $pill }}</li>
                     @endforeach
                 </ul>
-                <p class="sd-paylist">{{ __('home.pay_via') }}: <b>bKash</b> · <b>Nagad</b> · <b>Rocket</b></p>
+                <div class="sd-meta">
+                    <p class="sd-paylist">{{ __('home.pay_via') }}: <b>bKash</b> · <b>Nagad</b> · <b>Rocket</b></p>
+                    {{-- Real numbers only, straight from the database. --}}
+                    @if (count($counters) > 0)
+                        <ul class="sd-stats">
+                            @foreach ($counters as $c)
+                                <li><b>{{ number_format($c['value']) }}</b> {{ __('home.counter_'.$c['key']) }}</li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
             </div>
 
             <x-home-image name="hero" :label="__('home.img.hero')" size="1200 x 900" :eager="true" />
@@ -57,23 +67,6 @@
             @endforeach
         </div>
     </div>
-
-    {{-- 3. Counters: real numbers only; a counter that is 0 is not shown --}}
-    @if (count($counters) > 0)
-        <div class="sd-wrap">
-            <div class="sd-band" data-reveal>
-                <div class="sd-counters">
-                    @foreach ($counters as $c)
-                        <div class="sd-counter">
-                            <div class="sd-num" data-count="{{ $c['value'] }}">{{ number_format($c['value']) }}</div>
-                            <p>{{ __('home.counter_'.$c['key']) }}</p>
-                        </div>
-                    @endforeach
-                </div>
-                <p>{{ __('home.counter_note') }}</p>
-            </div>
-        </div>
-    @endif
 
     {{-- Who it is for --}}
     <section class="sd-sec">

@@ -423,8 +423,39 @@
     color: var(--brand);
 }
 
-.sd-paylist {
+.sd-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
     margin-top: 22px;
+}
+
+.sd-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.sd-stats li {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: var(--brand-soft);
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.sd-stats b {
+    color: var(--brand);
+    font-weight: 700;
+}
+
+.sd-paylist {
+    margin: 0;
     color: var(--muted);
     font-size: 14px;
 }
@@ -698,48 +729,6 @@
     font-weight: 600;
 }
 
-.sd-band {
-    margin-top: 72px;
-    padding: 40px 24px 30px;
-    border-radius: 24px;
-    background: linear-gradient(135deg, var(--band-a), var(--band-b));
-    color: #fff;
-}
-
-.sd-counters {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    gap: 16px;
-}
-
-.sd-counter {
-    padding: 22px 12px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.07);
-    text-align: center;
-}
-
-.sd-num {
-    font-family: var(--font-head);
-    font-size: clamp(34px, 5vw, 48px);
-    font-weight: 800;
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-}
-
-.sd-counter p {
-    margin-top: 6px;
-    color: rgba(255, 255, 255, 0.82);
-    font-size: 14px;
-}
-
-.sd-band > p {
-    margin-top: 18px;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 13px;
-    text-align: center;
-}
 
 /* ---------- problem and solution ---------- */
 .sd-two {
@@ -1464,7 +1453,6 @@
         padding-block-start: 96px;
     }
 
-    .sd-band,
     .sd-cta-band,
     .sd-footer {
         margin-top: 96px;
@@ -1474,10 +1462,6 @@
 @media (max-width: 520px) {
     .sd-journey {
         --n: 56px;
-    }
-
-    .sd-band {
-        padding-inline: 14px;
     }
 
     .sd-f2 {

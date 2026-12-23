@@ -17,7 +17,6 @@ return [
     'counter_users' => 'রেজিস্টার্ড ইউজার',
     'counter_verified' => 'ভেরিফাইড ইউজার',
     'counter_deals' => 'সম্পন্ন ডিল',
-    'counter_note' => 'সাইট থেকে সরাসরি আসা সংখ্যা।',
     'problem_kicker' => 'সমস্যাটা কী',
     'problem_title' => 'অনলাইনে টাকা আগে দিলে ঝুঁকি, মাল আগে দিলেও ঝুঁকি',
     'bad_title' => 'Safe Deal ছাড়া',
