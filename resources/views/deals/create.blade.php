@@ -9,7 +9,7 @@
 <x-layouts.app :title="($editing ? __('room.edit_deal') : __('room.new_deal')).' | '.__('common.site_name')">
     <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-10 sd-rise">
         <h1 class="text-3xl font-bold">{{ $editing ? __('room.edit_deal') : __('room.new_deal') }}</h1>
-        <p class="mt-2 max-w-2xl text-muted">{{ __('room.create_intro') }}</p>
+        <p class="mt-1 max-w-2xl text-[13.5px] text-muted">{{ __('room.create_intro') }}</p>
 
         <script>
             // Same rule as SettingsService::feeFor() and Deal::feeBuyerShare(): the server does the real maths, this is only the preview.
@@ -39,14 +39,14 @@
                     <h2 class="ui-card-title"><span class="ui-step">{{ 1 }}</span>{{ __('room.step_people') }}</h2>
                     <div class="mt-3 space-y-4">
                 <fieldset>
-                    <legend class="font-medium">{{ __('room.my_role') }}</legend>
+                    <legend class="ui-lbl">{{ __('room.my_role') }}</legend>
                     <div class="mt-2 grid gap-2 sm:grid-cols-2">
                         @foreach (['buyer', 'seller'] as $r)
                             <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
                                 <input type="radio" name="role" value="{{ $r }}" @checked($role === $r) class="mt-1 size-4 accent-[var(--brand)]">
                                 <span>
                                     <span class="block font-semibold">{{ __('room.i_am_'.$r) }}</span>
-                                    <span class="block text-sm text-muted">{{ __('room.i_am_'.$r.'_help') }}</span>
+                                    <span class="ui-hint-s">{{ __('room.i_am_'.$r.'_help') }}</span>
                                 </span>
                             </label>
                         @endforeach
@@ -86,7 +86,7 @@
 
                 <div x-data="userPicker(@js(['url' => route('users.search'), 'picked' => $picked, 'dealsDone' => __('room.deals_done', ['n' => ':n']), 'newUser' => __('room.new_user')]))" class="relative"
                      @click.outside="open = false">
-                    <label for="invitee_q" class="font-medium">{{ __('room.invitee_label') }}</label>
+                    <label for="invitee_q" class="ui-lbl">{{ __('room.invitee_label') }}</label>
                     <input type="hidden" name="invitee" :value="picked ? picked.username : ''">
 
                     {{-- Chosen person --}}
@@ -128,7 +128,7 @@
                             <li x-show="searched && results.length === 0" class="px-3 py-3 text-sm text-muted">{{ __('room.invitee_none') }}</li>
                         </ul>
                     </div>
-                    <p class="mt-1 text-sm text-muted">{{ __('room.invitee_help') }}</p>
+                    <p class="ui-hint">{{ __('room.invitee_help') }}</p>
                 </div>
                     </div>
                 </div>
@@ -138,12 +138,12 @@
                     <div class="mt-3 space-y-4">
             <div class="grid gap-4 sm:grid-cols-[2fr_1fr]">
             <div>
-                <label for="title" class="font-medium">{{ __('room.title') }}</label>
+                <label for="title" class="ui-lbl">{{ __('room.title') }}</label>
                 <input id="title" name="title" type="text" maxlength="120" required value="{{ old('title', $deal?->title) }}" class="{{ $field }}" placeholder="{{ __('room.title_example') }}">
             </div>
 
             <div>
-                <label for="category" class="font-medium">{{ __('room.category') }}</label>
+                <label for="category" class="ui-lbl">{{ __('room.category') }}</label>
                 <select id="category" name="category" required class="{{ $field }}">
                     @foreach (config('safedeal.categories') as $c)
                         <option value="{{ $c }}" @selected(old('category', $deal?->category) === $c)>{{ __('deal.categories.'.$c) }}</option>
@@ -153,7 +153,7 @@
 
             </div>
             <div>
-                <label for="description" class="font-medium">{{ __('room.description') }}</label>
+                <label for="description" class="ui-lbl">{{ __('room.description') }}</label>
                 <textarea id="description" name="description" rows="3" maxlength="3000" required class="{{ $field }}">{{ old('description', $deal?->description) }}</textarea>
             </div>
 
@@ -163,22 +163,22 @@
                     <h2 class="ui-card-title"><span class="ui-step">{{ $editing ? 2 : 3 }}</span>{{ __('room.step_money') }}</h2>
                     <div class="mt-3 space-y-4">
             <div>
-                <label for="amount" class="font-medium">{{ __('room.amount') }}</label>
+                <label for="amount" class="ui-lbl">{{ __('room.amount') }}</label>
                 <input id="amount" name="amount" type="text" inputmode="numeric" x-model="amount" required value="{{ old('amount', $deal?->amount) }}" class="{{ $field }}" placeholder="1500">
-                <p class="mt-1 text-sm text-muted">{{ __('room.amount_help', ['min' => number_format((int) app(\App\Services\Settings\SettingsService::class)->get('deal_min')), 'max' => number_format(app(\App\Services\Deals\DealService::class)->maxAmountFor(auth()->user()))]) }}</p>
+                <p class="ui-hint">{{ __('room.amount_help', ['min' => number_format((int) app(\App\Services\Settings\SettingsService::class)->get('deal_min')), 'max' => number_format(app(\App\Services\Deals\DealService::class)->maxAmountFor(auth()->user()))]) }}</p>
             </div>
 
 
             <fieldset>
-                <legend class="font-medium">{{ __('room.fee_payer_title') }}</legend>
-                <p class="mt-1 text-sm text-muted">{{ __('room.fee_payer_help') }}</p>
+                <legend class="ui-lbl">{{ __('room.fee_payer_title') }}</legend>
+                <p class="ui-hint">{{ __('room.fee_payer_help') }}</p>
                 <div class="mt-2 grid gap-2 sm:grid-cols-3">
                     @foreach (['buyer', 'seller', 'split'] as $fp)
                         <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
                             <input type="radio" name="fee_payer" value="{{ $fp }}" x-model="payer" class="mt-1 size-4 accent-[var(--brand)]">
                             <span>
                                 <span class="block font-semibold">{{ __('room.fee_payer_'.$fp) }}</span>
-                                <span class="block text-sm text-muted">{{ __('room.fee_payer_'.$fp.'_text') }}</span>
+                                <span class="ui-hint-s">{{ __('room.fee_payer_'.$fp.'_text') }}</span>
                             </span>
                         </label>
                     @endforeach
@@ -207,9 +207,9 @@
                     <h2 class="ui-card-title"><span class="ui-step">{{ $editing ? 3 : 4 }}</span>{{ __('room.step_terms') }}</h2>
                     <div class="mt-3 space-y-4">
             <div>
-                <label for="terms" class="font-medium">{{ __('room.terms') }}</label>
+                <label for="terms" class="ui-lbl">{{ __('room.terms') }}</label>
                 <textarea id="terms" name="terms" rows="3" maxlength="3000" required class="{{ $field }}">{{ old('terms', $deal?->terms) }}</textarea>
-                <p class="mt-1 text-sm text-muted">{{ __('room.terms_help') }}</p>
+                <p class="ui-hint">{{ __('room.terms_help') }}</p>
             </div>
 
                     </div>

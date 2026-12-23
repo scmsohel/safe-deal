@@ -9,7 +9,7 @@
         <form method="POST" action="{{ route('password.email') }}" class="sd-panel mt-6 space-y-5" novalidate>
             @csrf
             <div>
-                <label for="email" class="font-medium">{{ __('account.email') }}</label>
+                <label for="email" class="ui-lbl">{{ __('account.email') }}</label>
                 <input id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" autocapitalize="none" spellcheck="false" required autofocus class="{{ $field }}">
                 @error('email') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>

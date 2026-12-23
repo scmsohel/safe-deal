@@ -460,3 +460,26 @@
     border-radius: 14px;
     background: color-mix(in srgb, var(--brand-soft) 55%, var(--surface));
 }
+
+/* ---------- form text: clear label, quiet help ---------- */
+.ui-lbl {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--fg);
+}
+
+.ui-hint,
+.ui-hint-s {
+    display: block;
+    margin-top: 4px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted);
+    opacity: 0.85;
+}
+
+.ui-hint-s {
+    margin-top: 2px;
+    line-height: 1.35;
+}

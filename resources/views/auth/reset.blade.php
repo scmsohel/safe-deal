@@ -9,29 +9,29 @@
         <form method="POST" action="{{ route('password.update') }}" class="sd-panel mt-6 space-y-5" novalidate>
             @csrf
             <div>
-                <label for="email" class="font-medium">{{ __('account.email') }}</label>
+                <label for="email" class="ui-lbl">{{ __('account.email') }}</label>
                 <input id="email" name="email" type="email" value="{{ $email }}" autocomplete="email" autocapitalize="none" spellcheck="false" required class="{{ $field }}">
                 @error('email') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="code" class="font-medium">{{ __('account.code') }}</label>
+                <label for="code" class="ui-lbl">{{ __('account.code') }}</label>
                 <input id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required autofocus class="{{ $field }} text-center text-2xl tracking-[0.4em]" placeholder="000000">
                 @error('code') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
 
             <div x-data="{ show: false }" class="space-y-5">
                 <div>
-                    <label for="password" class="font-medium">{{ __('account.new_password') }}</label>
+                    <label for="password" class="ui-lbl">{{ __('account.new_password') }}</label>
                     <div class="relative">
                         <input id="password" name="password" :type="show ? 'text' : 'password'" type="password" autocomplete="new-password" required minlength="8" class="{{ $field }} pr-20">
                         <button type="button" @click="show = !show" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-sm text-muted hover:text-fg" x-text="show ? @js(__('account.password_hide')) : @js(__('account.password_show'))">{{ __('account.password_show') }}</button>
                     </div>
-                    <p class="mt-1 text-sm text-muted">{{ __('account.password_help') }}</p>
+                    <p class="ui-hint">{{ __('account.password_help') }}</p>
                     @error('password') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                 </div>
                 <div>
-                    <label for="password_confirmation" class="font-medium">{{ __('account.password_confirm') }}</label>
+                    <label for="password_confirmation" class="ui-lbl">{{ __('account.password_confirm') }}</label>
                     <input id="password_confirmation" name="password_confirmation" :type="show ? 'text' : 'password'" type="password" autocomplete="new-password" required class="{{ $field }}">
                 </div>
             </div>

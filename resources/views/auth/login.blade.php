@@ -12,13 +12,13 @@
             <form method="POST" action="{{ route('login.attempt') }}" class="space-y-5" novalidate>
                 @csrf
                 <div>
-                    <label for="identifier" class="font-medium">{{ __('account.identifier') }}</label>
+                    <label for="identifier" class="ui-lbl">{{ __('account.identifier') }}</label>
                     <input id="identifier" name="identifier" type="text" value="{{ old('identifier') }}" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus class="{{ $field }}">
                     @error('identifier') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                 </div>
 
                 <div x-data="{ show: false }">
-                    <label for="password" class="font-medium">{{ __('account.password') }}</label>
+                    <label for="password" class="ui-lbl">{{ __('account.password') }}</label>
                     <div class="relative">
                         <input id="password" name="password" :type="show ? 'text' : 'password'" type="password" autocomplete="current-password" required class="{{ $field }} pr-20">
                         <button type="button" @click="show = !show" class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-sm text-muted hover:text-fg" x-text="show ? @js(__('account.password_hide')) : @js(__('account.password_show'))">{{ __('account.password_show') }}</button>

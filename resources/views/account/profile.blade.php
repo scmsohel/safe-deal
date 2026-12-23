@@ -11,20 +11,20 @@
             @method('PUT')
 
             <div>
-                <label for="name" class="font-medium">{{ __('account.name') }}</label>
+                <label for="name" class="ui-lbl">{{ __('account.name') }}</label>
                 <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" autocomplete="name" required class="{{ $field }}">
                 @error('name') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="username" class="font-medium">{{ __('account.username') }}</label>
+                <label for="username" class="ui-lbl">{{ __('account.username') }}</label>
                 <input id="username" name="username" type="text" value="{{ old('username', $user->username) }}" autocomplete="username" required class="{{ $field }}" placeholder="rahim_01">
-                <p class="mt-1 text-sm text-muted">{{ __('account.username_help') }}</p>
+                <p class="ui-hint">{{ __('account.username_help') }}</p>
                 @error('username') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="district" class="font-medium">{{ __('account.district') }}</label>
+                <label for="district" class="ui-lbl">{{ __('account.district') }}</label>
                 <select id="district" name="district" required class="{{ $field }}">
                     <option value="">{{ __('account.district_choose') }}</option>
                     @foreach (config('safedeal.districts') as $d)
@@ -35,7 +35,7 @@
             </div>
 
             <div>
-                <label for="facebook_url" class="font-medium">{{ __('account.facebook') }} <span class="font-normal text-muted">({{ __('account.optional') }})</span></label>
+                <label for="facebook_url" class="ui-lbl">{{ __('account.facebook') }} <span class="font-normal text-muted">({{ __('account.optional') }})</span></label>
                 <input id="facebook_url" name="facebook_url" type="url" value="{{ old('facebook_url', $user->facebook_url) }}" class="{{ $field }}" placeholder="https://facebook.com/...">
                 @error('facebook_url') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
@@ -46,7 +46,7 @@
 
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="payout_method" class="font-medium">{{ __('account.payout_method') }}</label>
+                        <label for="payout_method" class="ui-lbl">{{ __('account.payout_method') }}</label>
                         <select id="payout_method" name="payout_method" required class="{{ $field }}">
                             <option value="">{{ __('account.choose') }}</option>
                             @foreach (config('safedeal.payout_methods') as $m)
@@ -56,7 +56,7 @@
                         @error('payout_method') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="payout_number" class="font-medium">{{ __('account.payout_number') }}</label>
+                        <label for="payout_number" class="ui-lbl">{{ __('account.payout_number') }}</label>
                         <input id="payout_number" name="payout_number" type="tel" inputmode="numeric" value="{{ old('payout_number', $user->payout_number ?? $user->phone) }}" required class="{{ $field }}" placeholder="01XXXXXXXXX">
                         @error('payout_number') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                     </div>
