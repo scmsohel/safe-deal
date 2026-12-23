@@ -854,6 +854,8 @@
 .pc-link {
     border: 1px solid var(--brand);
     color: var(--brand);
+}
+
 /* ---------- photo picker tile (identity check) ---------- */
 .ui-drop {
     position: relative;
