@@ -1728,3 +1728,86 @@
         display: none;
     }
 }
+
+/* ---------- header: centred menu with a mark under the section on screen ---------- */
+.sd-langcode {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.sd-newdeal {
+    min-height: 36px;
+    padding: 0 12px;
+    gap: 5px;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.sd-nav a {
+    position: relative;
+}
+
+.sd-nav a::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--brand);
+    transform: scaleX(0);
+    transition: transform 0.2s ease;
+}
+
+.sd-nav a.is-current,
+.sd-menu a.is-current {
+    color: var(--brand);
+    font-weight: 700;
+}
+
+.sd-nav a.is-current::after {
+    transform: scaleX(1);
+}
+
+/* Keep a section heading clear of the sticky header after a menu click. */
+#how,
+#safety,
+#fee,
+#faq {
+    scroll-margin-top: 64px;
+}
+
+@media (min-width: 900px) {
+    .sd-bar {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+    }
+
+    .sd-brand {
+        justify-self: start;
+    }
+
+    .sd-nav {
+        margin-left: 0;
+    }
+
+    .sd-actions {
+        justify-self: end;
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 639px) {
+    .sd-newdeal {
+        width: 36px;
+        padding: 0;
+    }
+}
+
+@media (max-width: 379px) {
+    .sd-bar .sd-brand {
+        gap: 8px;
+        font-size: 17px;
+    }
+}

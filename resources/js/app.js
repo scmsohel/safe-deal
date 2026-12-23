@@ -69,3 +69,43 @@ window.safedealLive = async function (channels, onChange) {
 
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();
+
+// Header menu: mark the section that is on screen (home page only; other pages have no such sections).
+(function () {
+    function start() {
+        var links = Array.prototype.slice.call(document.querySelectorAll('.sd-nav a[href*="#"], .sd-menu a[href*="#"]'));
+        var pairs = links.map(function (a) {
+            return { a: a, section: document.getElementById(a.getAttribute('href').split('#')[1]) };
+        }).filter(function (p) { return p.section; });
+        if (!pairs.length) { return; }
+
+        var waiting = false;
+
+        function mark() {
+            waiting = false;
+            // The current section is the lowest one whose top has passed the upper part of the screen.
+            var line = window.innerHeight * 0.35;
+            var current = null;
+            var best = -Infinity;
+            pairs.forEach(function (p) {
+                var top = p.section.getBoundingClientRect().top;
+                if (top <= line && top > best) { best = top; current = p.section; }
+            });
+            pairs.forEach(function (p) {
+                var on = p.section === current;
+                p.a.classList.toggle('is-current', on);
+                if (on) { p.a.setAttribute('aria-current', 'true'); } else { p.a.removeAttribute('aria-current'); }
+            });
+        }
+
+        function queue() {
+            if (!waiting) { waiting = true; window.requestAnimationFrame(mark); }
+        }
+
+        window.addEventListener('scroll', queue, { passive: true });
+        window.addEventListener('resize', queue);
+        mark();
+    }
+
+    if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
+})();

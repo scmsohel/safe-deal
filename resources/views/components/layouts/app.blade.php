@@ -62,11 +62,11 @@
             </nav>
 
             <div class="sd-actions">
-                {{-- One flag button: it shows the language you can switch to. Drawn as SVG because Windows has no flag emoji. --}}
+                {{-- One short button (BN / EN): it shows the language you can switch to. --}}
                 @foreach (config('safedeal.locales') as $code => $name)
                     @continue($code === app()->getLocale())
                     <a href="{{ route('lang', $code) }}" class="sd-iconbtn" title="{{ $name }}" aria-label="{{ __('common.language') }}: {{ $name }}">
-                        <x-flag :code="$code" />
+                        <span class="sd-langcode">{{ strtoupper($code) }}</span>
                     </a>
                 @endforeach
 
@@ -81,7 +81,7 @@
                 @auth
                     @php($me = auth()->user())
                     <a href="{{ route('deals.create') }}" class="sd-btn sd-btn-primary sd-btn-sm sd-newdeal" aria-label="{{ __('room.new_deal') }}">
-                        <x-sd-icon name="plus" :size="18" /><span>{{ __('room.new_deal') }}</span>
+                        <x-sd-icon name="plus" :size="16" /><span>{{ __('room.new_deal') }}</span>
                     </a>
 
                     <div class="sd-user" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape="menu = false">
