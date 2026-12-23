@@ -27,7 +27,7 @@
         <div class="sd-wrap sd-hero-grid">
             <div>
                 <span class="sd-badge">{{ __('home.hero_badge') }}</span>
-                <h1 class="sd-h1">{{ __('home.hero_title_a') }} <em>{{ __('home.hero_title_b') }}</em></h1>
+                <h1 class="sd-h1">{{ __('home.hero_title_a') }} <em class="sd-slide"><span>{{ __('home.hero_title_b') }}</span><span>{{ __('home.hero_title_c') }}</span></em></h1>
                 <p class="sd-sub">{{ __('home.hero_text') }}</p>
                 <div class="sd-cta">
                     @auth

@@ -7,6 +7,7 @@ return [
     'hero_badge' => 'A trusted middleman for online deals',
     'hero_title_a' => 'Get the product,',
     'hero_title_b' => 'then release the money',
+    'hero_title_c' => 'check it first',
     'hero_text' => 'When you trade online with someone you do not know, Safe Deal sits in the middle. The seller is not paid until you are happy.',
     'hero_cta_start' => 'Start now',
     'hero_cta_how' => 'See how it works',

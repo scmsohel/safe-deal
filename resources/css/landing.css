@@ -1822,3 +1822,38 @@
     background: color-mix(in srgb, var(--brand) 14%, var(--surface));
     border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line));
 }
+
+/* ---------- hero: the second line of the title takes turns ---------- */
+.sd-h1 em.sd-slide {
+    display: grid;
+    overflow: hidden;
+    padding-bottom: 0.22em;
+    margin-bottom: -0.22em;
+}
+
+.sd-slide > span {
+    grid-area: 1 / 1;
+    animation: sd-slide 6s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+}
+
+.sd-slide > span + span {
+    animation-delay: -3s;
+}
+
+@keyframes sd-slide {
+    0%, 42% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(-110%); opacity: 0; }
+    50.1%, 92% { transform: translateY(110%); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+/* People who ask for less motion see the first line only, standing still. */
+@media (prefers-reduced-motion: reduce) {
+    .sd-slide > span {
+        animation: none;
+    }
+
+    .sd-slide > span + span {
+        visibility: hidden;
+    }
+}
