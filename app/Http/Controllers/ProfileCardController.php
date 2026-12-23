@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Response;
 
-/** The public profile card. Anyone with the link (or the QR code) can open it, so it shows only what the card shows. */
+/** A member's profile card. Any logged-in member with the link (or the QR code) can open it, so it shows only what the card shows. */
 class ProfileCardController extends Controller
 {
     public function __invoke(string $username): Response

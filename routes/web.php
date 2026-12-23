@@ -15,9 +15,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 
-// Public profile card, the address behind the QR code.
-Route::get('/u/{username}', ProfileCardController::class)->middleware('throttle:60,1')->name('profile.card');
-
 // Language switch: remembers the choice in the session and in a cookie for one year.
 Route::get('/lang/{locale}', function (Request $request, string $locale) {
     abort_unless(array_key_exists($locale, config('safedeal.locales')), 404);
@@ -47,6 +44,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [AccountPasswordController::class, 'update'])->middleware('throttle:20,1')->name('profile.password');
+
+    // Profile card, the address behind the QR code. Logged-in members only; a guest is sent to login and then back here.
+    Route::get('/u/{username}', ProfileCardController::class)->middleware('throttle:60,1')->name('profile.card');
 
     // Identity check (KYC). Images are only ever served to an admin, one by one, through KycReviewController::image.
     Route::get('/verify', [KycController::class, 'show'])->name('kyc.show');

@@ -135,4 +135,4 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 
 **Deal page layout (2026-12-23, owner asked to see it first):** white head card with "Deal ID" copy button, "what is happening now" box, money list, only the other party shown (admin and visitors see both), history in a side column. Not run on Laravel.
 
-- Profile card: public page `/u/{username}` with QR code and image download, "My card" menu link, shown for the other party on the deal page. Phone appears only if the member turns it on (off by default). Not yet run on a Laravel install.
+- Profile card: logged-in members only, page `/u/{username}` with QR code and image download, "My card" menu link, shown for the other party on the deal page. Phone appears only if the member turns it on (off by default). Not yet run on a Laravel install.

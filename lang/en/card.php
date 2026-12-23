@@ -8,7 +8,7 @@ return [
     'qr' => 'QR code to check this profile',
     'download' => 'Download image',
     'copy_link' => 'Copy link',
-    'public_note' => 'This page is shown directly by Safe Deal.',
+    'public_note' => 'Only logged-in members can see this card.',
     'edit' => 'Edit profile',
     'show_phone' => 'Show my mobile number on my card',
     'show_phone_help' => 'When on, anyone who gets your link or QR code can see the number.',
