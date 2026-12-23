@@ -52,6 +52,84 @@
                         @endforeach
                     </div>
                 </fieldset>
+                <script>
+                    function userPicker(cfg) {
+                        return {
+                            q: '', results: [], open: false, picked: cfg.picked, idx: -1, timer: null, searched: false,
+                            search() {
+                                var self = this, q = this.q.trim().replace(/^@/, '');
+                                clearTimeout(this.timer);
+                                if (q.length < 2) { this.results = []; this.open = false; this.searched = false; return; }
+                                this.timer = setTimeout(function () {
+                                    fetch(cfg.url + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' })
+                                        .then(function (r) { return r.ok ? r.json() : null; })
+                                        .then(function (j) { if (j) { self.results = j.users; self.idx = -1; self.searched = true; self.open = true; } })
+                                        .catch(function () {});
+                                }, 250);
+                            },
+                            pick(u) { this.picked = u; this.open = false; this.q = ''; this.results = []; },
+                            clear() { this.picked = null; this.$nextTick(function () { document.getElementById('invitee_q').focus(); }); },
+                            move(d) {
+                                if (!this.results.length) { return; }
+                                this.open = true;
+                                this.idx = (this.idx + d + this.results.length) % this.results.length;
+                            },
+                            choose() { if (this.idx >= 0 && this.results[this.idx]) { this.pick(this.results[this.idx]); } },
+                            meta(u) {
+                                return cfg.dealsDone.replace(':n', u.deals_done);
+                            },
+                            stars(u) { return u.rating !== null ? u.rating : '—'; }
+                        
+                        };
+                    }
+                </script>
+
+                <div x-data="userPicker(@js(['url' => route('users.search'), 'picked' => $picked, 'dealsDone' => __('room.deals_done', ['n' => ':n']), 'newUser' => __('room.new_user')]))" class="relative"
+                     @click.outside="open = false">
+                    <label for="invitee_q" class="font-medium">{{ __('room.invitee_label') }}</label>
+                    <input type="hidden" name="invitee" :value="picked ? picked.username : ''">
+
+                    {{-- Chosen person --}}
+                    <div x-show="picked" x-cloak class="ui-usercard mt-1">
+                        <span class="ui-ucico" aria-hidden="true"><x-sd-icon name="user" :size="22" /></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="ui-ucname">
+                                <span x-text="picked && picked.name"></span>
+                                <span class="ui-seal" :class="picked.verified ? 'is-on' : ''" :title="picked.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                            </span>
+                            <span class="ui-ucsub"><span x-text="picked ? '@' + picked.username : ''"></span> · <span x-text="picked ? meta(picked) : ''"></span></span>
+                        </span>
+                        <span class="ui-ucstar"><span aria-hidden="true">★</span> <span x-text="picked ? stars(picked) : ''"></span></span>
+                        <button type="button" @click="clear()" class="sd-btn sd-btn-ghost sd-btn-sm shrink-0">{{ __('room.change') }}</button>
+                    </div>
+
+                    {{-- Search box --}}
+                    <div x-show="!picked">
+                        <input id="invitee_q" type="text" x-model="q" @input="search()" autocomplete="off" role="combobox" aria-autocomplete="list"
+                               :aria-expanded="open" aria-controls="invitee_list" placeholder="{{ __('room.invitee_placeholder') }}"
+                               @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="if (open && idx >= 0) { choose(); }" @keydown.escape="open = false"
+                               class="{{ $field }}">
+                        <ul id="invitee_list" role="listbox" x-show="open" x-cloak class="absolute inset-x-0 z-30 mt-1 max-h-80 overflow-y-auto rounded-2xl border border-line bg-surface shadow-lg">
+                            <template x-for="(u, i) in results" :key="u.username">
+                                <li role="option" :aria-selected="i === idx" @mousedown.prevent="pick(u)" @mouseenter="idx = i" class="p-1.5">
+                                    <div class="ui-usercard" :class="i === idx ? 'is-active' : ''">
+                                        <span class="ui-ucico" aria-hidden="true"><x-sd-icon name="user" :size="22" /></span>
+                                        <span class="min-w-0 flex-1">
+                                            <span class="ui-ucname">
+                                                <span x-text="u.name"></span>
+                                                <span class="ui-seal" :class="u.verified ? 'is-on' : ''" :title="u.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                            </span>
+                                            <span class="ui-ucsub"><span x-text="'@' + u.username"></span> · <span x-text="meta(u)"></span></span>
+                                        </span>
+                                        <span class="ui-ucstar"><span aria-hidden="true">★</span> <span x-text="stars(u)"></span></span>
+                                    </div>
+                                </li>
+                            </template>
+                            <li x-show="searched && results.length === 0" class="px-3 py-3 text-sm text-muted">{{ __('room.invitee_none') }}</li>
+                        </ul>
+                    </div>
+                    <p class="mt-1 text-sm text-muted">{{ __('room.invitee_help') }}</p>
+                </div>
                     </div>
                 </div>
             @endunless
