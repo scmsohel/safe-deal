@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountPasswordController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\ManualAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -39,6 +40,7 @@ Route::post('/logout', [GoogleController::class, 'logout'])->middleware('auth')-
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [AccountPasswordController::class, 'update'])->middleware('throttle:20,1')->name('profile.password');
 
     Route::middleware('profile.complete')->group(function () {
         Route::view('/dashboard', 'account.dashboard')->name('dashboard');

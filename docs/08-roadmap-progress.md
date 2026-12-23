@@ -108,6 +108,8 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 
 **Verified seal (2026-12-22):** `<x-verified-badge :on=...>` (blue seal when `phone_verified_at` is set, grey when not) beside names in the deal room, dashboard and invite picker. Nobody is blue yet because phone verification is postponed.
 
+**Set or change password in the profile (2026-12-23, owner asked):** `PUT /profile/password` (`AccountPasswordController`, `AccountPasswordService`). A Google-only account (no password) sets one without a current password, so it can log in with username or email + password; an account with a password must give the current one (5 wrong tries per minute per user+IP, then blocked). Remember token is rotated. Card at the bottom of `/profile`. Tests: `tests/Feature/AccountPasswordTest.php`. Not run. Note: other devices' sessions stay logged in (no `AuthenticateSession` yet).
+
 **Next person:**
 1. Ask the owner to run `git pull && bash scripts/test.sh` and send the output. Fix failing tests first (the pages are new; Blade errors are possible). Then `bash scripts/update.sh` (builds Tailwind for the new classes). Then the owner sets the admin payment numbers at `/admin/platform-settings`, and tries a full test-money deal with two Google accounts.
 2. Look at the pages in the browser at 390px width, light and dark, Bangla and English. Fix anything ugly.

@@ -1,6 +1,18 @@
 <?php
 
 return [
+    'pw_title_set' => 'Set a password',
+    'pw_title_change' => 'Change password',
+    'pw_set_intro' => 'You came in with Google, so you have no password yet. Set one to log in with your username and password too.',
+    'pw_change_intro' => 'Type your current password, then the new one.',
+    'pw_needs_username' => 'Set your username above first. You log in with your username or email.',
+    'pw_current' => 'Current password',
+    'pw_save_set' => 'Set password',
+    'pw_save_change' => 'Change password',
+    'pw_saved_set' => 'Password set. You can now log in with your username or email and this password.',
+    'pw_saved_change' => 'Password changed.',
+    'pw_current_wrong' => 'The current password is wrong.',
+    'pw_too_many' => 'Too many wrong tries. Wait a minute and try again.',
     'login_google' => 'Log in with Google',
     'logout' => 'Log out',
     'dashboard' => 'Dashboard',

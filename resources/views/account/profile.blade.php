@@ -73,5 +73,40 @@
 
             <button type="submit" class="sd-btn sd-btn-primary">{{ __('account.save') }}</button>
         </form>
+
+        {{-- Password: Google-only accounts set one here, others change theirs --}}
+        @php $hasPassword = $user->password !== null; @endphp
+        <form method="POST" action="{{ route('profile.password') }}" class="sd-panel mt-4 space-y-4" novalidate x-data="{ show: false }">
+            @csrf
+            @method('PUT')
+            <div>
+                <h2 class="text-lg font-bold">{{ $hasPassword ? __('account.pw_title_change') : __('account.pw_title_set') }}</h2>
+                <p class="ui-hint">{{ $hasPassword ? __('account.pw_change_intro') : __('account.pw_set_intro') }}</p>
+                @unless ($user->username)
+                    <p class="mt-2 rounded-lg bg-accent-soft p-2 text-sm">{{ __('account.pw_needs_username') }}</p>
+                @endunless
+            </div>
+            @if ($hasPassword)
+                <div>
+                    <label for="current_password" class="ui-lbl">{{ __('account.pw_current') }}</label>
+                    <input id="current_password" name="current_password" :type="show ? 'text' : 'password'" type="password" autocomplete="current-password" required class="{{ $field }}">
+                    @error('current_password', 'password') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
+                </div>
+            @endif
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="new_password" class="ui-lbl">{{ __('account.new_password') }}</label>
+                    <input id="new_password" name="password" :type="show ? 'text' : 'password'" type="password" autocomplete="new-password" required class="{{ $field }}">
+                    <p class="ui-hint">{{ __('account.password_help') }}</p>
+                    @error('password', 'password') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label for="new_password_confirmation" class="ui-lbl">{{ __('account.password_confirm') }}</label>
+                    <input id="new_password_confirmation" name="password_confirmation" :type="show ? 'text' : 'password'" type="password" autocomplete="new-password" required class="{{ $field }}">
+                </div>
+            </div>
+            <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="show" class="size-4 accent-[var(--brand)]"> {{ __('account.password_show') }}</label>
+            <button type="submit" class="sd-btn sd-btn-primary">{{ $hasPassword ? __('account.pw_save_change') : __('account.pw_save_set') }}</button>
+        </form>
     </div></section>
 </x-layouts.app>
