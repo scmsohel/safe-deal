@@ -87,7 +87,7 @@
 
         {{-- Details --}}
         <div class="sd-panel dr-card">
-            <div class="dr-info">
+            <div class="dr-info dr-desc">
                 <span class="dr-info-icon"><x-sd-icon name="doc" :size="20" /></span>
                 <div class="min-w-0">
                     <h2 class="font-semibold">{{ __('room.description') }}</h2>

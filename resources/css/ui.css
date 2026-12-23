@@ -677,3 +677,16 @@
     color: var(--muted);
     font-size: 12px;
 }
+
+/* Description: the same kind of box as the terms, in a quiet warm tone so the two are easy to tell apart. */
+.dr-desc {
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+}
+
+.dr-desc .dr-info-icon {
+    background: var(--accent);
+    color: #3a2500;
+}
