@@ -12,7 +12,6 @@ return [
     'hero_cta_how' => 'See how it works',
     'hero_cta_deal' => 'New deal',
     'hero_pills' => ['Money held apart', 'Time limits', 'Admin settles disputes'],
-    'pay_via' => 'Payments by',
     'trust' => ['Terms agreed first', 'Money held apart', 'Time limits', 'Admin settles disputes'],
     'counter_users' => 'users',
     'counter_verified' => 'verified',

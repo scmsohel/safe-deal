@@ -42,17 +42,20 @@
                         <li class="sd-pill"><x-sd-icon name="ok" :size="14" />{{ $pill }}</li>
                     @endforeach
                 </ul>
-                <div class="sd-meta">
-                    <p class="sd-paylist">{{ __('home.pay_via') }}: <b>bKash</b> · <b>Nagad</b> · <b>Rocket</b></p>
-                    {{-- Real numbers only, straight from the database. --}}
-                    @if (count($counters) > 0)
-                        <ul class="sd-stats">
-                            @foreach ($counters as $c)
-                                <li><b>{{ number_format($c['value']) }}</b> {{ __('home.counter_'.$c['key']) }}</li>
-                            @endforeach
-                        </ul>
-                    @endif
-                </div>
+                {{-- Real numbers only, straight from the database. They count up when the page opens (app.js). --}}
+                @if (count($counters) > 0)
+                    <ul class="sd-stats" data-reveal>
+                        @foreach ($counters as $c)
+                            <li>
+                                <span class="sd-stat-icon"><x-sd-icon :name="['users' => 'users', 'verified' => 'shield', 'deals' => 'handshake'][$c['key']]" :size="20" /></span>
+                                <span>
+                                    <b data-count="{{ $c['value'] }}">{{ number_format($c['value']) }}</b>
+                                    <small>{{ __('home.counter_'.$c['key']) }}</small>
+                                </span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
 
             <x-home-image name="hero" :label="__('home.img.hero')" size="1200 x 900" :eager="true" />

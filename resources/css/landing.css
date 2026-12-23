@@ -423,46 +423,66 @@
     color: var(--brand);
 }
 
-.sd-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 12px;
-    margin-top: 22px;
-}
-
 .sd-stats {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    max-width: 520px;
+    margin: 22px 0 0;
     padding: 0;
-    margin: 0;
     list-style: none;
 }
 
 .sd-stats li {
-    padding: 3px 9px;
-    border: 1px solid var(--line);
-    border-radius: 99px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--brand) 40%, var(--line));
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 8px 18px -12px color-mix(in srgb, var(--brand) 60%, transparent);
+}
+
+.sd-stat-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
     background: var(--brand-soft);
-    color: var(--muted);
-    font-size: 13px;
+    color: var(--brand);
 }
 
 .sd-stats b {
+    display: block;
+    font-family: var(--font-head);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.15;
     color: var(--brand);
-    font-weight: 700;
+    font-variant-numeric: tabular-nums;
 }
 
-.sd-paylist {
-    margin: 0;
+.sd-stats small {
+    display: block;
     color: var(--muted);
-    font-size: 14px;
+    font-size: 12px;
+    line-height: 1.3;
 }
 
-.sd-paylist b {
-    color: var(--fg);
-    font-weight: 600;
+@media (max-width: 479px) {
+    .sd-stats {
+        gap: 7px;
+    }
+
+    .sd-stats li {
+        flex-direction: column;
+        gap: 6px;
+        padding: 10px 6px;
+        text-align: center;
+    }
 }
 
 /* The picture on the right of the hero: a deal page and a phone, drawn with CSS only. */
@@ -1797,13 +1817,6 @@
 }
 
 /* ---------- badges must stand out from the pale page background ---------- */
-.sd-stats li {
-    background: var(--surface);
-    border: 1px solid color-mix(in srgb, var(--brand) 55%, var(--line));
-    color: var(--fg);
-    box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--brand) 55%, transparent);
-}
-
 .sd-kicker,
 .sd-badge {
     background: color-mix(in srgb, var(--brand) 14%, var(--surface));

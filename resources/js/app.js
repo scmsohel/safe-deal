@@ -37,11 +37,11 @@ window.safedealLive = async function (channels, onChange) {
 
         function countUp(el) {
             var to = parseInt(el.getAttribute('data-count'), 10);
-            if (reduce || !isFinite(to) || to < 2) { return; }
+            if (reduce || !isFinite(to) || to < 1) { return; }
             var t0 = null;
             function tick(t) {
                 if (t0 === null) { t0 = t; }
-                var k = Math.min(1, (t - t0) / 1100);
+                var k = Math.min(1, (t - t0) / 1600);
                 el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US');
                 if (k < 1) { requestAnimationFrame(tick); }
             }
