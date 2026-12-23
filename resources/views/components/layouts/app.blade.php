@@ -62,11 +62,13 @@
             </nav>
 
             <div class="sd-actions">
-                <div class="sd-lang" role="group" aria-label="{{ __('common.language') }}">
-                    @foreach (config('safedeal.locales') as $code => $name)
-                        <a href="{{ route('lang', $code) }}" @if ($code === app()->getLocale()) aria-current="true" @endif>{{ $name }}</a>
-                    @endforeach
-                </div>
+                {{-- One flag button: it shows the language you can switch to. Drawn as SVG because Windows has no flag emoji. --}}
+                @foreach (config('safedeal.locales') as $code => $name)
+                    @continue($code === app()->getLocale())
+                    <a href="{{ route('lang', $code) }}" class="sd-iconbtn" title="{{ $name }}" aria-label="{{ __('common.language') }}: {{ $name }}">
+                        <x-flag :code="$code" />
+                    </a>
+                @endforeach
 
                 <button type="button" class="sd-iconbtn"
                         x-data="{ dark: document.documentElement.classList.contains('dark') }"
@@ -77,11 +79,31 @@
                 </button>
 
                 @auth
-                    <a href="{{ route('deals.index') }}" class="sd-link">{{ __('room.my_deals') }}</a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="sd-btn sd-btn-primary sd-btn-sm">{{ __('account.logout') }}</button>
-                    </form>
+                    @php($me = auth()->user())
+                    <a href="{{ route('deals.create') }}" class="sd-btn sd-btn-primary sd-btn-sm sd-newdeal" aria-label="{{ __('room.new_deal') }}">
+                        <x-sd-icon name="plus" :size="18" /><span>{{ __('room.new_deal') }}</span>
+                    </a>
+
+                    <div class="sd-user" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape="menu = false">
+                        <button type="button" class="sd-userbtn" @click="menu = !menu; open = false" :aria-expanded="menu" aria-label="{{ __('account.profile_title') }}">
+                            @if ($me->avatar_url)
+                                <img src="{{ $me->avatar_url }}" alt="" referrerpolicy="no-referrer">
+                            @else
+                                <span class="sd-initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($me->name, 0, 1)) }}</span>
+                            @endif
+                            <x-verified-badge :on="$me->phone_verified_at !== null" :size="17" />
+                        </button>
+
+                        <div class="sd-drop" x-show="menu" x-cloak x-transition.opacity>
+                            <p class="sd-drop-name">{{ $me->name }}<small>{{ $me->phone_verified_at !== null ? __('room.verified') : __('room.unverified') }}</small></p>
+                            <a href="{{ route('deals.index') }}"><x-sd-icon name="list" :size="17" />{{ __('room.my_deals') }}</a>
+                            <a href="{{ route('profile.edit') }}"><x-sd-icon name="user" :size="17" />{{ __('account.profile_title') }}</a>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"><x-sd-icon name="logout" :size="17" />{{ __('account.logout') }}</button>
+                            </form>
+                        </div>
+                    </div>
                 @else
                     <a href="{{ route('login') }}" class="sd-link">{{ __('account.nav_login') }}</a>
                     <a href="{{ route('register') }}" class="sd-btn sd-btn-primary sd-btn-sm sd-hide-xs">{{ __('account.nav_register') }}</a>

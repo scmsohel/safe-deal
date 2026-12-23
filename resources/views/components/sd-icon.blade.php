@@ -20,6 +20,7 @@
     'list' => 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
     'flag' => 'M5 21V4M5 4h12l-2 4 2 4H5',
     'home' => 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+    'logout' => 'M9 21H5V3h4M16 17l5-5-5-5M21 12H9',
     'plus' => 'M12 5v14M5 12h14',
     ];
 @endphp
