@@ -40,7 +40,7 @@ class UserCardService
             'deals_done' => (int) ($done[$u->id] ?? 0),
             'rating' => isset($ratings[$u->id]) ? round((float) $ratings[$u->id]->avg_stars, 1) : null,
             'rating_count' => (int) ($ratings[$u->id]->n ?? 0),
-            'verified' => $u->phone_verified_at !== null,
+            'verified' => $u->isVerified(),
         ])->values()->all();
     }
 

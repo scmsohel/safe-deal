@@ -164,7 +164,7 @@
                         <div class="dr-party">
                             <span class="dr-face">
                                 <span class="sd-avatar" aria-hidden="true">{{ $p ? mb_strtoupper(mb_substr($p->username, 0, 1)) : '?' }}</span>
-                                @if ($p)<x-verified-badge :on="$p->phone_verified_at !== null" :size="17" />@endif
+                                @if ($p)<x-verified-badge :on="$p->isVerified()" :size="17" />@endif
                             </span>
                             <div class="min-w-0">
                                 <p class="text-xs text-muted">{{ __('room.'.$r) }}</p>

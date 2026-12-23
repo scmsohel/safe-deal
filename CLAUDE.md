@@ -18,7 +18,7 @@ Read this file fully before touching code. It applies to Claude, ChatGPT, Gemini
 
 - Framework: **Laravel**. Database: **MySQL/MariaDB**. No Docker, no React, no separate Node server in production.
 - UI: **Blade + Tailwind CSS + Alpine.js + Livewire**. Admin: **Filament**. Charts: **Chart.js**.
-- Login: **Google** (Socialite). Phone verification: **Telegram bot** (WhatsApp as a second option). **No NID check.**
+- Login: **Google** (Socialite). Phone verification: **Telegram bot** (WhatsApp as a second option). **Identity: manual KYC (NID photos, live selfie, admin approves), see `docs/decisions.md` 2026-12-23.**
 - Payments, phase 1: **manual**. The buyer sends money to the admin's number and submits the TrxID. The admin verifies and pays out by hand. A payment gateway comes later as a separate module.
 - UI language: **Bangla by default plus English**, switchable. Digits are always English (1,500). Bangla is in everyday spoken style, using "আপনি".
 - No fake data in production: no invented deals, reviews or user counts.
@@ -39,6 +39,6 @@ Read this file fully before touching code. It applies to Claude, ChatGPT, Gemini
 
 ## Things you must not do
 
-- Do not store or log NID numbers, card numbers or passwords for payment accounts.
+- NID photos only inside the encrypted private KYC storage (`KycService`). Never type NID numbers into the database or logs, never log image contents. Do not store or log card numbers or passwords for payment accounts.
 - Do not build features that hold real customers' money until `docs/04-security-and-legal.md` is satisfied and the owner confirms in writing in the roadmap.
 - Do not delete or rewrite `docs/` history. Add to it.

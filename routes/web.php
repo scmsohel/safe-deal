@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\AccountPasswordController;
+use App\Http\Controllers\KycController;
+use App\Http\Controllers\KycReviewController;
 use App\Http\Controllers\Auth\GoogleController;
 use App\Http\Controllers\Auth\ManualAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
@@ -41,6 +43,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [AccountPasswordController::class, 'update'])->middleware('throttle:20,1')->name('profile.password');
+
+    // Identity check (KYC). Images are only ever served to an admin, one by one, through KycReviewController::image.
+    Route::get('/verify', [KycController::class, 'show'])->name('kyc.show');
+    Route::post('/verify', [KycController::class, 'submit'])->middleware('throttle:6,60')->name('kyc.submit');
+    Route::get('/kyc-review', [KycReviewController::class, 'index'])->name('kyc.review');
+    Route::get('/kyc-review/{submission}', [KycReviewController::class, 'show'])->name('kyc.review.show');
+    Route::get('/kyc-review/{submission}/img/{which}', [KycReviewController::class, 'image'])->middleware('throttle:120,1')->name('kyc.review.image');
+    Route::post('/kyc-review/{submission}/approve', [KycReviewController::class, 'approve'])->name('kyc.review.approve');
+    Route::post('/kyc-review/{submission}/reject', [KycReviewController::class, 'reject'])->name('kyc.review.reject');
 
     Route::middleware('profile.complete')->group(function () {
         Route::view('/dashboard', 'account.dashboard')->name('dashboard');

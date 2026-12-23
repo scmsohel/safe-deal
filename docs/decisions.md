@@ -87,6 +87,18 @@ The owner chose to build phone verification later. Deals can work without it for
 - "Seen" uses `deal_chat_reads` (last read message id per person per deal). Reading is recorded only when the chat box is open (`?read=1`), not on every page load.
 - Everyone in a deal can see when the other side was last active. Revisit if privacy becomes a concern.
 
+## Identity check (KYC) with NID photos (2026-12-23, owner asked)
+
+CHANGES two earlier rules: "No NID check" (accounts decision above, `CLAUDE.md`, `docs/04-security-and-legal.md`) and "do not store NID numbers". The owner decided to check identity by hand.
+
+- The person sends: NID front photo, NID back photo, a live selfie, full name, birth date (18+), mobile number. Status: none, pending, verified, rejected (with a reason, can send again).
+- The admin reviews at `/kyc-review` (admin only) and approves or rejects. Approved people get the blue seal. The rule "only verified people can open or accept deals" is behind `SAFEDEAL_REQUIRE_KYC` (default false, so test-money work is not blocked). Turn it on before real money.
+- Safeguards that go with this decision (do not weaken them): images are encrypted with the app key (`Crypt`) in private storage (`storage/app/private/kyc`, never `public/`), served one by one only to an admin with `no-store`; the NID number is never typed into the database, logs or chat; images are deleted `SAFEDEAL_KYC_KEEP_DAYS` (90) days after the decision by `safedeal:purge-kyc-images` (daily); the details (name, birth date, phone, decision) stay for records. Phone numbers stay admin-only.
+- Backups: a database or storage backup now holds sensitive data. Encrypt backups and keep `APP_KEY` safe and separate. If `APP_KEY` is lost the images cannot be read.
+- Legal: before launch a lawyer must confirm the rules for keeping NID copies and the privacy policy wording (Bangladesh data protection). The privacy page must say what is stored, why and for how long.
+- A web page cannot prove a selfie is "live". The selfie field opens the phone camera, and the admin judges. A real liveness check would need a paid service.
+- The blue seal now means "KYC verified (or phone verified later)": `User::isVerified()`.
+
 ## Versions installed
 
 - 2026-12-19: Laravel Framework 13.48.0 (requires PHP ^8.3), PHP 8.3.6, Ubuntu 24.04.5 LTS, Composer from getcomposer.org. Laravel's default `.env.example` uses SQLite and the `database` session driver. Change `DB_*` to MariaDB when the database is set up.

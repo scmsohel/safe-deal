@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 // Needs the cron line that scripts/setup-server.sh installs.
 Schedule::command('safedeal:process-deadlines')->everyMinute()->withoutOverlapping();
+Schedule::command('safedeal:purge-kyc-images')->daily();

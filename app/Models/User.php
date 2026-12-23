@@ -9,6 +9,7 @@ use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -44,6 +45,19 @@ class User extends Authenticatable implements FilamentUser
             'profile_completed_at' => 'datetime',
             'phone_verified_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'kyc_verified_at' => 'datetime',
         ];
+    }
+
+    /** The blue seal: identity checked by the admin (KYC) or, later, a verified phone. */
+    public function isVerified(): bool
+    {
+        return $this->kyc_status === 'verified' || $this->phone_verified_at !== null;
+    }
+
+    /** @return HasMany<KycSubmission, $this> */
+    public function kycSubmissions(): HasMany
+    {
+        return $this->hasMany(KycSubmission::class);
     }
 }

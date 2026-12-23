@@ -91,13 +91,17 @@
                             @else
                                 <span class="sd-initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($me->name, 0, 1)) }}</span>
                             @endif
-                            <x-verified-badge :on="$me->phone_verified_at !== null" :size="17" />
+                            <x-verified-badge :on="$me->isVerified()" :size="17" />
                         </button>
 
                         <div class="sd-drop" x-show="menu" x-cloak x-transition.opacity>
-                            <p class="sd-drop-name">{{ $me->name }}<small>{{ $me->phone_verified_at !== null ? __('room.verified') : __('room.unverified') }}</small></p>
+                            <p class="sd-drop-name">{{ $me->name }}<small>{{ $me->isVerified() ? __('room.verified') : __('room.unverified') }}</small></p>
                             <a href="{{ route('deals.index') }}"><x-sd-icon name="list" :size="17" />{{ __('room.my_deals') }}</a>
                             <a href="{{ route('profile.edit') }}"><x-sd-icon name="user" :size="17" />{{ __('account.profile_title') }}</a>
+                            <a href="{{ route('kyc.show') }}"><x-sd-icon name="shield" :size="17" />{{ __('kyc.nav') }}</a>
+                            @if ($me->is_admin)
+                                <a href="{{ route('kyc.review') }}"><x-sd-icon name="doc" :size="17" />{{ __('kyc.review_title') }}</a>
+                            @endif
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit"><x-sd-icon name="logout" :size="17" />{{ __('account.logout') }}</button>
@@ -124,6 +128,10 @@
                 @auth
                     <a href="{{ route('deals.index') }}">{{ __('room.my_deals') }}</a>
                     <a href="{{ route('dashboard') }}">{{ __('account.dashboard') }}</a>
+                    <a href="{{ route('kyc.show') }}">{{ __('kyc.nav') }}</a>
+                    @if (auth()->user()->is_admin)
+                        <a href="{{ route('kyc.review') }}">{{ __('kyc.review_title') }}</a>
+                    @endif
                 @else
                     <a href="{{ route('login') }}">{{ __('account.nav_login') }}</a>
                     <a href="{{ route('register') }}">{{ __('account.nav_register') }}</a>

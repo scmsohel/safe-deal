@@ -27,6 +27,10 @@ return [
 
     // Phone verification (Telegram/WhatsApp) is not built yet. When it is, set this to true.
     // It MUST be true before real customers' money is used (docs/04-security-and-legal.md).
+    // When true, only people whose identity check (KYC) the admin approved can open or accept deals.
+    'require_kyc' => env('SAFEDEAL_REQUIRE_KYC', false),
+    // KYC images are deleted this many days after the admin's decision (0 = keep until a person asks).
+    'kyc_keep_days' => (int) env('SAFEDEAL_KYC_KEEP_DAYS', 90),
     'require_phone_verified' => env('SAFEDEAL_REQUIRE_PHONE_VERIFIED', false),
 
     // Admin-editable settings. These are the defaults; saved values live in the `settings` table.

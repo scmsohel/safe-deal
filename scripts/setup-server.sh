@@ -99,7 +99,7 @@ server {
     add_header X-Content-Type-Options "nosniff";
     index index.php;
     charset utf-8;
-    client_max_body_size 10M;
+    client_max_body_size 26M;
     location / { try_files \$uri \$uri/ /index.php?\$query_string; }
     location ~ \.php$ {
         fastcgi_pass unix:$PHP_SOCK;
@@ -119,6 +119,9 @@ say "8/8 Laravel"
 php artisan migrate --force
 php artisan storage:link 2>/dev/null || true
 php artisan config:cache; php artisan route:cache; php artisan view:cache
+# Identity check photos can be a few MB each.
+PHP_VER="$(echo "$PHP_SVC" | sed 's/php\([0-9.]*\)-fpm/\1/')"
+echo -e "upload_max_filesize = 8M\npost_max_size = 26M" | sudo tee "/etc/php/$PHP_VER/fpm/conf.d/99-safedeal.ini" >/dev/null
 sudo systemctl restart "$PHP_SVC" nginx
 
 # Real-time (Reverb) is optional. If it is installed in this project, set it up too.

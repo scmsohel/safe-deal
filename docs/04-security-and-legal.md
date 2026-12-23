@@ -34,7 +34,7 @@ The admin can cancel and refund any deal. Every deal has a Report button. The ow
 
 ## Data protection
 
-- No NID. Collect only: Google name, email, avatar, phone, payout number, optional district and Facebook link.
+- NID photos and a selfie are collected only for the manual identity check (KYC, `docs/decisions.md` 2026-12-23): encrypted, admin-only, deleted after `SAFEDEAL_KYC_KEEP_DAYS`. Otherwise collect only: Google name, email, avatar, phone, payout number, optional district and Facebook link.
 - Phone and payout numbers are visible only to the admin.
 - Delete or anonymise a user's personal data on request, but keep deal and payment records needed for disputes and accounting.
 - A privacy policy page is required before launch. It must say what is stored and why.

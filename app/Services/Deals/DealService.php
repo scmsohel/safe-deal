@@ -590,6 +590,10 @@ class DealService
         if (! $user->profile_completed_at) {
             throw new DealException('profile_incomplete');
         }
+        // Identity check (KYC): when the owner turns it on, only approved people can deal.
+        if (config('safedeal.require_kyc') && $user->kyc_status !== 'verified') {
+            throw new DealException('kyc_required');
+        }
         // Phone verification is not built yet. When the flag is on and there is no verified phone, stop.
         if (config('safedeal.require_phone_verified') && empty($user->phone_verified_at)) {
             throw new DealException('phone_not_verified');
