@@ -7,7 +7,7 @@
     $feeMin = (int) app(\App\Services\Settings\SettingsService::class)->get('fee_minimum');
 @endphp
 <x-layouts.app :title="($editing ? __('room.edit_deal') : __('room.new_deal')).' | '.__('common.site_name')">
-    <section class="sd-page"><div class="mx-auto max-w-5xl px-4 py-10 sd-rise">
+    <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-10 sd-rise">
         <h1 class="text-3xl font-bold">{{ $editing ? __('room.edit_deal') : __('room.new_deal') }}</h1>
         <p class="mt-2 max-w-2xl text-muted">{{ __('room.create_intro') }}</p>
 
@@ -37,12 +37,12 @@
             @unless ($editing)
                 <div class="sd-panel ui-card">
                     <h2 class="ui-card-title"><span class="ui-step">{{ 1 }}</span>{{ __('room.step_people') }}</h2>
-                    <div class="mt-4 space-y-5">
+                    <div class="mt-3 space-y-4">
                 <fieldset>
                     <legend class="font-medium">{{ __('room.my_role') }}</legend>
-                    <div class="mt-2 grid gap-3 sm:grid-cols-2">
+                    <div class="mt-2 grid gap-2 sm:grid-cols-2">
                         @foreach (['buyer', 'seller'] as $r)
-                            <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface shadow-sm p-4 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                            <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
                                 <input type="radio" name="role" value="{{ $r }}" @checked($role === $r) class="mt-1 size-4 accent-[var(--brand)]">
                                 <span>
                                     <span class="block font-semibold">{{ __('room.i_am_'.$r) }}</span>
@@ -57,7 +57,8 @@
             @endunless
                 <div class="sd-panel ui-card">
                     <h2 class="ui-card-title"><span class="ui-step">{{ $editing ? 1 : 2 }}</span>{{ __('room.step_details') }}</h2>
-                    <div class="mt-4 space-y-5">
+                    <div class="mt-3 space-y-4">
+            <div class="grid gap-4 sm:grid-cols-[2fr_1fr]">
             <div>
                 <label for="title" class="font-medium">{{ __('room.title') }}</label>
                 <input id="title" name="title" type="text" maxlength="120" required value="{{ old('title', $deal?->title) }}" class="{{ $field }}" placeholder="{{ __('room.title_example') }}">
@@ -72,16 +73,17 @@
                 </select>
             </div>
 
+            </div>
             <div>
                 <label for="description" class="font-medium">{{ __('room.description') }}</label>
-                <textarea id="description" name="description" rows="4" maxlength="3000" required class="{{ $field }}">{{ old('description', $deal?->description) }}</textarea>
+                <textarea id="description" name="description" rows="3" maxlength="3000" required class="{{ $field }}">{{ old('description', $deal?->description) }}</textarea>
             </div>
 
                     </div>
                 </div>
                 <div class="sd-panel ui-card">
                     <h2 class="ui-card-title"><span class="ui-step">{{ $editing ? 2 : 3 }}</span>{{ __('room.step_money') }}</h2>
-                    <div class="mt-4 space-y-5">
+                    <div class="mt-3 space-y-4">
             <div>
                 <label for="amount" class="font-medium">{{ __('room.amount') }}</label>
                 <input id="amount" name="amount" type="text" inputmode="numeric" x-model="amount" required value="{{ old('amount', $deal?->amount) }}" class="{{ $field }}" placeholder="1500">
@@ -92,9 +94,9 @@
             <fieldset>
                 <legend class="font-medium">{{ __('room.fee_payer_title') }}</legend>
                 <p class="mt-1 text-sm text-muted">{{ __('room.fee_payer_help') }}</p>
-                <div class="mt-2 grid gap-3 sm:grid-cols-3">
+                <div class="mt-2 grid gap-2 sm:grid-cols-3">
                     @foreach (['buyer', 'seller', 'split'] as $fp)
-                        <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface shadow-sm p-4 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                        <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
                             <input type="radio" name="fee_payer" value="{{ $fp }}" x-model="payer" class="mt-1 size-4 accent-[var(--brand)]">
                             <span>
                                 <span class="block font-semibold">{{ __('room.fee_payer_'.$fp) }}</span>
@@ -105,26 +107,7 @@
                 </div>
             </fieldset>
 
-                    </div>
-                </div>
-                <div class="sd-panel ui-card">
-                    <h2 class="ui-card-title"><span class="ui-step">{{ $editing ? 3 : 4 }}</span>{{ __('room.step_terms') }}</h2>
-                    <div class="mt-4 space-y-5">
-            <div>
-                <label for="terms" class="font-medium">{{ __('room.terms') }}</label>
-                <textarea id="terms" name="terms" rows="4" maxlength="3000" required class="{{ $field }}">{{ old('terms', $deal?->terms) }}</textarea>
-                <p class="mt-1 text-sm text-muted">{{ __('room.terms_help') }}</p>
-            </div>
-
-                    </div>
-                </div>
-            <div class="ui-btns flex flex-wrap gap-3">
-                <button type="submit" class="sd-btn sd-btn-primary">{{ $editing ? __('room.save_changes') : __('room.create_deal') }}</button>
-                <a href="{{ $editing ? route('deals.show', $deal->code) : route('deals.index') }}" class="sd-btn sd-btn-ghost">{{ __('room.back') }}</a>
-            </div>
-            </div>
-            <aside class="ui-aside">
-            <div class="sd-panel ui-summary" aria-live="polite">
+            <div class="ui-summary" aria-live="polite">
                 <p class="font-semibold">{{ __('room.calc_title') }}</p>
                 <p x-show="!valid" class="mt-1 text-sm text-muted">{{ __('room.calc_empty') }}</p>
                 <dl x-show="valid" x-cloak class="mt-3 grid gap-2 text-sm">
@@ -140,7 +123,24 @@
                     <div class="flex justify-between gap-3"><dt class="font-semibold">{{ __('room.seller_gets_calc') }}</dt><dd class="font-bold text-brand" x-text="'৳' + fmt(a - (fee - buyerShare))"></dd></div>
                 </dl>
             </div>
-            </aside>
+                    </div>
+                </div>
+                <div class="sd-panel ui-card">
+                    <h2 class="ui-card-title"><span class="ui-step">{{ $editing ? 3 : 4 }}</span>{{ __('room.step_terms') }}</h2>
+                    <div class="mt-3 space-y-4">
+            <div>
+                <label for="terms" class="font-medium">{{ __('room.terms') }}</label>
+                <textarea id="terms" name="terms" rows="3" maxlength="3000" required class="{{ $field }}">{{ old('terms', $deal?->terms) }}</textarea>
+                <p class="mt-1 text-sm text-muted">{{ __('room.terms_help') }}</p>
+            </div>
+
+                    </div>
+                </div>
+            <div class="ui-btns flex flex-wrap gap-3">
+                <button type="submit" class="sd-btn sd-btn-primary">{{ $editing ? __('room.save_changes') : __('room.create_deal') }}</button>
+                <a href="{{ $editing ? route('deals.show', $deal->code) : route('deals.index') }}" class="sd-btn sd-btn-ghost">{{ __('room.back') }}</a>
+            </div>
+            </div>
             </div>
         </form>
     </div></section>

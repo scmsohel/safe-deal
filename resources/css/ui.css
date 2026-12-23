@@ -416,71 +416,47 @@
     fill: #3db0ff;
 }
 
-/* ---------- create deal: sections on the left, live summary on the right ---------- */
+/* ---------- create deal: compact section cards ---------- */
 .ui-create {
     display: grid;
-    gap: 20px;
-    align-items: start;
+    gap: 14px;
 }
 
-@media (min-width: 1024px) {
-    .ui-create {
-        grid-template-columns: minmax(0, 1fr) 340px;
-        gap: 28px;
-    }
-
-    .ui-aside {
-        position: sticky;
-        top: 88px;
-    }
-}
-
-/* On a phone the summary sits just before the buttons: .ui-main dissolves and the order is set below. */
 .ui-main {
-    display: contents;
+    display: grid;
+    gap: 14px;
+    min-width: 0;
 }
 
-.ui-aside {
-    order: 50;
-}
-
-.ui-btns {
-    order: 99;
-}
-
-@media (min-width: 1024px) {
-    .ui-main {
-        display: grid;
-        gap: 20px;
-        min-width: 0;
-    }
-
-    .ui-aside,
-    .ui-btns {
-        order: 0;
-    }
+.ui-card {
+    padding: 16px 18px;
+    border-radius: 16px;
+    box-shadow: none;
 }
 
 .ui-card-title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 18px;
+    gap: 8px;
+    font-size: 16px;
     font-weight: 700;
 }
 
 .ui-step {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
     background: var(--brand);
     color: var(--brand-fg);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 700;
 }
 
 .ui-summary {
-    background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--brand-soft) 50%, var(--surface)));
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--brand-soft) 55%, var(--surface));
 }
