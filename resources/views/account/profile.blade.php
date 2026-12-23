@@ -6,28 +6,6 @@
         <h1 class="text-3xl font-bold">{{ __('account.profile_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.profile_intro') }}</p>
 
-        {{-- Mobile number: its own form, because a new number waits for the admin --}}
-        @php $waiting = $phoneRequest?->status === 'pending'; @endphp
-        <form method="POST" action="{{ route('phone.request') }}" class="sd-panel mt-4 space-y-3" novalidate>
-            @csrf
-            <div>
-                <h2 class="text-lg font-bold">{{ __('phone.title') }}</h2>
-                <p class="mt-1">{{ __('phone.current') }}: <span class="font-mono font-semibold">{{ $user->phone ?? __('phone.none') }}</span></p>
-            </div>
-            @if ($waiting)
-                <p class="rounded-lg bg-accent-soft p-2 text-sm">{{ __('phone.waiting', ['phone' => $phoneRequest->phone]) }}</p>
-            @elseif ($phoneRequest?->status === 'rejected')
-                <p class="rounded-lg bg-accent-soft p-2 text-sm">{{ __('phone.rejected', ['phone' => $phoneRequest->phone, 'reason' => $phoneRequest->reject_reason]) }}</p>
-            @endif
-            <div>
-                <label for="phone" class="ui-lbl">{{ $user->phone ? __('phone.new') : __('phone.add') }}</label>
-                <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" value="{{ old('phone') }}" required class="{{ $field }}" placeholder="01XXXXXXXXX">
-                <p class="ui-hint">{{ __('phone.help') }}</p>
-                @error('phone') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
-            </div>
-            <button type="submit" class="sd-btn sd-btn-primary">{{ __('phone.send') }}</button>
-        </form>
-
         <form method="POST" action="{{ route('profile.update') }}" class="sd-panel mt-4 space-y-5" novalidate>
             @csrf
             @method('PUT')
@@ -43,6 +21,38 @@
                 <input id="username" name="username" type="text" value="{{ old('username', $user->username) }}" autocomplete="username" required class="{{ $field }}" placeholder="rahim_01">
                 <p class="ui-hint">{{ __('account.username_help') }}</p>
                 @error('username') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
+            </div>
+
+            {{-- Mobile number: the first one is saved at once, a change waits for the admin --}}
+            <div x-data="{ change: @js($errors->has('new_phone')) }">
+                @if ($user->phone)
+                    <p class="ui-lbl">{{ __('phone.title') }}</p>
+                    <div class="mt-1 flex flex-wrap items-center gap-3">
+                        <span class="font-mono font-semibold">{{ $user->phone }}</span>
+                        <button type="button" class="text-sm text-brand underline" @click="change = !change" :aria-expanded="change">{{ __('phone.change') }}</button>
+                    </div>
+                    @if ($phoneRequest?->status === 'pending')
+                        <p class="mt-2 rounded-lg bg-accent-soft p-2 text-sm">{{ __('phone.waiting', ['phone' => $phoneRequest->phone]) }}</p>
+                    @elseif ($phoneRequest?->status === 'rejected')
+                        <p class="mt-2 rounded-lg bg-accent-soft p-2 text-sm">{{ __('phone.rejected', ['phone' => $phoneRequest->phone, 'reason' => $phoneRequest->reject_reason]) }}</p>
+                    @endif
+                    <div x-show="change" x-cloak class="mt-2">
+                        <label for="new_phone" class="ui-lbl">{{ __('phone.new') }}</label>
+                        <input id="new_phone" name="new_phone" type="tel" inputmode="numeric" autocomplete="tel" value="{{ old('new_phone') }}" class="{{ $field }}" placeholder="01XXXXXXXXX">
+                        <p class="ui-hint">{{ __('phone.help') }}</p>
+                        @error('new_phone') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
+                    </div>
+                @else
+                    <label for="phone" class="ui-lbl">{{ __('phone.title') }}</label>
+                    <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel" value="{{ old('phone') }}" required class="{{ $field }}" placeholder="01XXXXXXXXX">
+                    <p class="ui-hint">{{ __('phone.first_help') }}</p>
+                    @error('phone') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
+                @endif
+                <label class="mt-3 flex items-start gap-3">
+                    <input type="hidden" name="show_phone" value="0">
+                    <input type="checkbox" name="show_phone" value="1" @checked(old('show_phone', $user->show_phone)) class="mt-1 size-4 accent-[var(--brand)]">
+                    <span class="text-sm">{{ __('card.show_phone') }}<span class="ui-hint block">{{ __('card.show_phone_help') }}</span></span>
+                </label>
             </div>
 
             <div>
@@ -84,14 +94,6 @@
                     </div>
                 </div>
             </fieldset>
-
-            <div>
-                <label class="flex items-start gap-3">
-                    <input type="hidden" name="show_phone" value="0">
-                    <input type="checkbox" name="show_phone" value="1" @checked(old('show_phone', $user->show_phone)) class="mt-1 size-4 accent-[var(--brand)]">
-                    <span class="text-sm">{{ __('card.show_phone') }}<span class="ui-hint block">{{ __('card.show_phone_help') }}{{ $user->phone ? ' ('.$user->phone.')' : '' }}</span></span>
-                </label>
-            </div>
 
             <div>
                 <label class="flex items-start gap-3">

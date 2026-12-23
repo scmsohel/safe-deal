@@ -11,6 +11,7 @@ function validProfile(array $over = []): array
         'name' => 'Rahim Uddin',
         'username' => 'rahim_01',
         'district' => 'Dhaka',
+        'phone' => '01912345678',
         'facebook_url' => 'https://facebook.com/rahim',
         'payout_method' => 'bkash',
         'payout_number' => '01712345678',

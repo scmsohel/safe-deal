@@ -435,7 +435,7 @@ it('suggests people by username or name with real numbers and the verified badge
     $me = member();
     [$deal, $buyer, $seller] = dealIn(DealState::Done);
     app(DealService::class)->rate($deal, $buyer, 4, 'Good');
-    $seller->forceFill(['name' => 'Karim Hossain', 'phone_verified_at' => now()])->save();
+    $seller->forceFill(['name' => 'Karim Hossain', 'kyc_status' => 'verified', 'phone' => '01912000001'])->save();
     $plain = member(['name' => 'Karima Begum']);
 
     $byName = $this->actingAs($me)->getJson('/users/search?q=karim')->assertOk()->json('users');

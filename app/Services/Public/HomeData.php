@@ -27,7 +27,7 @@ class HomeData
     {
         $all = $this->remember('home.counters', fn () => [
             'users' => User::where('is_admin', false)->whereNotNull('profile_completed_at')->count(),
-            'verified' => User::where('is_admin', false)->where(fn ($q) => $q->where('kyc_status', 'verified')->orWhereNotNull('phone_verified_at'))->count(),
+            'verified' => User::where('is_admin', false)->where('kyc_status', 'verified')->whereNotNull('phone')->count(),
             'deals' => Deal::where('state', DealState::Done->value)->count(),
         ]);
 

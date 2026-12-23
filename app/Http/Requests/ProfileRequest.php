@@ -14,7 +14,11 @@ class ProfileRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $newPhone = RegisterRequest::cleanPhone((string) $this->input('new_phone'));
+
         $this->merge([
+            'phone' => RegisterRequest::cleanPhone((string) $this->input('phone')),
+            'new_phone' => $newPhone === '' ? null : $newPhone,
             'username' => strtolower(trim((string) $this->input('username'))),
             'payout_number' => preg_replace('/\D+/', '', (string) $this->input('payout_number')),
         ]);
@@ -22,7 +26,15 @@ class ProfileRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $user = $this->user();
+        $number = ['regex:/^01[3-9]\d{8}$/', Rule::unique('users', 'phone')->ignore($user->id)];
+
+        // No number yet: it is required and saved directly. Already has one: a new one only asks the admin.
+        $phone = $user->phone
+            ? ['new_phone' => ['nullable', Rule::notIn([$user->phone]), ...$number]]
+            : ['phone' => ['required', ...$number]];
+
+        return $phone + [
             'name' => ['required', 'string', 'min:2', 'max:60'],
             'username' => ['required', 'regex:/^[a-z][a-z0-9_]{2,19}$/', Rule::notIn(config('safedeal.reserved_usernames')), Rule::unique('users', 'username')->ignore($this->user()->id)],
             'district' => ['required', Rule::in(config('safedeal.districts'))],
@@ -32,6 +44,16 @@ class ProfileRequest extends FormRequest
             'payout_number' => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'show_phone' => ['sometimes', 'boolean'],
             'rules' => ['accepted'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'new_phone.not_in' => __('phone.same'),
+            'new_phone.unique' => __('phone.taken'),
+            'new_phone.regex' => __('phone.invalid'),
+            'phone.unique' => __('phone.taken'),
         ];
     }
 }

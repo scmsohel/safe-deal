@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 
 /**
  * The small "who is this person" card shown when you pick someone to deal with.
- * Only real numbers: completed deals, average rating, and the Verified badge (set by phone verification, not built yet).
+ * Only real numbers: completed deals, average rating, and the Verified badge (NID checked and a mobile number).
  */
 class UserCardService
 {

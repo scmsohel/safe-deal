@@ -123,7 +123,12 @@ class KycService
             $s->user->forceFill([
                 'kyc_status' => $status,
                 'kyc_verified_at' => $status === 'verified' ? now() : null,
-            ])->save();
+            ]);
+            // The number given with the NID fills an empty account number, unless another account has it.
+            if ($status === 'verified' && ! $s->user->phone && ! User::where('phone', $s->phone)->exists()) {
+                $s->user->phone = $s->phone;
+            }
+            $s->user->save();
         });
     }
 

@@ -8,7 +8,6 @@ use App\Http\Controllers\Auth\ManualAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DealController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\PhoneRequestController;
 use App\Http\Controllers\PhoneReviewController;
 use App\Http\Controllers\ProfileCardController;
 use App\Http\Controllers\ProfileController;
@@ -47,8 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [AccountPasswordController::class, 'update'])->middleware('throttle:20,1')->name('profile.password');
 
-    // Mobile number: add or change is a request, the admin approves it.
-    Route::post('/profile/phone', [PhoneRequestController::class, 'store'])->middleware('throttle:6,60')->name('phone.request');
+    // Changing the mobile number is a request from the profile form; the admin approves it here.
     Route::get('/phone-review', [PhoneReviewController::class, 'index'])->name('phone.review');
     Route::post('/phone-review/{phoneRequest}/approve', [PhoneReviewController::class, 'approve'])->name('phone.review.approve');
     Route::post('/phone-review/{phoneRequest}/reject', [PhoneReviewController::class, 'reject'])->name('phone.review.reject');

@@ -50,10 +50,10 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    /** The blue seal: identity checked by the admin (KYC) or, later, a verified phone. */
+    /** The blue seal needs both: NID checked by the admin (KYC) and a mobile number on the account. */
     public function isVerified(): bool
     {
-        return $this->kyc_status === 'verified' || $this->phone_verified_at !== null;
+        return $this->kyc_status === 'verified' && filled($this->phone);
     }
 
     /** @return HasMany<KycSubmission, $this> */
