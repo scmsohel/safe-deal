@@ -1795,3 +1795,17 @@
         font-size: 17px;
     }
 }
+
+/* ---------- badges must stand out from the pale page background ---------- */
+.sd-stats li {
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--brand) 55%, var(--line));
+    color: var(--fg);
+    box-shadow: 0 4px 12px -6px color-mix(in srgb, var(--brand) 55%, transparent);
+}
+
+.sd-kicker,
+.sd-badge {
+    background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line));
+}
