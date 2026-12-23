@@ -137,3 +137,4 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 
 - Profile card: logged-in members only, page `/u/{username}` with QR code and image download, "My card" menu link, shown for the other party on the deal page. Phone appears only if the member turns it on (off by default). Not yet run on a Laravel install.
 - Mobile number: part of the profile form and required. The first number is saved at once (as at sign-up); a change applies only after an admin approves at `/phone-review`. The Verified seal needs both an approved NID check and a mobile number. The profile card is under "My card" only.
+- Profile card page lists the member's reviews (not hidden ones). Profile page uses two columns on computers.

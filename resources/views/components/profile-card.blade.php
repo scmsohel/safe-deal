@@ -36,7 +36,7 @@
                 <a href="{{ $url }}" class="pc-name">{{ $user->name }}</a>
                 <p>{{ $data['handle'] }}</p>
                 @if ($phone)
-                    <a href="tel:{{ $phone }}" class="pc-phone">{{ $phone }}</a>
+                    <a href="tel:{{ $phone }}" class="pc-phone"><x-sd-icon name="call" :size="13" />{{ $phone }}</a>
                 @endif
             </div>
             <img class="pc-qr" src="{{ $qr }}" alt="{{ __('card.qr') }}" width="64" height="64">

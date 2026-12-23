@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Rating;
 use App\Models\User;
 use Illuminate\Http\Response;
 
@@ -17,7 +18,11 @@ class ProfileCardController extends Controller
             ->firstOrFail();
 
         return response()
-            ->view('profile.card', ['person' => $user])
+            ->view('profile.card', [
+                'person' => $user,
+                // Hidden reviews (taken down by the admin) never show.
+                'reviews' => Rating::with('rater')->where('ratee_id', $user->id)->whereNull('hidden_at')->latest('id')->limit(30)->get(),
+            ])
             ->header('X-Robots-Tag', 'noindex, nofollow');
     }
 }

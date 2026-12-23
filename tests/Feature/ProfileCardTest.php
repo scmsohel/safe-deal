@@ -44,3 +44,13 @@ it('hides blocked members and unknown names', function () {
     $this->get('/u/'.$user->username)->assertNotFound();
     $this->get('/u/nobody_here')->assertNotFound();
 });
+
+it('lists the reviews and leaves out hidden ones', function () {
+    [$deal, $buyer, $seller] = dealIn(App\Enums\DealState::Done);
+    app(App\Services\Deals\DealService::class)->rate($deal, $buyer, 4, 'Fast delivery');
+
+    $this->actingAs($buyer)->get('/u/'.$seller->username)->assertOk()->assertSee('Fast delivery');
+
+    App\Models\Rating::query()->update(['hidden_at' => now()]);
+    $this->get('/u/'.$seller->username)->assertDontSee('Fast delivery');
+});

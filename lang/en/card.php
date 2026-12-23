@@ -12,4 +12,6 @@ return [
     'edit' => 'Edit profile',
     'show_phone' => 'Show my mobile number on my card',
     'show_phone_help' => 'When on, anyone who gets your link or QR code can see the number.',
+    'reviews' => 'Reviews',
+    'no_reviews' => 'No reviews yet.',
 ];

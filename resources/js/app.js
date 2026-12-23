@@ -179,7 +179,18 @@ window.sdSaveCard = function (button) {
 
         text(d.name, 92, 94, 17, 700, '#0f172a', 'left', 188);
         text(d.handle, 92, 113, 12.5, 500, '#526277', 'left', 188);
-        if (d.phone) { text(d.phone, 92, 134, 14, 700, '#07805a'); }
+        if (d.phone) {
+            // Telephone handset, the same shape as on the page.
+            c.save();
+            c.translate(92, 122);
+            c.scale(13 / 24, 13 / 24);
+            c.strokeStyle = '#07805a';
+            c.lineWidth = 2.2;
+            c.lineJoin = 'round';
+            c.stroke(new Path2D('M5 4h4l2 5-2.5 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z'));
+            c.restore();
+            text(d.phone, 110, 134, 14, 700, '#07805a');
+        }
 
         if (r[0]) { c.drawImage(r[0], W - 92, 80, 76, 76); }
 

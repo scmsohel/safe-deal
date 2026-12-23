@@ -791,6 +791,9 @@
 }
 
 .pc-phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     color: var(--brand);
     font-size: 13px;
     font-weight: 700;

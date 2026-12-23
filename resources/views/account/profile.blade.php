@@ -2,11 +2,12 @@
     $field = 'ui-input mt-1';
 @endphp
 <x-layouts.app :title="__('account.profile_title').' | '.__('common.site_name')">
-    <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-6 sd-rise">
+    <section class="sd-page"><div class="mx-auto max-w-6xl px-4 py-6 sd-rise">
         <h1 class="text-3xl font-bold">{{ __('account.profile_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.profile_intro') }}</p>
 
-        <form method="POST" action="{{ route('profile.update') }}" class="sd-panel mt-4 space-y-5" novalidate>
+        <div class="mt-4 grid items-start gap-4 lg:grid-cols-5">
+        <form method="POST" action="{{ route('profile.update') }}" class="sd-panel space-y-5 lg:col-span-3" novalidate>
             @csrf
             @method('PUT')
 
@@ -26,11 +27,11 @@
             {{-- Mobile number: the first one is saved at once, a change waits for the admin --}}
             <div x-data="{ change: @js($errors->has('new_phone')) }">
                 @if ($user->phone)
-                    <p class="ui-lbl">{{ __('phone.title') }}</p>
-                    <div class="mt-1 flex flex-wrap items-center gap-3">
-                        <span class="font-mono font-semibold">{{ $user->phone }}</span>
+                    <div class="flex items-center justify-between gap-3">
+                        <label for="current_phone" class="ui-lbl">{{ __('phone.title') }}</label>
                         <button type="button" class="text-sm text-brand underline" @click="change = !change" :aria-expanded="change">{{ __('phone.change') }}</button>
                     </div>
+                    <input id="current_phone" type="tel" value="{{ $user->phone }}" readonly class="{{ $field }}">
                     @if ($phoneRequest?->status === 'pending')
                         <p class="mt-2 rounded-lg bg-accent-soft p-2 text-sm">{{ __('phone.waiting', ['phone' => $phoneRequest->phone]) }}</p>
                     @elseif ($phoneRequest?->status === 'rejected')
@@ -108,7 +109,7 @@
 
         {{-- Password: Google-only accounts set one here, others change theirs --}}
         @php $hasPassword = $user->password !== null; @endphp
-        <form method="POST" action="{{ route('profile.password') }}" class="sd-panel mt-4 space-y-4" novalidate x-data="{ show: false }">
+        <form method="POST" action="{{ route('profile.password') }}" class="sd-panel space-y-4 lg:col-span-2" novalidate x-data="{ show: false }">
             @csrf
             @method('PUT')
             <div>
@@ -125,7 +126,7 @@
                     @error('current_password', 'password') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                 </div>
             @endif
-            <div class="grid gap-4 sm:grid-cols-2">
+            <div class="grid gap-4">
                 <div>
                     <label for="new_password" class="ui-lbl">{{ __('account.new_password') }}</label>
                     <input id="new_password" name="password" :type="show ? 'text' : 'password'" type="password" autocomplete="new-password" required class="{{ $field }}">
@@ -140,5 +141,6 @@
             <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="show" class="size-4 accent-[var(--brand)]"> {{ __('account.password_show') }}</label>
             <button type="submit" class="sd-btn sd-btn-primary">{{ $hasPassword ? __('account.pw_save_change') : __('account.pw_save_set') }}</button>
         </form>
+        </div>
     </div></section>
 </x-layouts.app>
