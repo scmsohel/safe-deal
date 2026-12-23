@@ -428,6 +428,18 @@
     min-width: 0;
 }
 
+/* Computers: two columns side by side. */
+@media (min-width: 1024px) {
+    .ui-create {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+    }
+}
+
+.ui-main {
+    align-content: start;
+}
+
 .ui-card {
     padding: 14px 16px;
     border-radius: 16px;

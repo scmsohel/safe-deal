@@ -7,7 +7,7 @@
     $feeMin = (int) app(\App\Services\Settings\SettingsService::class)->get('fee_minimum');
 @endphp
 <x-layouts.app :title="($editing ? __('room.edit_deal') : __('room.new_deal')).' | '.__('common.site_name')">
-    <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-5 sd-rise">
+    <section class="sd-page"><div class="mx-auto max-w-6xl px-4 py-5 sd-rise">
         <h1 class="text-2xl font-bold tracking-tight">{{ $editing ? __('room.edit_deal') : __('room.new_deal') }}</h1>
         <p class="mt-1 max-w-2xl text-[13.5px] text-muted">{{ __('room.create_intro') }}</p>
 
@@ -95,7 +95,7 @@
                         <span class="min-w-0 flex-1">
                             <span class="ui-ucname">
                                 <span x-text="picked && picked.name"></span>
-                                <span class="ui-seal" :class="picked.verified ? 'is-on' : ''" :title="picked.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span class="ui-seal" :class="picked && picked.verified ? 'is-on' : ''" :title="picked && picked.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                             </span>
                             <span class="ui-ucsub"><span x-text="picked ? '@' + picked.username : ''"></span> · <span x-text="picked ? meta(picked) : ''"></span></span>
                         </span>
@@ -159,6 +159,9 @@
 
                     </div>
                 </div>
+            </div>
+            {{-- Second column on computers: money, terms and the buttons --}}
+            <div class="ui-main">
                 <div class="sd-panel ui-card">
                     <h2 class="ui-card-title"><span class="ui-step">{{ $editing ? 2 : 3 }}</span>{{ __('room.step_money') }}</h2>
                     <div class="mt-3 space-y-4">
