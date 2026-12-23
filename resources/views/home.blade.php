@@ -126,7 +126,7 @@
             </div>
             @foreach ($fill(__('home.steps'), $vars) as $n => $step)
                 <div class="sd-show" data-reveal>
-                    <x-home-image :name="'step-'.$stepImages[$n]" :label="__('home.img.'.$stepImages[$n])" size="1200 x 900" />
+                    <x-home-image :name="'step-'.$stepImages[$n]" :label="__('home.img.'.$stepImages[$n])" size="1200 x 900" :ratio="$stepImages[$n] === 'pay' ? '3 / 2' : '4 / 3'" />
                     <div class="sd-show-text">
                         <span class="sd-kicker">{{ __('home.step_word') }} {{ $n + 1 }}</span>
                         <h3>{{ $step['title'] }}</h3>
