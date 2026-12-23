@@ -158,29 +158,19 @@
                 @php
                     $others = array_filter(['buyer' => $deal->buyer, 'seller' => $deal->seller], fn ($r) => $r !== $myRole, ARRAY_FILTER_USE_KEY);
                 @endphp
-                <div class="sd-panel dr-card">
-                    <h2 class="font-semibold">{{ __('room.with_whom') }}</h2>
+                {{-- The other side as a profile card --}}
+                <div>
+                    <h2 class="mb-2 font-semibold">{{ __('room.with_whom') }}</h2>
                     @foreach ($others as $r => $p)
-                        <div class="dr-party">
-                            <span class="dr-face">
-                                <span class="sd-avatar" aria-hidden="true">{{ $p ? mb_strtoupper(mb_substr($p->username, 0, 1)) : '?' }}</span>
-                                @if ($p)<x-verified-badge :on="$p->isVerified()" :size="17" />@endif
-                            </span>
-                            <div class="min-w-0">
-                                <p class="text-xs text-muted">{{ __('room.'.$r) }}</p>
-                                @if ($p)
-                                    @php
-                                        $card = app(\App\Services\Users\UserCardService::class)->card($p);
-                                    @endphp
-                                    <p class="truncate font-semibold">{{ $p->username }}</p>
-                                    <p class="text-sm text-muted">{{ $p->district ? __('districts.'.$p->district).' · ' : '' }}{{ __('room.done_count', ['n' => $card['deals_done']]) }}
-                                        @if ($p->facebook_url && ! $visitor) · <a href="{{ $p->facebook_url }}" rel="nofollow noopener" target="_blank" class="text-brand underline">Facebook</a>@endif
-                                    </p>
-                                @else
-                                    <p class="text-muted">{{ __('room.not_yet') }}</p>
-                                @endif
-                            </div>
-                        </div>
+                        <p class="mb-1 text-xs text-muted">{{ __('room.'.$r) }}</p>
+                        @if ($p && $p->username)
+                            <x-profile-card :user="$p" class="mb-3" />
+                            @if ($p->facebook_url && ! $visitor)
+                                <p class="-mt-2 mb-3 text-sm"><a href="{{ $p->facebook_url }}" rel="nofollow noopener" target="_blank" class="text-brand underline">Facebook</a></p>
+                            @endif
+                        @else
+                            <p class="sd-panel dr-card mb-3 text-muted">{{ $p->name ?? __('room.not_yet') }}</p>
+                        @endif
                     @endforeach
                 </div>
 

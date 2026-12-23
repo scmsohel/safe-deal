@@ -109,3 +109,92 @@ window.safedealLive = async function (channels, onChange) {
 
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
 })();
+
+// Profile card as a picture. Drawn by hand on a canvas, so no extra library is needed.
+window.sdSaveCard = function (button) {
+    var d = JSON.parse(button.dataset.card);
+
+    function load(src, cross) {
+        return new Promise(function (resolve) {
+            if (!src) { resolve(null); return; }
+            var img = new Image();
+            if (cross) { img.crossOrigin = 'anonymous'; img.referrerPolicy = 'no-referrer'; }
+            img.onload = function () { resolve(img); };
+            img.onerror = function () { resolve(null); };
+            img.src = src;
+        });
+    }
+
+    // Some browsers cannot draw an SVG that has no size of its own.
+    var qr = d.qr;
+    if (qr.indexOf('data:image/svg+xml;base64,') === 0) {
+        qr = 'data:image/svg+xml;base64,' + btoa(atob(qr.split(',')[1]).replace('<svg ', '<svg width="300" height="300" '));
+    }
+
+    var fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+
+    Promise.all([load(qr), load(d.avatar, true), fonts]).then(function (r) {
+        var W = 380, H = 214;
+        var canvas = document.createElement('canvas');
+        canvas.width = W * 3;
+        canvas.height = H * 3;
+        var c = canvas.getContext('2d');
+        c.scale(3, 3);
+
+        function text(value, x, y, size, weight, color, align, max) {
+            c.font = weight + ' ' + size + "px 'Hind Siliguri', sans-serif";
+            c.fillStyle = color;
+            c.textAlign = align || 'left';
+            c.fillText(value, x, y, max);
+        }
+
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, W, H);
+
+        var band = c.createLinearGradient(0, 0, W, 70);
+        band.addColorStop(0, '#0b5c43');
+        band.addColorStop(1, '#0a8560');
+        c.fillStyle = band;
+        c.fillRect(0, 0, W, 68);
+
+        text(d.site, 16, 26, 16, 700, '#ffffff');
+        text((d.verified ? '✓ ' : '') + d.seal, W - 16, 26, 13, 700, '#ffffff', 'right');
+
+        c.save();
+        c.beginPath();
+        c.arc(48, 76, 32, 0, Math.PI * 2);
+        c.fillStyle = '#ffffff';
+        c.fill();
+        c.beginPath();
+        c.arc(48, 76, 29, 0, Math.PI * 2);
+        c.clip();
+        c.fillStyle = '#e3f5ee';
+        c.fillRect(19, 47, 58, 58);
+        if (r[1]) {
+            c.drawImage(r[1], 19, 47, 58, 58);
+        } else {
+            text(d.initial, 48, 85, 26, 700, '#07805a', 'center');
+        }
+        c.restore();
+
+        text(d.name, 92, 94, 17, 700, '#0f172a', 'left', 188);
+        text(d.handle, 92, 113, 12.5, 500, '#526277', 'left', 188);
+        if (d.phone) { text(d.phone, 92, 134, 14, 700, '#07805a'); }
+
+        if (r[0]) { c.drawImage(r[0], W - 92, 80, 76, 76); }
+
+        c.fillStyle = '#e3f5ee';
+        c.fillRect(0, H - 40, W, 40);
+        text(d.done + ' ' + d.orders, 16, H - 15, 13, 700, '#0f172a');
+        text('★ ' + d.rating, W / 2, H - 15, 13, 700, '#0f172a', 'center');
+        text(d.since, W - 16, H - 15, 12, 500, '#526277', 'right');
+
+        canvas.toBlob(function (blob) {
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = d.file;
+            a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        });
+    });
+};

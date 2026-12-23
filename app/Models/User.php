@@ -46,6 +46,7 @@ class User extends Authenticatable implements FilamentUser
             'phone_verified_at' => 'datetime',
             'last_seen_at' => 'datetime',
             'kyc_verified_at' => 'datetime',
+            'show_phone' => 'boolean',
         ];
     }
 

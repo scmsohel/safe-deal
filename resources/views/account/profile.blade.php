@@ -6,6 +6,10 @@
         <h1 class="text-3xl font-bold">{{ __('account.profile_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.profile_intro') }}</p>
 
+        @if ($user->username && $user->profile_completed_at)
+            <x-profile-card :user="$user" :download="true" class="mt-4" />
+        @endif
+
         <form method="POST" action="{{ route('profile.update') }}" class="sd-panel mt-4 space-y-5" novalidate>
             @csrf
             @method('PUT')
@@ -62,6 +66,14 @@
                     </div>
                 </div>
             </fieldset>
+
+            <div>
+                <label class="flex items-start gap-3">
+                    <input type="hidden" name="show_phone" value="0">
+                    <input type="checkbox" name="show_phone" value="1" @checked(old('show_phone', $user->show_phone)) class="mt-1 size-4 accent-[var(--brand)]">
+                    <span class="text-sm">{{ __('card.show_phone') }}<span class="ui-hint block">{{ __('card.show_phone_help') }}{{ $user->phone ? ' ('.$user->phone.')' : '' }}</span></span>
+                </label>
+            </div>
 
             <div>
                 <label class="flex items-start gap-3">

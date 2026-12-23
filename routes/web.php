@@ -8,11 +8,15 @@ use App\Http\Controllers\Auth\ManualAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DealController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileCardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+
+// Public profile card, the address behind the QR code.
+Route::get('/u/{username}', ProfileCardController::class)->middleware('throttle:60,1')->name('profile.card');
 
 // Language switch: remembers the choice in the session and in a cookie for one year.
 Route::get('/lang/{locale}', function (Request $request, string $locale) {

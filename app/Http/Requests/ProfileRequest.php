@@ -30,6 +30,7 @@ class ProfileRequest extends FormRequest
             'payout_method' => ['required', Rule::in(config('safedeal.payout_methods'))],
             // Bangladeshi mobile number: 01 + operator digit 3-9 + 8 digits.
             'payout_number' => ['required', 'regex:/^01[3-9]\d{8}$/'],
+            'show_phone' => ['sometimes', 'boolean'],
             'rules' => ['accepted'],
         ];
     }

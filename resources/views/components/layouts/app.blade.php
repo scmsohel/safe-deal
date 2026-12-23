@@ -97,6 +97,9 @@
                         <div class="sd-drop" x-show="menu" x-cloak x-transition.opacity>
                             <p class="sd-drop-name">{{ $me->name }}<small>{{ $me->isVerified() ? __('room.verified') : __('room.unverified') }}</small></p>
                             <a href="{{ route('deals.index') }}"><x-sd-icon name="list" :size="17" />{{ __('room.my_deals') }}</a>
+                            @if ($me->username && $me->profile_completed_at)
+                                <a href="{{ route('profile.card', $me->username) }}"><x-sd-icon name="doc" :size="17" />{{ __('card.my_card') }}</a>
+                            @endif
                             <a href="{{ route('profile.edit') }}"><x-sd-icon name="user" :size="17" />{{ __('account.profile_title') }}</a>
                             <a href="{{ route('kyc.show') }}"><x-sd-icon name="shield" :size="17" />{{ __('kyc.nav') }}</a>
                             @if ($me->is_admin)
