@@ -1,5 +1,5 @@
 <x-layouts.app :title="__('account.dashboard_title').' | '.__('common.site_name')">
-    <section class="sd-page"><div class="mx-auto max-w-3xl px-4 py-16 sd-rise">
+    <section class="sd-page"><div class="mx-auto max-w-3xl px-4 py-8 sd-rise">
         <div class="flex items-center gap-4">
             @if (auth()->user()->avatar_url)
                 <img src="{{ auth()->user()->avatar_url }}" alt="" referrerpolicy="no-referrer" class="size-14 rounded-full border border-line shadow-sm">

@@ -7,8 +7,8 @@
     $feeMin = (int) app(\App\Services\Settings\SettingsService::class)->get('fee_minimum');
 @endphp
 <x-layouts.app :title="($editing ? __('room.edit_deal') : __('room.new_deal')).' | '.__('common.site_name')">
-    <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-10 sd-rise">
-        <h1 class="text-3xl font-bold">{{ $editing ? __('room.edit_deal') : __('room.new_deal') }}</h1>
+    <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-5 sd-rise">
+        <h1 class="text-2xl font-bold tracking-tight">{{ $editing ? __('room.edit_deal') : __('room.new_deal') }}</h1>
         <p class="mt-1 max-w-2xl text-[13.5px] text-muted">{{ __('room.create_intro') }}</p>
 
         <script>
@@ -28,7 +28,7 @@
             }
         </script>
 
-        <form method="POST" action="{{ $editing ? route('deals.update', $deal->code) : route('deals.store') }}" class="mt-8 space-y-6" novalidate>
+        <form method="POST" action="{{ $editing ? route('deals.update', $deal->code) : route('deals.store') }}" class="mt-3 space-y-4" novalidate>
             @csrf
             @if ($editing) @method('PUT') @endif
 

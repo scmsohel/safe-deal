@@ -2,11 +2,11 @@
     $field = 'ui-input mt-1';
 @endphp
 <x-layouts.app :title="__('account.login_title').' | '.__('common.site_name')">
-    <section class="sd-page"><div class="mx-auto max-w-md px-4 py-12 sd-rise">
+    <section class="sd-page"><div class="mx-auto max-w-md px-4 py-6 sd-rise">
         <h1 class="text-3xl font-bold tracking-tight">{{ __('account.login_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.login_intro') }}</p>
 
-        <div class="sd-panel mt-6">
+        <div class="sd-panel mt-4">
             @include('auth._google')
 
             <form method="POST" action="{{ route('login.attempt') }}" class="space-y-5" novalidate>

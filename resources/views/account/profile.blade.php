@@ -2,11 +2,11 @@
     $field = 'ui-input mt-1';
 @endphp
 <x-layouts.app :title="__('account.profile_title').' | '.__('common.site_name')">
-    <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-12 sd-rise">
+    <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-6 sd-rise">
         <h1 class="text-3xl font-bold">{{ __('account.profile_title') }}</h1>
         <p class="mt-2 text-muted">{{ __('account.profile_intro') }}</p>
 
-        <form method="POST" action="{{ route('profile.update') }}" class="sd-panel mt-6 space-y-6" novalidate>
+        <form method="POST" action="{{ route('profile.update') }}" class="sd-panel mt-4 space-y-5" novalidate>
             @csrf
             @method('PUT')
 
