@@ -21,6 +21,10 @@
         } catch (e) {}
     </script>
 
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}" sizes="192x192">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
@@ -50,7 +54,7 @@
     <header x-data="{ open: false }" class="sd-header">
         <div class="sd-wrap sd-bar">
             <a href="{{ route('home') }}" class="sd-brand">
-                <span class="sd-logo" aria-hidden="true"><x-sd-icon name="shield" :size="20" /></span>
+                <img class="sd-logo" src="{{ asset('images/logo.webp') }}" alt="" width="38" height="38">
                 {{ __('common.site_name') }}
             </a>
 
@@ -153,7 +157,7 @@
             <div class="sd-fgrid">
                 <div>
                     <a href="{{ route('home') }}" class="sd-brand">
-                        <span class="sd-logo" aria-hidden="true"><x-sd-icon name="shield" :size="20" /></span>
+                        <img class="sd-logo" src="{{ asset('images/logo.webp') }}" alt="" width="38" height="38">
                         {{ __('common.site_name') }}
                     </a>
                     <p class="sd-muted sd-small" style="margin-top: 12px; max-width: 26em;">{{ __('common.footer_note') }}</p>

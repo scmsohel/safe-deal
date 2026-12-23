@@ -178,13 +178,10 @@
 }
 
 .sd-logo {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: var(--brand);
-    color: var(--brand-fg);
+    flex: none;
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
 }
 
 .sd-nav {
