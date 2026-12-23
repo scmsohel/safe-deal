@@ -1,6 +1,11 @@
 <?php
 
 return [
+    'calc_fee_pct' => 'Service fee (:pct%)',
+    'calc_fee_min' => 'Service fee (minimum ৳:min)',
+    'calc_paid_buyer' => 'paid by the buyer',
+    'calc_paid_seller' => 'paid by the seller',
+    'calc_paid_split' => 'shared 50/50',
     'unverified' => 'Not verified',
     'fee_payer_title' => 'Who pays the fee?',
     'fee_payer_help' => 'The service fee can be paid by the buyer, the seller, or shared 50/50. The other side sees this before accepting, and it cannot be changed after they accept.',
@@ -13,7 +18,6 @@ return [
     'calc_title' => 'How the money works',
     'calc_empty' => 'Type the amount to see the numbers.',
     'calc_amount' => 'Deal amount',
-    'calc_fee' => 'Service fee (total)',
     'calc_fee_free' => 'Service fee: free for now',
     'calc_buyer_share' => 'Fee paid by the buyer',
     'calc_seller_share' => 'Fee paid by the seller',

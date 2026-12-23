@@ -3,6 +3,7 @@
     $field = 'ui-input mt-1';
     $role = old('role', 'buyer');
     $feeBp = (int) round(((float) app(\App\Services\Settings\SettingsService::class)->get('fee_percent')) * 100);
+    $feePct = rtrim(rtrim(number_format($feeBp / 100, 2, '.', ''), '0'), '.');
     $feeMin = (int) app(\App\Services\Settings\SettingsService::class)->get('fee_minimum');
 @endphp
 <x-layouts.app :title="($editing ? __('room.edit_deal') : __('room.new_deal')).' | '.__('common.site_name')">
@@ -20,6 +21,8 @@
                     get valid() { return this.a > 0; },
                     get fee() { return Math.max(Math.floor((this.a * cfg.bp + 5000) / 10000), cfg.min); },
                     get buyerShare() { return this.payer === 'buyer' ? this.fee : (this.payer === 'split' ? Math.floor((this.fee + 1) / 2) : 0); },
+                    get feeLabel() { return (cfg.min > 0 && this.fee === cfg.min && Math.floor((this.a * cfg.bp + 5000) / 10000) < cfg.min) ? cfg.feeMinText : cfg.feeText; },
+                    get payerLabel() { return cfg.who[this.payer]; },
                     fmt(n) { return n.toLocaleString('en-US'); }
                 };
             }
@@ -141,7 +144,7 @@
                 </select>
             </div>
 
-            <div class="space-y-6" x-data="feeCalc(@js(['amount' => (string) old('amount', $deal?->amount), 'payer' => old('fee_payer', $deal?->fee_payer ?? 'split'), 'bp' => $feeBp, 'min' => $feeMin]))">
+            <div class="space-y-6" x-data="feeCalc(@js(['amount' => (string) old('amount', $deal?->amount), 'payer' => old('fee_payer', $deal?->fee_payer ?? 'split'), 'bp' => $feeBp, 'min' => $feeMin, 'feeText' => __('room.calc_fee_pct', ['pct' => $feePct]), 'feeMinText' => __('room.calc_fee_min', ['min' => $feeMin]), 'who' => ['buyer' => __('room.calc_paid_buyer'), 'seller' => __('room.calc_paid_seller'), 'split' => __('room.calc_paid_split')]]))">
             <div>
                 <label for="amount" class="font-medium">{{ __('room.amount') }}</label>
                 <input id="amount" name="amount" type="text" inputmode="numeric" x-model="amount" required value="{{ old('amount', $deal?->amount) }}" class="{{ $field }}" placeholder="1500">
@@ -170,9 +173,13 @@
                 <p x-show="!valid" class="mt-1 text-sm text-muted">{{ __('room.calc_empty') }}</p>
                 <dl x-show="valid" x-cloak class="mt-3 grid gap-2 text-sm">
                     <div class="flex justify-between gap-3"><dt class="text-muted">{{ __('room.calc_amount') }}</dt><dd class="font-semibold" x-text="'৳' + fmt(a)"></dd></div>
-                    <div class="flex justify-between gap-3"><dt class="text-muted">{{ __('room.calc_fee') }}</dt><dd class="font-semibold" x-text="'৳' + fmt(fee)"></dd></div>
-                    <div class="flex justify-between gap-3" x-show="fee > 0"><dt class="text-muted">{{ __('room.calc_buyer_share') }}</dt><dd x-text="'৳' + fmt(buyerShare)"></dd></div>
-                    <div class="flex justify-between gap-3" x-show="fee > 0"><dt class="text-muted">{{ __('room.calc_seller_share') }}</dt><dd x-text="'৳' + fmt(fee - buyerShare)"></dd></div>
+                    <div class="flex justify-between gap-3" x-show="fee > 0">
+                        <dt class="text-muted"><span x-text="feeLabel"></span> <span class="text-fg">· <span x-text="payerLabel"></span></span></dt>
+                        <dd class="font-semibold" x-text="'৳' + fmt(fee)"></dd>
+                    </div>
+                    <div class="flex justify-between gap-3" x-show="fee === 0"><dt class="text-muted">{{ __('room.calc_fee_free') }}</dt><dd class="font-semibold">৳0</dd></div>
+                    <div class="flex justify-between gap-3 pl-3" x-show="fee > 0 && payer === 'split'"><dt class="text-muted">{{ __('room.calc_buyer_share') }}</dt><dd x-text="'৳' + fmt(buyerShare)"></dd></div>
+                    <div class="flex justify-between gap-3 pl-3" x-show="fee > 0 && payer === 'split'"><dt class="text-muted">{{ __('room.calc_seller_share') }}</dt><dd x-text="'৳' + fmt(fee - buyerShare)"></dd></div>
                     <div class="flex justify-between gap-3 border-t border-line pt-2"><dt class="font-semibold">{{ __('room.buyer_pays') }}</dt><dd class="font-bold text-brand" x-text="'৳' + fmt(a + buyerShare)"></dd></div>
                     <div class="flex justify-between gap-3"><dt class="font-semibold">{{ __('room.seller_gets_calc') }}</dt><dd class="font-bold text-brand" x-text="'৳' + fmt(a - (fee - buyerShare))"></dd></div>
                 </dl>
