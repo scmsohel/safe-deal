@@ -23,6 +23,12 @@ class RegisterRequest extends FormRequest
         ]);
     }
 
+    /** Only the digits, Bangla digits turned into English: "১২৩ 456" becomes 123456. */
+    public static function cleanDigits(string $raw): string
+    {
+        return preg_replace('/\D+/', '', strtr($raw, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9'])) ?? '';
+    }
+
     /** Bangla digits to English, drop spaces and dashes, drop +88 / 88 in front: "+880 1712-345678" becomes 01712345678. */
     public static function cleanPhone(string $raw): string
     {

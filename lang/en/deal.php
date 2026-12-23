@@ -43,6 +43,7 @@ return [
         'kyc_already' => 'Your identity check is already sent or approved.',
         'kyc_not_pending' => 'This request was already decided.',
         'kyc_reason_required' => 'Write the reason for the rejection.',
+        'nid_used' => 'This NID is already used by another account.',
         'blocked' => 'Your account is blocked. Contact the admin.',
         'deadline_passed' => 'The payment time is over.',
         'delivery_required' => 'Write what you are delivering.',

@@ -39,6 +39,6 @@ Read this file fully before touching code. It applies to Claude, ChatGPT, Gemini
 
 ## Things you must not do
 
-- NID photos only inside the encrypted private KYC storage (`KycService`). Never type NID numbers into the database or logs, never log image contents. Do not store or log card numbers or passwords for payment accounts.
+- NID photos only inside the encrypted private KYC storage (`KycService`). The NID number is stored only encrypted (`nid_number_enc`) plus a keyed hash (`nid_hash`, for "one NID, one account"), never as plain text, never in logs, chat or the session (`nid_number` is in `dontFlash`). Never log image contents. Do not store or log card numbers or passwords for payment accounts.
 - Do not build features that hold real customers' money until `docs/04-security-and-legal.md` is satisfied and the owner confirms in writing in the roadmap.
 - Do not delete or rewrite `docs/` history. Add to it.

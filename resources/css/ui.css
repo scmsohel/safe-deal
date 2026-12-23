@@ -842,4 +842,73 @@
 .pc-link {
     border: 1px solid var(--brand);
     color: var(--brand);
+/* ---------- photo picker tile (identity check) ---------- */
+.ui-drop {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 1.5px dashed var(--line);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--muted);
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ui-drop:hover,
+.ui-drop:focus-within {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.ui-drop.has-file {
+    border-style: solid;
+    border-color: var(--brand);
+}
+
+.ui-file {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 3;
+}
+
+.ui-drop-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ui-drop-body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    max-width: 90%;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ui-drop.has-file .ui-drop-body {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    color: var(--fg);
+    align-self: end;
+    margin-bottom: 8px;
+}
+
+.ui-drop-t {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }

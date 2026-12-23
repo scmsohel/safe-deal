@@ -10,6 +10,7 @@
         <dl class="sd-facts mt-3">
             <div><dt>{{ __('kyc.user') }}</dt><dd>{{ '@'.$s->user->username }}</dd></div>
             <div><dt>{{ __('kyc.birth_date') }}</dt><dd>{{ $s->birth_date->format('d M Y') }}</dd></div>
+            <div><dt>{{ __('kyc.nid_number') }}</dt><dd class="font-mono">{{ app(\App\Services\Kyc\KycService::class)->nidNumber($s) ?? '—' }}</dd></div>
             <div><dt>{{ __('kyc.phone') }}</dt><dd class="font-mono">{{ $s->phone }}</dd></div>
             <div><dt>{{ __('kyc.submitted') }}</dt><dd>{{ $s->created_at->timezone($tz)->format('d M Y, h:i A') }}</dd></div>
         </dl>

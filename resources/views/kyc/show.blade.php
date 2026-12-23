@@ -27,10 +27,9 @@
         @endif
 
         @if ($canSend)
-            <form method="POST" action="{{ route('kyc.submit') }}" enctype="multipart/form-data" class="sd-panel mt-4 space-y-4" novalidate
+            <form method="POST" action="{{ route('kyc.submit') }}" enctype="multipart/form-data" class="sd-panel mt-4 space-y-5" novalidate
                   x-data="kycForm()" @submit="busy = true">
                 @csrf
-                <h2 class="text-lg font-bold">{{ __('kyc.step_title') }}</h2>
 
                 <div class="grid gap-4 sm:grid-cols-2">
                     <div class="sm:col-span-2">
@@ -39,23 +38,36 @@
                         @error('full_name') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                     </div>
                     <div>
+                        <label for="nid_number" class="ui-lbl">{{ __('kyc.nid_number') }}</label>
+                        <input id="nid_number" name="nid_number" type="text" inputmode="numeric" required autocomplete="off" class="{{ $field }}" placeholder="{{ __('kyc.nid_placeholder') }}">
+                        @error('nid_number') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
                         <label for="birth_date" class="ui-lbl">{{ __('kyc.birth_date') }}</label>
                         <input id="birth_date" name="birth_date" type="date" required max="{{ now()->subYears(18)->toDateString() }}" value="{{ old('birth_date') }}" class="{{ $field }}">
                         @error('birth_date') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                     </div>
-                    <div>
+                    <div class="sm:col-span-2">
                         <label for="phone" class="ui-lbl">{{ __('kyc.phone') }}</label>
                         <input id="phone" name="phone" type="tel" inputmode="numeric" required autocomplete="tel" value="{{ old('phone', $user->phone) }}" class="{{ $field }}" placeholder="01XXXXXXXXX">
                         @error('phone') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-3">
+                <div class="grid gap-3 sm:grid-cols-3">
                     @foreach (['nid_front' => 'photo_front', 'nid_back' => 'photo_back', 'selfie' => 'photo_selfie'] as $name => $key)
-                        <div>
-                            <label for="{{ $name }}" class="ui-lbl">{{ __('kyc.'.$key) }}</label>
-                            <input id="{{ $name }}" name="{{ $name }}" type="file" accept="image/*" @if ($name === 'selfie') capture="user" @endif required
-                                   @change="shrink($event)" class="{{ $field }}" style="padding-block: 8px">
+                        <div x-data="{ file: '', url: '' }">
+                            <span class="ui-lbl">{{ __('kyc.'.$key) }}</span>
+                            <div class="ui-drop mt-1" :class="url ? 'has-file' : ''">
+                                <input id="{{ $name }}" name="{{ $name }}" type="file" accept="image/*" @if ($name === 'selfie') capture="user" @endif required class="ui-file"
+                                       aria-label="{{ __('kyc.'.$key) }}"
+                                       @change="shrink($event); var f = $event.target.files[0]; file = f ? f.name : ''; url = f ? URL.createObjectURL(f) : ''">
+                                <img x-show="url" x-cloak :src="url" alt="" class="ui-drop-img">
+                                <span class="ui-drop-body">
+                                    <x-sd-icon :name="$name === 'selfie' ? 'user' : 'doc'" :size="22" />
+                                    <span class="ui-drop-t" x-text="file || @js(__('kyc.choose'))"></span>
+                                </span>
+                            </div>
                             <p class="ui-hint">{{ $name === 'selfie' ? __('kyc.selfie_help') : __('kyc.photo_help') }}</p>
                             @error($name) <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                         </div>
@@ -70,10 +82,7 @@
                     @error('confirm') <p role="alert" class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="rounded-xl bg-brand-soft p-3 text-sm">
-                    <p class="font-semibold">{{ __('kyc.privacy_title') }}</p>
-                    <p class="ui-hint" style="opacity: 1">{{ $keep > 0 ? __('kyc.privacy_text', ['days' => $keep]) : __('kyc.privacy_text_keep') }}</p>
-                </div>
+                <p class="ui-hint" style="margin-top: 0">🔒 {{ $keep > 0 ? __('kyc.privacy_text', ['days' => $keep]) : __('kyc.privacy_text_keep') }}</p>
 
                 <button type="submit" class="sd-btn sd-btn-primary" :disabled="busy">{{ $status === 'rejected' ? __('kyc.resend') : __('kyc.send') }}</button>
             </form>

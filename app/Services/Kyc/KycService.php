@@ -25,7 +25,7 @@ class KycService
     private const DISK = 'local';
 
     /**
-     * @param  array{full_name: string, birth_date: string, phone: string}  $data
+     * @param  array{full_name: string, birth_date: string, phone: string, nid_number: string}  $data
      * @return KycSubmission
      */
     public function submit(User $user, array $data, UploadedFile $front, UploadedFile $back, UploadedFile $selfie): KycSubmission
@@ -34,15 +34,22 @@ class KycService
             throw new DealException('kyc_already');
         }
 
+        // One NID, one account: another person who is waiting or verified with the same number blocks this one.
+        $hash = $this->nidHash($data['nid_number']);
+        if (KycSubmission::where('nid_hash', $hash)->where('user_id', '!=', $user->id)->whereIn('status', ['pending', 'verified'])->exists()) {
+            throw new DealException('nid_used');
+        }
+
         $paths = [];
         try {
             foreach (['front' => $front, 'back' => $back, 'selfie' => $selfie] as $key => $file) {
                 $paths[$key] = $this->store($user, $file);
             }
 
-            return DB::transaction(function () use ($user, $data, $paths) {
+            return DB::transaction(function () use ($user, $data, $paths, $hash) {
                 $sub = KycSubmission::create([
                     'user_id' => $user->id, 'status' => 'pending',
+                    'nid_number_enc' => Crypt::encryptString($data['nid_number']), 'nid_hash' => $hash,
                     'full_name' => $data['full_name'], 'birth_date' => $data['birth_date'], 'phone' => $data['phone'],
                     'nid_front_path' => $paths['front'], 'nid_back_path' => $paths['back'], 'selfie_path' => $paths['selfie'],
                 ]);
@@ -70,6 +77,18 @@ class KycService
             throw new DealException('kyc_reason_required');
         }
         $this->decide($admin, $sub, 'rejected', mb_substr($reason, 0, 500));
+    }
+
+    /** The NID number for the admin review page. Null after the purge. */
+    public function nidNumber(KycSubmission $sub): ?string
+    {
+        return $sub->nid_number_enc ? Crypt::decryptString($sub->nid_number_enc) : null;
+    }
+
+    /** Keyed hash (needs APP_KEY), so the stored value cannot be matched to a NID without the key. */
+    private function nidHash(string $nid): string
+    {
+        return hash_hmac('sha256', $nid, (string) config('app.key'));
     }
 
     /** The decrypted image bytes, for the admin review page only. Null when the file is gone (purged). */
@@ -101,7 +120,7 @@ class KycService
                         Storage::disk(self::DISK)->delete($s->{$col});
                     }
                 }
-                $s->update(['nid_front_path' => null, 'nid_back_path' => null, 'selfie_path' => null, 'files_purged_at' => now()]);
+                $s->update(['nid_front_path' => null, 'nid_back_path' => null, 'selfie_path' => null, 'nid_number_enc' => null, 'files_purged_at' => now()]);
                 $n++;
             });
 

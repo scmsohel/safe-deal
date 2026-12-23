@@ -29,7 +29,7 @@ function kycAdmin(): User
 function sendKyc(User $user, array $over = [])
 {
     return test()->actingAs($user)->post('/verify', array_merge([
-        'full_name' => 'Rahim Uddin', 'birth_date' => '1995-04-10', 'phone' => '01712345678', 'confirm' => '1',
+        'full_name' => 'Rahim Uddin', 'birth_date' => '1995-04-10', 'phone' => '01712345678', 'nid_number' => '1990123456789', 'confirm' => '1',
         'nid_front' => UploadedFile::fake()->image('f.jpg', 800, 500),
         'nid_back' => UploadedFile::fake()->image('b.jpg', 800, 500),
         'selfie' => UploadedFile::fake()->image('s.jpg', 600, 600),
@@ -63,6 +63,27 @@ it('refuses a second request while one is waiting, a minor, a bad phone and a mi
     sendKyc($user)->assertSessionHasNoErrors();
     sendKyc($user)->assertSessionHas('error');
     expect(KycSubmission::count())->toBe(1);
+});
+
+it('needs a valid NID number, keeps it encrypted, and blocks the same NID on a second account', function () {
+    $a = kycUser();
+    sendKyc($a, ['nid_number' => '12345'])->assertSessionHasErrors('nid_number');
+    sendKyc($a, ['nid_number' => 'abcdefghij'])->assertSessionHasErrors('nid_number');
+
+    sendKyc($a, ['nid_number' => '১৯৯০ 123 456 789'])->assertSessionHasNoErrors();
+    $sub = KycSubmission::first();
+    expect($sub->nid_number_enc)->not->toContain('1990123456789')
+        ->and(app(KycService::class)->nidNumber($sub))->toBe('1990123456789')
+        ->and($sub->nid_hash)->toHaveLength(64)->and($sub->nid_hash)->not->toContain('1990123456789');
+
+    $b = kycUser(['username' => 'karim_02', 'phone' => '01812345678', 'email' => 'k@example.com']);
+    sendKyc($b, ['nid_number' => '1990123456789', 'phone' => '01812345678'])->assertSessionHas('error');
+    expect(KycSubmission::count())->toBe(1);
+
+    // Once the first request is rejected the number is free again.
+    app(KycService::class)->reject(kycAdmin(), $sub, 'blurry');
+    sendKyc($b, ['nid_number' => '1990123456789', 'phone' => '01812345678'])->assertSessionHasNoErrors();
+    expect(KycSubmission::count())->toBe(2);
 });
 
 it('only lets an admin see the list and the images', function () {
@@ -150,5 +171,6 @@ it('deletes the images some days after the decision, and keeps the details', fun
     $sub->update(['reviewed_at' => now()->subDays(91)]);
     expect(app(KycService::class)->purge(90))->toBe(1);
     $paths->each(fn ($p) => Storage::disk('local')->assertMissing($p));
-    expect($sub->fresh()->files_purged_at)->not->toBeNull()->and($sub->fresh()->nid_front_path)->toBeNull()->and($sub->fresh()->full_name)->toBe('Rahim Uddin');
+    expect($sub->fresh()->nid_number_enc)->toBeNull()->and($sub->fresh()->nid_hash)->not->toBeNull()
+        ->and($sub->fresh()->files_purged_at)->not->toBeNull()->and($sub->fresh()->nid_front_path)->toBeNull()->and($sub->fresh()->full_name)->toBe('Rahim Uddin');
 });

@@ -21,11 +21,16 @@ class KycController extends Controller
 
     public function submit(Request $request, KycService $kyc): RedirectResponse
     {
-        $request->merge(['phone' => RegisterRequest::cleanPhone((string) $request->input('phone'))]);
+        $request->merge([
+            'phone' => RegisterRequest::cleanPhone((string) $request->input('phone')),
+            // NID numbers have 10, 13 or 17 digits. Bangla digits and spaces are fine.
+            'nid_number' => RegisterRequest::cleanDigits((string) $request->input('nid_number')),
+        ]);
         $data = $request->validate([
             'full_name' => ['required', 'string', 'min:2', 'max:80'],
             'birth_date' => ['required', 'date', 'before_or_equal:'.now()->subYears(18)->toDateString(), 'after:1900-01-01'],
             'phone' => ['required', 'regex:/^01[3-9]\d{8}$/'],
+            'nid_number' => ['required', 'regex:/^(\d{10}|\d{13}|\d{17})$/'],
             'nid_front' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'nid_back' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'selfie' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
@@ -34,7 +39,7 @@ class KycController extends Controller
 
         try {
             $kyc->submit($request->user(), [
-                'full_name' => trim($data['full_name']), 'birth_date' => $data['birth_date'], 'phone' => $data['phone'],
+                'full_name' => trim($data['full_name']), 'birth_date' => $data['birth_date'], 'phone' => $data['phone'], 'nid_number' => $data['nid_number'],
             ], $request->file('nid_front'), $request->file('nid_back'), $request->file('selfie'));
         } catch (DealException $e) {
             return back()->with('error', __('deal.errors.'.$e->reason));
