@@ -265,4 +265,5 @@ return [
     'you_get' => 'You get',
     'with_whom' => 'Dealing with',
     'done_count' => ':n deals done',
+    'terms_locked' => 'Both sides agreed, so the terms cannot change.',
 ];

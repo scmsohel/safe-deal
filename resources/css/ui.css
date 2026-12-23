@@ -633,3 +633,47 @@
     right: -5px;
     bottom: -3px;
 }
+
+/* ---------- deal room: description and terms ---------- */
+.dr-info {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.dr-info-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--brand-soft);
+    color: var(--brand);
+}
+
+.dr-info-text {
+    margin-top: 2px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.dr-terms {
+    margin-top: 14px;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--brand) 35%, var(--line));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--brand-soft) 55%, var(--surface));
+}
+
+.dr-terms .dr-info-icon {
+    background: var(--brand);
+    color: var(--brand-fg);
+}
+
+.dr-info-note {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 12px;
+}

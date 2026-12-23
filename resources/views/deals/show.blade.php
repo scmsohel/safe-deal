@@ -86,14 +86,23 @@
                 @endif
 
         {{-- Details --}}
-        <div class="sd-panel space-y-4">
-            <div>
-                <h2 class="font-semibold">{{ __('room.description') }}</h2>
-                <p class="mt-1 whitespace-pre-line break-words text-muted">{{ $deal->description }}</p>
+        <div class="sd-panel dr-card">
+            <div class="dr-info">
+                <span class="dr-info-icon"><x-sd-icon name="doc" :size="20" /></span>
+                <div class="min-w-0">
+                    <h2 class="font-semibold">{{ __('room.description') }}</h2>
+                    <p class="dr-info-text">{{ $deal->description }}</p>
+                </div>
             </div>
-            <div>
-                <h2 class="font-semibold">{{ __('room.terms') }}</h2>
-                <p class="mt-1 whitespace-pre-line break-words text-muted">{{ $deal->terms }}</p>
+            <div class="dr-info dr-terms">
+                <span class="dr-info-icon"><x-sd-icon name="lock" :size="20" /></span>
+                <div class="min-w-0">
+                    <h2 class="font-semibold">{{ __('room.terms') }}</h2>
+                    <p class="dr-info-text">{{ $deal->terms }}</p>
+                    @if ($state !== DealState::Invite)
+                        <p class="dr-info-note">{{ __('room.terms_locked') }}</p>
+                    @endif
+                </div>
             </div>
         </div>
 
