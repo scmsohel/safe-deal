@@ -257,4 +257,12 @@ return [
     'chat_with' => 'ডিল',
     'chat_waiting' => 'অন্য পক্ষ এখনো যোগ দেয়নি।',
     'msg_seen' => 'দেখেছেন',
+    'deal_id' => 'Deal ID',
+    'now_title' => 'এখন কী হচ্ছে',
+    'money_title' => 'টাকার হিসাব',
+    'price' => 'ডিলের দাম',
+    'you_pay' => 'আপনি পাঠাবেন',
+    'you_get' => 'আপনি পাবেন',
+    'with_whom' => 'কার সাথে ডিল',
+    'done_count' => ':nটি ডিল সম্পন্ন',
 ];

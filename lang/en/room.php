@@ -257,4 +257,12 @@ return [
     'chat_with' => 'Chat about',
     'chat_waiting' => 'Waiting for the other person to join.',
     'msg_seen' => 'Seen',
+    'deal_id' => 'Deal ID',
+    'now_title' => 'What is happening now',
+    'money_title' => 'Money',
+    'price' => 'Deal price',
+    'you_pay' => 'You send',
+    'you_get' => 'You get',
+    'with_whom' => 'Dealing with',
+    'done_count' => ':n deals done',
 ];

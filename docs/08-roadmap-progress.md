@@ -130,3 +130,5 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 **Header (2026-12-23, owner asked):** language button is text (BN/EN) again, smaller "New deal", menu centred, the section on screen is underlined in the menu (`resources/js/app.js`). Checked on a static copy only.
 
 **Counters (2026-12-23, owner asked):** the big green counter box is gone; users, verified users and completed deals are small chips under the payment line. A zero is shown (verified stays 0 until phone verification exists). Not tested on Laravel.
+
+**Deal page layout (2026-12-23, owner asked to see it first):** white head card with "Deal ID" copy button, "what is happening now" box, money list, only the other party shown (admin and visitors see both), history in a side column. Not run on Laravel.

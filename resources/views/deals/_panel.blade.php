@@ -2,8 +2,8 @@
     use App\Enums\DealState;
     $isBuyer = $myRole === 'buyer';
     $isSeller = $myRole === 'seller';
-    $box = 'mt-6 rounded-2xl border border-brand bg-brand-soft p-4 sm:p-5';
-    $quiet = 'mt-6 rounded-2xl border border-line bg-surface shadow-sm p-4 text-sm text-muted';
+    $box = 'dr-body';
+    $quiet = 'dr-body text-sm';
     $lastFix = $deal->events->where('event', 'fix_requested')->last();
     $fixesLeft = max(0, $deal->max_revisions - $deal->revisions_used);
 @endphp

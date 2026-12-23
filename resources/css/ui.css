@@ -483,3 +483,153 @@
     margin-top: 2px;
     line-height: 1.35;
 }
+
+/* ---------- deal room layout ---------- */
+.dr-cols {
+    display: grid;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.dr-main,
+.dr-side {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    min-width: 0;
+}
+
+@media (min-width: 900px) {
+    .dr-cols {
+        grid-template-columns: minmax(0, 1fr) 340px;
+    }
+}
+
+.dr-card {
+    padding: 16px 18px;
+}
+
+.dr-money {
+    text-align: right;
+    margin-left: auto;
+}
+
+.dr-money .dl-amount {
+    margin-top: 6px;
+}
+
+.dr-id {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.dr-id b {
+    font-family: ui-monospace, monospace;
+    color: var(--fg);
+}
+
+.dr-copy {
+    color: var(--brand);
+    font-weight: 700;
+}
+
+.dr-now {
+    padding: 16px 18px;
+    border: 1px solid var(--brand);
+    border-radius: 16px;
+    background: var(--brand-soft);
+}
+
+.dr-now-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.dr-now-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--brand);
+    color: var(--brand-fg);
+}
+
+.dr-body {
+    margin-top: 12px;
+}
+
+.dr-sum {
+    margin-top: 6px;
+}
+
+.dr-sum > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+}
+
+.dr-sum dt {
+    color: var(--muted);
+}
+
+.dr-sum dd {
+    margin: 0;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.dr-sum > div.is-mine {
+    margin-top: 6px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--brand-soft);
+}
+
+.dr-sum > div.is-mine dt {
+    color: var(--fg);
+    font-weight: 700;
+}
+
+.dr-sum > div.is-mine dd {
+    color: var(--brand);
+    font-size: 20px;
+}
+
+.dr-party {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 10px;
+}
+
+.dr-party + .dr-party {
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+}
+
+.dr-face {
+    position: relative;
+    flex: none;
+}
+
+.dr-face .ui-seal {
+    position: absolute;
+    right: -5px;
+    bottom: -3px;
+}
