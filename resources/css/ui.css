@@ -392,3 +392,26 @@
 .ui-ucstar span:first-child {
     color: var(--accent);
 }
+
+/* ---------- verified / not verified seal ---------- */
+.ui-seal {
+    display: inline-flex;
+    vertical-align: -3px;
+    line-height: 0;
+}
+
+.ui-seal-shape {
+    fill: #9aa4af;
+}
+
+.ui-seal.is-on .ui-seal-shape {
+    fill: #1d9bf0;
+}
+
+.dark .ui-seal-shape {
+    fill: #5f6b76;
+}
+
+.dark .ui-seal.is-on .ui-seal-shape {
+    fill: #3db0ff;
+}

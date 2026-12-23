@@ -49,7 +49,7 @@
     @case(DealState::Pay)
         @if ($isBuyer)
             <div class="{{ $box }}">
-                <h2 class="text-lg font-semibold">{{ __('room.pay_title', ['amount' => number_format($deal->amount)]) }}</h2>
+                <h2 class="text-lg font-semibold">{{ __('room.pay_title', ['amount' => number_format($deal->buyerPayAmount())]) }}</h2>
                 <p class="mt-1 text-sm">{{ __('room.pay_help') }}</p>
                 @if ($adminNumbers)
                     <ul class="mt-3 space-y-1 text-sm">
@@ -101,7 +101,7 @@
                         <div><dt class="text-muted">{{ __('room.pay_method') }}</dt><dd class="font-semibold">{{ __('account.methods.'.$payment->method) }}</dd></div>
                         <div><dt class="text-muted">{{ __('room.pay_from') }}</dt><dd class="font-mono font-semibold">{{ $payment->from_number }}</dd></div>
                         <div><dt class="text-muted">TrxID</dt><dd class="break-all font-mono font-semibold">{{ $payment->trx_id }}</dd></div>
-                        <div><dt class="text-muted">{{ __('room.amount') }}</dt><dd class="font-semibold">৳{{ number_format($deal->amount) }}</dd></div>
+                        <div><dt class="text-muted">{{ __('room.buyer_pays') }}</dt><dd class="font-semibold">৳{{ number_format($deal->buyerPayAmount()) }}</dd></div>
                     </dl>
                 @endif
                 <p class="mt-2 text-sm text-muted">{{ __('room.verify_help') }}</p>
@@ -262,7 +262,7 @@
                     <dl class="mt-2 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
                         <div><dt class="text-muted">{{ __('room.pay_method') }}</dt><dd class="font-semibold">{{ __('account.methods.'.$payment->method) }}</dd></div>
                         <div><dt class="text-muted">{{ __('room.send_to') }}</dt><dd class="font-mono font-semibold">{{ $payment->from_number }}</dd></div>
-                        <div><dt class="text-muted">{{ __('room.send_amount') }}</dt><dd class="font-semibold">৳{{ number_format($deal->amount) }}</dd></div>
+                        <div><dt class="text-muted">{{ __('room.send_amount') }}</dt><dd class="font-semibold">৳{{ number_format($deal->buyerPayAmount()) }}</dd></div>
                     </dl>
                 @endif
                 <p class="mt-2 text-sm text-muted">{{ __('room.refund_help') }}</p>

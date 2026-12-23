@@ -134,13 +134,34 @@ class Deal extends Model
         return $this->due_at !== null && $this->due_at->isPast() && ! $this->state->isFinished();
     }
 
-    public function feeForSeller(): int
+    /** Who pays the fee, from the deal terms: buyer, seller or split. */
+    public const FEE_PAYERS = ['buyer', 'seller', 'split'];
+
+    /** The part of the fee the buyer adds on top of the amount. With a split the buyer takes the extra taka of an odd fee. */
+    public function feeBuyerShare(): int
     {
-        return $this->fee_amount;
+        return match ($this->fee_payer) {
+            'buyer' => $this->fee_amount,
+            'split' => intdiv($this->fee_amount + 1, 2),
+            default => 0,
+        };
     }
 
+    /** The part of the fee taken out of the seller's money. */
+    public function feeSellerShare(): int
+    {
+        return $this->fee_amount - $this->feeBuyerShare();
+    }
+
+    /** What the buyer must send to the admin: the amount plus the buyer's share of the fee. */
+    public function buyerPayAmount(): int
+    {
+        return $this->amount + $this->feeBuyerShare();
+    }
+
+    /** What the admin sends to the seller: the amount minus the seller's share of the fee. */
     public function sellerPayoutAmount(): int
     {
-        return $this->amount - $this->fee_amount;
+        return $this->amount - $this->feeSellerShare();
     }
 }

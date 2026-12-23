@@ -359,7 +359,7 @@ class DealService
                     [$method, $number, $amount] = [$seller->payout_method, $seller->payout_number, $d->sellerPayoutAmount()];
                 } else {
                     $payment = $this->currentPayment($d, 'verified');
-                    [$method, $number, $amount] = [$payment->method, $payment->from_number, $d->amount];
+                    [$method, $number, $amount] = [$payment->method, $payment->from_number, $d->buyerPayAmount()];
                 }
 
                 Payout::create([
@@ -623,7 +623,7 @@ class DealService
         }
     }
 
-    /** @return array{title: string, category: string, description: string, terms: string, amount: int} */
+    /** @return array{title: string, category: string, description: string, terms: string, amount: int, fee_payer: string} */
     private function cleanTerms(array $data): array
     {
         $title = $this->required((string) ($data['title'] ?? ''), 'title_required', 120);
@@ -637,8 +637,13 @@ class DealService
         if (! is_numeric($amount) || (int) $amount != $amount) {
             throw new DealException('bad_amount');
         }
+        // Not sent (old callers): the seller pays, as before.
+        $feePayer = (string) ($data['fee_payer'] ?? 'seller');
+        if (! in_array($feePayer, Deal::FEE_PAYERS, true)) {
+            throw new DealException('bad_fee_payer');
+        }
 
-        return compact('title', 'category', 'description', 'terms') + ['amount' => (int) $amount];
+        return compact('title', 'category', 'description', 'terms') + ['amount' => (int) $amount, 'fee_payer' => $feePayer];
     }
 
     private function required(string $value, string $reason, int $max = 1000): string

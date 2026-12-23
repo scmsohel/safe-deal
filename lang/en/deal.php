@@ -27,6 +27,7 @@ return [
         'amount_too_high' => 'This amount is above your current limit.',
         'amount_too_low' => 'This amount is below the minimum deal amount.',
         'bad_amount' => 'Enter the amount in whole taka.',
+        'bad_fee_payer' => 'Choose who pays the fee: buyer, seller or 50/50.',
         'bad_category' => 'Choose a category from the list.',
         'bad_decision' => 'Choose seller, refund or redo.',
         'bad_hours' => 'Extra time must be between 1 and 168 hours.',

@@ -762,3 +762,30 @@ it('stops a deal that is above what the invited new account may use', function (
     $deal = svc()->create($creator, 'buyer', terms(['amount' => 2000]) + ['invitee_id' => $newcomer->id]);
     expect(reasonOf(fn () => svc()->editTerms($deal, $creator, terms(['amount' => 5000]))))->toBe('invitee_limit');
 });
+
+it('splits the fee by who pays it: buyer pays on top, seller loses it, or half each', function () {
+    (new SettingsService)->update(['fee_percent' => 2.0]);
+    $mk = fn (string $payer, int $amount) => new App\Models\Deal(['amount' => $amount, 'fee_amount' => (new SettingsService)->feeFor($amount), 'fee_payer' => $payer]);
+
+    $seller = $mk('seller', 500);   // fee 10
+    $buyer = $mk('buyer', 500);
+    $split = $mk('split', 500);
+    $odd = $mk('split', 550);       // fee 11: the buyer takes the extra taka
+
+    expect([$seller->buyerPayAmount(), $seller->sellerPayoutAmount()])->toBe([500, 490])
+        ->and([$buyer->buyerPayAmount(), $buyer->sellerPayoutAmount()])->toBe([510, 500])
+        ->and([$split->buyerPayAmount(), $split->sellerPayoutAmount()])->toBe([505, 495])
+        ->and([$odd->buyerPayAmount(), $odd->sellerPayoutAmount()])->toBe([556, 545]);
+});
+
+it('keeps the fee payer on the deal, refuses a bad value and refunds what the buyer really paid', function () {
+    (new SettingsService)->update(['fee_percent' => 2.0]);
+    $creator = person();
+    $data = terms(['amount' => 500, 'fee_payer' => 'buyer']);
+
+    $deal = svc()->create($creator, 'buyer', $data);
+    expect($deal->fee_payer)->toBe('buyer')->and($deal->buyerPayAmount())->toBe(510);
+
+    expect(reasonOf(fn () => svc()->create($creator, 'buyer', ['fee_payer' => 'nobody'] + $data)))->toBe('bad_fee_payer');
+    expect(svc()->create($creator, 'buyer', array_diff_key($data, ['fee_payer' => 1]))->fee_payer)->toBe('seller');
+});

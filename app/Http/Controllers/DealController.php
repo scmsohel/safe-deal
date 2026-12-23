@@ -320,6 +320,7 @@ class DealController extends Controller
             'category' => $request->string('category')->toString(),
             'description' => $request->string('description')->toString(),
             'terms' => $request->string('terms')->toString(),
+            'fee_payer' => $request->string('fee_payer', 'split')->toString(),
             'amount' => preg_replace('/[\s,]/', '', $this->englishDigits($request->string('amount')->toString())),
         ];
     }

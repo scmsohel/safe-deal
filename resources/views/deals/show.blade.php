@@ -47,10 +47,9 @@
             @endif
 
             <dl class="sd-facts mt-5">
-                @unless ($visitor)
-                    <div><dt>{{ __('room.fee') }}</dt><dd>৳{{ number_format($deal->fee_amount) }}</dd></div>
-                    <div><dt>{{ __('room.seller_gets') }}</dt><dd>৳{{ number_format($deal->sellerPayoutAmount()) }}</dd></div>
-                @endunless
+                <div><dt>{{ __('room.buyer_pays') }}</dt><dd>৳{{ number_format($deal->buyerPayAmount()) }}</dd></div>
+                <div><dt>{{ __('room.fee') }} · {{ __('room.fee_by') }}: {{ __('room.fee_payer_'.$deal->fee_payer) }}</dt><dd>৳{{ number_format($deal->fee_amount) }}</dd></div>
+                <div><dt>{{ __('room.seller_gets') }}</dt><dd>৳{{ number_format($deal->sellerPayoutAmount()) }}</dd></div>
                 @if ($deal->due_at && ! $state->isFinished())
                     <div class="{{ $deal->isOverdue() ? 'is-bad' : '' }}">
                         <dt>{{ __('room.deadline') }}</dt>
@@ -68,7 +67,7 @@
                     <div class="min-w-0">
                         <p class="text-xs text-muted">{{ __('room.'.$r) }}</p>
                         @if ($p)
-                            <p class="truncate font-semibold">{{ $p->username }}@if ($myRole === $r) <span class="font-normal text-muted">({{ __('room.you') }})</span>@endif</p>
+                            <p class="truncate font-semibold">{{ $p->username }} <x-verified-badge :on="$p->phone_verified_at !== null" :size="16" />@if ($myRole === $r) <span class="font-normal text-muted">({{ __('room.you') }})</span>@endif</p>
                             <p class="truncate text-sm text-muted">{{ $p->district ? __('districts.'.$p->district) : '' }}
                                 @if ($p->facebook_url && ! $visitor) · <a href="{{ $p->facebook_url }}" rel="nofollow noopener" target="_blank" class="text-brand underline">Facebook</a>@endif
                             </p>

@@ -2,11 +2,28 @@
     $editing = $deal !== null;
     $field = 'ui-input mt-1';
     $role = old('role', 'buyer');
+    $feeBp = (int) round(((float) app(\App\Services\Settings\SettingsService::class)->get('fee_percent')) * 100);
+    $feeMin = (int) app(\App\Services\Settings\SettingsService::class)->get('fee_minimum');
 @endphp
 <x-layouts.app :title="($editing ? __('room.edit_deal') : __('room.new_deal')).' | '.__('common.site_name')">
     <section class="sd-page"><div class="mx-auto max-w-2xl px-4 py-10 sd-rise">
         <h1 class="text-3xl font-bold">{{ $editing ? __('room.edit_deal') : __('room.new_deal') }}</h1>
         <p class="mt-2 text-muted">{{ __('room.create_intro') }}</p>
+
+        <script>
+            // Same rule as SettingsService::feeFor() and Deal::feeBuyerShare(): the server does the real maths, this is only the preview.
+            function feeCalc(cfg) {
+                return {
+                    amount: cfg.amount,
+                    payer: cfg.payer,
+                    get a() { return parseInt(String(this.amount).replace(/[\s,]/g, '').replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }), 10) || 0; },
+                    get valid() { return this.a > 0; },
+                    get fee() { return Math.max(Math.floor((this.a * cfg.bp + 5000) / 10000), cfg.min); },
+                    get buyerShare() { return this.payer === 'buyer' ? this.fee : (this.payer === 'split' ? Math.floor((this.fee + 1) / 2) : 0); },
+                    fmt(n) { return n.toLocaleString('en-US'); }
+                };
+            }
+        </script>
 
         <form method="POST" action="{{ $editing ? route('deals.update', $deal->code) : route('deals.store') }}" class="mt-8 space-y-6" novalidate>
             @csrf
@@ -73,7 +90,7 @@
                         <span class="min-w-0 flex-1">
                             <span class="ui-ucname">
                                 <span x-text="picked && picked.name"></span>
-                                <span x-show="picked && picked.verified" class="sd-tag sd-tag-good">✓ {{ __('room.verified') }}</span>
+                                <span class="ui-seal" :class="picked.verified ? 'is-on' : ''" :title="picked.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                             </span>
                             <span class="ui-ucsub"><span x-text="picked ? '@' + picked.username : ''"></span> · <span x-text="picked ? meta(picked) : ''"></span></span>
                         </span>
@@ -95,7 +112,7 @@
                                         <span class="min-w-0 flex-1">
                                             <span class="ui-ucname">
                                                 <span x-text="u.name"></span>
-                                                <span x-show="u.verified" class="sd-tag sd-tag-good">✓ {{ __('room.verified') }}</span>
+                                                <span class="ui-seal" :class="u.verified ? 'is-on' : ''" :title="u.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                                             </span>
                                             <span class="ui-ucsub"><span x-text="'@' + u.username"></span> · <span x-text="meta(u)"></span></span>
                                         </span>
@@ -124,10 +141,42 @@
                 </select>
             </div>
 
+            <div class="space-y-6" x-data="feeCalc(@js(['amount' => (string) old('amount', $deal?->amount), 'payer' => old('fee_payer', $deal?->fee_payer ?? 'split'), 'bp' => $feeBp, 'min' => $feeMin]))">
             <div>
                 <label for="amount" class="font-medium">{{ __('room.amount') }}</label>
-                <input id="amount" name="amount" type="text" inputmode="numeric" required value="{{ old('amount', $deal?->amount) }}" class="{{ $field }}" placeholder="1500">
+                <input id="amount" name="amount" type="text" inputmode="numeric" x-model="amount" required value="{{ old('amount', $deal?->amount) }}" class="{{ $field }}" placeholder="1500">
                 <p class="mt-1 text-sm text-muted">{{ __('room.amount_help', ['min' => number_format((int) app(\App\Services\Settings\SettingsService::class)->get('deal_min')), 'max' => number_format(app(\App\Services\Deals\DealService::class)->maxAmountFor(auth()->user()))]) }}</p>
+            </div>
+
+
+            <fieldset>
+                <legend class="font-medium">{{ __('room.fee_payer_title') }}</legend>
+                <p class="mt-1 text-sm text-muted">{{ __('room.fee_payer_help') }}</p>
+                <div class="mt-2 grid gap-3 sm:grid-cols-3">
+                    @foreach (['buyer', 'seller', 'split'] as $fp)
+                        <label class="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface shadow-sm p-4 has-[:checked]:border-brand has-[:checked]:bg-brand-soft">
+                            <input type="radio" name="fee_payer" value="{{ $fp }}" x-model="payer" class="mt-1 size-4 accent-[var(--brand)]">
+                            <span>
+                                <span class="block font-semibold">{{ __('room.fee_payer_'.$fp) }}</span>
+                                <span class="block text-sm text-muted">{{ __('room.fee_payer_'.$fp.'_text') }}</span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            <div class="sd-panel" style="box-shadow: none; padding: 18px" aria-live="polite">
+                <p class="font-semibold">{{ __('room.calc_title') }}</p>
+                <p x-show="!valid" class="mt-1 text-sm text-muted">{{ __('room.calc_empty') }}</p>
+                <dl x-show="valid" x-cloak class="mt-3 grid gap-2 text-sm">
+                    <div class="flex justify-between gap-3"><dt class="text-muted">{{ __('room.calc_amount') }}</dt><dd class="font-semibold" x-text="'৳' + fmt(a)"></dd></div>
+                    <div class="flex justify-between gap-3"><dt class="text-muted">{{ __('room.calc_fee') }}</dt><dd class="font-semibold" x-text="'৳' + fmt(fee)"></dd></div>
+                    <div class="flex justify-between gap-3" x-show="fee > 0"><dt class="text-muted">{{ __('room.calc_buyer_share') }}</dt><dd x-text="'৳' + fmt(buyerShare)"></dd></div>
+                    <div class="flex justify-between gap-3" x-show="fee > 0"><dt class="text-muted">{{ __('room.calc_seller_share') }}</dt><dd x-text="'৳' + fmt(fee - buyerShare)"></dd></div>
+                    <div class="flex justify-between gap-3 border-t border-line pt-2"><dt class="font-semibold">{{ __('room.buyer_pays') }}</dt><dd class="font-bold text-brand" x-text="'৳' + fmt(a + buyerShare)"></dd></div>
+                    <div class="flex justify-between gap-3"><dt class="font-semibold">{{ __('room.seller_gets_calc') }}</dt><dd class="font-bold text-brand" x-text="'৳' + fmt(a - (fee - buyerShare))"></dd></div>
+                </dl>
+            </div>
             </div>
 
             <div>
