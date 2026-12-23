@@ -553,3 +553,16 @@ it('finds a person by the full mobile number, but never by part of it, and never
     expect($this->getJson('/users/search?q=017123')->json('users'))->toBe([])
         ->and($this->getJson('/users/search?q=0171234567')->json('users'))->toBe([]);
 });
+
+it('says "you" on the money lines, also to the invited person', function () {
+    $buyer = member();
+    $deal = openDeal($buyer);
+    $you = fn (string $key) => __('room.'.$key, [], 'bn');
+
+    $this->actingAs($buyer)->get('/d/'.$deal->code)->assertOk()
+        ->assertSee($you('you_pay'))->assertSee($you('seller_gets'))->assertDontSee($you('you_get'));
+
+    // Invited, not accepted yet: will be the seller.
+    $this->actingAs(member())->get('/d/'.$deal->code)->assertOk()
+        ->assertSee($you('you_get'))->assertSee($you('buyer_pays'))->assertDontSee($you('you_pay'));
+});

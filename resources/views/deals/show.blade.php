@@ -144,19 +144,23 @@
 
             <aside class="dr-side">
                 {{-- Money: the line that matters to this person is highlighted --}}
+                @php
+                    // Someone invited but not yet accepted already has a side: the empty one. Call them "you" too.
+                    $viewRole = $myRole ?? ($deal->isOpenInviteFor(auth()->user()) ? ($deal->buyer_id ? 'seller' : 'buyer') : null);
+                @endphp
                 <div class="sd-panel dr-card">
                     <h2 class="font-semibold">{{ __('room.money_title') }}</h2>
                     <dl class="dr-sum">
                         <div><dt>{{ __('room.price') }}</dt><dd>৳{{ number_format($deal->amount) }}</dd></div>
-                        <div><dt>{{ __('room.fee') }} ({{ __('room.fee_by') }}: {{ __('room.fee_payer_'.$deal->fee_payer) }})</dt><dd>৳{{ number_format($deal->fee_amount) }}</dd></div>
-                        <div class="{{ $myRole === 'buyer' ? 'is-mine' : '' }}"><dt>{{ $myRole === 'buyer' ? __('room.you_pay') : __('room.buyer_pays') }}</dt><dd>৳{{ number_format($deal->buyerPayAmount()) }}</dd></div>
-                        <div class="{{ $myRole === 'seller' ? 'is-mine' : '' }}"><dt>{{ $myRole === 'seller' ? __('room.you_get') : __('room.seller_gets') }}</dt><dd>৳{{ number_format($deal->sellerPayoutAmount()) }}</dd></div>
+                        <div><dt>{{ __('room.fee') }} ({{ $deal->fee_payer === $viewRole ? __('room.fee_payer_you') : __('room.fee_payer_'.$deal->fee_payer) }})</dt><dd>৳{{ number_format($deal->fee_amount) }}</dd></div>
+                        <div class="{{ $viewRole === 'buyer' ? 'is-mine' : '' }}"><dt>{{ $viewRole === 'buyer' ? __('room.you_pay') : __('room.buyer_pays') }}</dt><dd>৳{{ number_format($deal->buyerPayAmount()) }}</dd></div>
+                        <div class="{{ $viewRole === 'seller' ? 'is-mine' : '' }}"><dt>{{ $viewRole === 'seller' ? __('room.you_get') : __('room.seller_gets') }}</dt><dd>৳{{ number_format($deal->sellerPayoutAmount()) }}</dd></div>
                     </dl>
                 </div>
 
                 {{-- The other side only; a visitor or the admin sees both --}}
                 @php
-                    $others = array_filter(['buyer' => $deal->buyer, 'seller' => $deal->seller], fn ($r) => $r !== $myRole, ARRAY_FILTER_USE_KEY);
+                    $others = array_filter(['buyer' => $deal->buyer, 'seller' => $deal->seller], fn ($r) => $r !== $viewRole, ARRAY_FILTER_USE_KEY);
                 @endphp
                 {{-- The other side as a profile card --}}
                 <div>

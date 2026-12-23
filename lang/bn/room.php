@@ -13,6 +13,7 @@ return [
     'unverified' => 'যাচাই করা নয়',
     'fee_payer_title' => 'ফি কে দেবে?',
     'fee_payer_help' => 'অপর পক্ষ রাজি হওয়ার পর বদলানো যাবে না।',
+    'fee_payer_you' => 'আপনি দেবেন',
     'fee_payer_buyer' => 'ক্রেতা দেবেন',
     'fee_payer_buyer_text' => 'টাকার সাথে ফি যোগ হবে',
     'fee_payer_seller' => 'বিক্রেতা দেবেন',

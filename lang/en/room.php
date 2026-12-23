@@ -13,6 +13,7 @@ return [
     'unverified' => 'Not verified',
     'fee_payer_title' => 'Who pays the fee?',
     'fee_payer_help' => 'Cannot be changed after the other side agrees.',
+    'fee_payer_you' => 'You pay',
     'fee_payer_buyer' => 'Buyer pays',
     'fee_payer_buyer_text' => 'Fee is added to the price',
     'fee_payer_seller' => 'Seller pays',
