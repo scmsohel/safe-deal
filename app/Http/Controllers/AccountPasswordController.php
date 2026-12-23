@@ -15,7 +15,7 @@ class AccountPasswordController extends Controller
         $user = $request->user();
         $hasPassword = $user->password !== null;
 
-        $request->validate([
+        $request->validateWithBag('password', [
             'current_password' => $hasPassword ? ['required', 'string', 'max:200'] : ['nullable'],
             'password' => ['required', 'string', Password::min(8)->max(64), 'confirmed'],
         ]);
