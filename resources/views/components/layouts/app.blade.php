@@ -104,6 +104,7 @@
                             <a href="{{ route('kyc.show') }}"><x-sd-icon name="shield" :size="17" />{{ __('kyc.nav') }}</a>
                             @if ($me->is_admin)
                                 <a href="{{ route('kyc.review') }}"><x-sd-icon name="doc" :size="17" />{{ __('kyc.review_title') }}</a>
+                                <a href="{{ route('phone.review') }}"><x-sd-icon name="phone" :size="17" />{{ __('phone.review_title') }}</a>
                             @endif
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

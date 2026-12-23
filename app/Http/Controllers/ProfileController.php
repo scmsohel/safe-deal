@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileRequest;
+use App\Models\PhoneRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Contracts\View\View;
@@ -11,7 +12,10 @@ class ProfileController extends Controller
 {
     public function edit(Request $request): View
     {
-        return view('account.profile', ['user' => $request->user()]);
+        return view('account.profile', [
+            'user' => $request->user(),
+            'phoneRequest' => PhoneRequest::where('user_id', $request->user()->id)->latest('id')->first(),
+        ]);
     }
 
     public function update(ProfileRequest $request): RedirectResponse

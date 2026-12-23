@@ -22,7 +22,7 @@ return [
     'next_title' => 'Next step',
     'next_text' => 'Start a new deal or open your deals.',
     'profile_title' => 'Your profile',
-    'profile_intro' => 'Fill in these details before you start a deal. Phone number verification comes in the next step.',
+    'profile_intro' => 'Fill in these details before you start a deal.',
     'name' => 'Full name',
     'username' => 'Username',
     'username_help' => 'Lowercase English letters, numbers and _ only. Start with a letter, 3 to 20 characters. Other people can see it.',

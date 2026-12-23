@@ -8,6 +8,8 @@ use App\Http\Controllers\Auth\ManualAuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DealController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PhoneRequestController;
+use App\Http\Controllers\PhoneReviewController;
 use App\Http\Controllers\ProfileCardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Http\Request;
@@ -44,6 +46,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [AccountPasswordController::class, 'update'])->middleware('throttle:20,1')->name('profile.password');
+
+    // Mobile number: add or change is a request, the admin approves it.
+    Route::post('/profile/phone', [PhoneRequestController::class, 'store'])->middleware('throttle:6,60')->name('phone.request');
+    Route::get('/phone-review', [PhoneReviewController::class, 'index'])->name('phone.review');
+    Route::post('/phone-review/{phoneRequest}/approve', [PhoneReviewController::class, 'approve'])->name('phone.review.approve');
+    Route::post('/phone-review/{phoneRequest}/reject', [PhoneReviewController::class, 'reject'])->name('phone.review.reject');
 
     // Profile card, the address behind the QR code. Logged-in members only; a guest is sent to login and then back here.
     Route::get('/u/{username}', ProfileCardController::class)->middleware('throttle:60,1')->name('profile.card');
