@@ -21,6 +21,7 @@
     'flag' => 'M5 21V4M5 4h12l-2 4 2 4H5',
     'home' => 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
     'logout' => 'M9 21H5V3h4M16 17l5-5-5-5M21 12H9',
+    'copy' => 'M9 9h11v11H9zM5 15H4V4h11v1',
     'plus' => 'M12 5v14M5 12h14',
     ];
 @endphp

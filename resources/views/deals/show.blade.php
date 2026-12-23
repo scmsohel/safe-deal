@@ -30,10 +30,11 @@
                 <div class="min-w-0 flex-1">
                     <p class="text-xs font-semibold text-muted">{{ __('deal.categories.'.$deal->category) }}</p>
                     <h1 class="mt-1 break-words text-2xl font-bold tracking-tight sm:text-3xl">{{ $deal->title }}</h1>
-                    <button type="button" class="dr-id" x-data="{ copied: false }"
+                    <button type="button" class="dr-id" x-data="{ copied: false }" aria-label="{{ __('room.copy') }} {{ __('room.deal_id') }}"
                             @click="navigator.clipboard?.writeText(@js($deal->code)).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
                         <span>{{ __('room.deal_id') }}: <b>{{ $deal->code }}</b></span>
-                        <span class="dr-copy" x-text="copied ? @js(__('room.copied')) : @js(__('room.copy'))">{{ __('room.copy') }}</span>
+                        <span class="dr-copy" x-show="!copied" title="{{ __('room.copy') }}"><x-sd-icon name="copy" :size="15" /></span>
+                        <span class="dr-copy" x-show="copied" x-cloak title="{{ __('room.copied') }}"><x-sd-icon name="ok" :size="15" /></span>
                     </button>
                 </div>
                 <div class="dr-money">

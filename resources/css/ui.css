@@ -539,8 +539,8 @@
 }
 
 .dr-copy {
+    display: inline-flex;
     color: var(--brand);
-    font-weight: 700;
 }
 
 .dr-now {
