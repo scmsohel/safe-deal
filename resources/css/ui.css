@@ -415,3 +415,72 @@
 .dark .ui-seal.is-on .ui-seal-shape {
     fill: #3db0ff;
 }
+
+/* ---------- create deal: sections on the left, live summary on the right ---------- */
+.ui-create {
+    display: grid;
+    gap: 20px;
+    align-items: start;
+}
+
+@media (min-width: 1024px) {
+    .ui-create {
+        grid-template-columns: minmax(0, 1fr) 340px;
+        gap: 28px;
+    }
+
+    .ui-aside {
+        position: sticky;
+        top: 88px;
+    }
+}
+
+/* On a phone the summary sits just before the buttons: .ui-main dissolves and the order is set below. */
+.ui-main {
+    display: contents;
+}
+
+.ui-aside {
+    order: 50;
+}
+
+.ui-btns {
+    order: 99;
+}
+
+@media (min-width: 1024px) {
+    .ui-main {
+        display: grid;
+        gap: 20px;
+        min-width: 0;
+    }
+
+    .ui-aside,
+    .ui-btns {
+        order: 0;
+    }
+}
+
+.ui-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.ui-step {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--brand-fg);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ui-summary {
+    background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--brand-soft) 50%, var(--surface)));
+}

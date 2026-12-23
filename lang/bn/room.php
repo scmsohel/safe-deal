@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'step_people' => 'কার সাথে ডিল?',
+    'step_details' => 'ডিলটা কী?',
+    'step_money' => 'টাকা আর ফি',
+    'step_terms' => 'শর্ত',
     'calc_fee_pct' => 'সার্ভিস ফি (:pct%)',
     'calc_fee_min' => 'সার্ভিস ফি (সর্বনিম্ন ৳:min)',
     'calc_paid_buyer' => 'ক্রেতা দেবেন',

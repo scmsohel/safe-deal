@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'step_people' => 'Who is this with?',
+    'step_details' => 'What is the deal?',
+    'step_money' => 'Amount and fee',
+    'step_terms' => 'Terms',
     'calc_fee_pct' => 'Service fee (:pct%)',
     'calc_fee_min' => 'Service fee (minimum ৳:min)',
     'calc_paid_buyer' => 'paid by the buyer',
