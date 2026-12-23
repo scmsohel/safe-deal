@@ -46,7 +46,7 @@ return [
     'identifier' => 'Email or username',
     'password' => 'Password',
     'password_confirm' => 'Confirm password',
-    'password_help' => 'At least 8 characters.',
+    'password_help' => 'At least 8 characters, for example rahim2026.',
     'password_show' => 'Show',
     'password_hide' => 'Hide',
     'remember' => 'Keep me logged in on this device',

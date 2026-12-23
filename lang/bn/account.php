@@ -46,7 +46,7 @@ return [
     'identifier' => 'ইমেইল বা ইউজারনেম',
     'password' => 'পাসওয়ার্ড',
     'password_confirm' => 'পাসওয়ার্ড আবার দিন',
-    'password_help' => 'কমপক্ষে 8টা অক্ষর।',
+    'password_help' => 'কমপক্ষে 8 অক্ষর (ইংরেজি 8, চার না)। যেমন: rahim2026',
     'password_show' => 'দেখান',
     'password_hide' => 'লুকান',
     'remember' => 'এই ডিভাইসে লগইন করা থাকুক',
