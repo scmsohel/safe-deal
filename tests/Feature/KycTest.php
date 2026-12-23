@@ -21,7 +21,9 @@ function kycUser(array $over = []): User
 
 function kycAdmin(): User
 {
-    return User::factory()->create(['is_admin' => true, 'username' => 'boss_01', 'profile_completed_at' => now()]);
+    static $n = 0;
+
+    return User::factory()->create(['is_admin' => true, 'username' => 'boss_'.++$n, 'profile_completed_at' => now()]);
 }
 
 function sendKyc(User $user, array $over = [])
@@ -111,6 +113,7 @@ it('rejects with a reason and lets the person send again', function () {
     $this->actingAs($admin)->post("/kyc-review/{$sub->id}/reject", ['reason' => 'The photo is blurry'])->assertRedirect();
     expect($user->fresh()->kyc_status)->toBe('rejected')->and($sub->fresh()->reject_reason)->toBe('The photo is blurry');
 
+    $user = $user->fresh();
     $this->actingAs($user)->withoutVite()->get('/verify')->assertOk()->assertSee('The photo is blurry');
     sendKyc($user)->assertSessionHasNoErrors();
     expect(KycSubmission::count())->toBe(2)->and($user->fresh()->kyc_status)->toBe('pending');
