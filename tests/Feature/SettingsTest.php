@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Pages\Settings\FeeSettings;
+use App\Filament\Pages\Settings\MaintenanceSettings;
 use App\Filament\Pages\Settings\PaymentNumbersSettings;
 use App\Filament\Pages\Settings\TimeLimitsSettings;
 use App\Models\User;
@@ -142,4 +143,18 @@ it('saves a payment number with its method and type from the admin page', functi
     expect(settings()->get('admin_rocket_number'))->toBe('01912345678')
         ->and(settings()->get('admin_rocket_type'))->toBe('agent')
         ->and(settings()->get('admin_bkash_number'))->toBe('');
+});
+
+it('keeps the maintenance part choices saved while the master switch is off', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    Livewire::actingAs(adminUser())
+        ->test(MaintenanceSettings::class)
+        ->fillForm(['maintenance_on' => false, 'maintenance_stop_kyc' => true, 'maintenance_stop_deals' => false])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(settings()->get('maintenance_on'))->toBe(0)
+        ->and(settings()->get('maintenance_stop_kyc'))->toBe(1)
+        ->and(settings()->get('maintenance_stop_deals'))->toBe(0);
 });
