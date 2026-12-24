@@ -42,8 +42,8 @@ class MaintenanceSettings extends SettingsPage
                         Textarea::make('maintenance_message')->label(__('settings.maint_message'))->helperText(__('settings.maint_message_help'))->rows(2)->maxLength(300)
                             ->disabled(fn (Get $get) => ! $get('maintenance_on'))->dehydrated(),
                     ])->extraAttributes(fn (Get $get) => $get('maintenance_on')
-                        ? ['style' => 'transition: opacity .2s']
-                        : ['style' => 'opacity: .45; filter: blur(1.5px); pointer-events: none; user-select: none; transition: opacity .2s', 'aria-disabled' => 'true']),
+                        ? ['style' => 'margin-left: 1.75rem; padding-left: 1rem; border-left: 2px solid rgba(128, 128, 128, .3); transition: opacity .2s']
+                        : ['style' => 'margin-left: 1.75rem; padding-left: 1rem; border-left: 2px solid rgba(128, 128, 128, .3); opacity: .45; filter: blur(1.5px); pointer-events: none; user-select: none; transition: opacity .2s', 'aria-disabled' => 'true']),
                 ]),
         ];
     }
