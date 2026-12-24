@@ -3,6 +3,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages;
+use App\Filament\Resources\UserResource\RelationManagers;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -82,6 +83,15 @@ class UserResource extends Resource
                 TextColumn::make('sell_max_amount')->label(__('admin.sell_max_amount'))->placeholder('-'),
             ])
             ->recordActions([EditAction::make()]);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            RelationManagers\SellerDealsRelationManager::class,
+            RelationManagers\BuyerDealsRelationManager::class,
+            RelationManagers\RatingsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array

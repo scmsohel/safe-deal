@@ -58,6 +58,24 @@ class User extends Authenticatable implements FilamentUser
         return $this->kyc_status === 'verified' && filled($this->phone);
     }
 
+    /** @return HasMany<Deal, $this> */
+    public function dealsAsBuyer(): HasMany
+    {
+        return $this->hasMany(Deal::class, 'buyer_id');
+    }
+
+    /** @return HasMany<Deal, $this> */
+    public function dealsAsSeller(): HasMany
+    {
+        return $this->hasMany(Deal::class, 'seller_id');
+    }
+
+    /** @return HasMany<Rating, $this> */
+    public function ratingsReceived(): HasMany
+    {
+        return $this->hasMany(Rating::class, 'ratee_id');
+    }
+
     /** @return HasMany<KycSubmission, $this> */
     public function kycSubmissions(): HasMany
     {

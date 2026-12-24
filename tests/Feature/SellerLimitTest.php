@@ -115,3 +115,8 @@ it('lets only an admin open the all-deals list in the admin panel', function () 
     $this->actingAs(person())->get('/admin/deals')->assertForbidden();
     $this->actingAs(admin())->get('/admin/deals')->assertOk();
 });
+
+it('shows the user page with deals and reviews to an admin', function () {
+    $user = person();
+    $this->actingAs(admin())->get("/admin/users/{$user->id}/edit")->assertOk();
+});
