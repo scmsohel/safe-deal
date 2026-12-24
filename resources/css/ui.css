@@ -1117,7 +1117,7 @@
 }
 
 .sd-toast-bad { --tone: #dc2626; }
-.sd-toast p { flex: 1; }
+.sd-toast p { flex: 1; font-weight: 600; }
 
 .sd-toast-mark {
     display: grid;
