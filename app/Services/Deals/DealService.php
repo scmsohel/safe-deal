@@ -13,6 +13,7 @@ use App\Models\Payout;
 use App\Models\Rating;
 use App\Models\Report;
 use App\Models\User;
+use App\Services\Settings\Maintenance;
 use App\Services\Settings\SettingsService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
@@ -51,6 +52,7 @@ class DealService
      */
     public function create(User $user, string $role, array $data): Deal
     {
+        app(Maintenance::class)->assertOpen('deals', $user);
         $this->mustBeAllowedToTrade($user);
 
         if (! in_array($role, ['buyer', 'seller'], true)) {
@@ -111,6 +113,7 @@ class DealService
     /** The other side accepts. From now the terms are locked and the buyer has pay_hours to pay. */
     public function accept(Deal $deal, User $user): Deal
     {
+        app(Maintenance::class)->assertOpen('accept', $user);
         return $this->tx($deal, function (Deal $d) use ($user) {
             $this->mustBe($d, DealState::Invite);
             if ($user->id === $d->creator_id) {
@@ -170,6 +173,7 @@ class DealService
 
     public function submitPayment(Deal $deal, User $buyer, string $method, string $fromNumber, string $trxId): Deal
     {
+        app(Maintenance::class)->assertOpen('payments', $buyer);
         $method = strtolower(trim($method));
         $fromNumber = preg_replace('/[\s-]/', '', $fromNumber) ?? '';
         $trxId = strtoupper(trim($trxId));

@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'paused_default' => 'The website is under maintenance. This part is paused for a short time. Please try again later.',
+    'maint_banner' => 'Maintenance: your running deals are safe and continue.',
+    'maint_paused' => 'Paused now:',
+    'maint_services' => [
+        'deals' => 'new deals',
+        'accept' => 'accepting deals',
+        'payments' => 'sending payment details',
+        'signups' => 'new sign-ups',
+        'kyc' => 'new identity requests',
+    ],
     'popup_title' => 'Cannot continue',
     'popup_close' => 'OK, understood',
     'restriction_default' => 'Please contact the admin.',
@@ -47,6 +57,7 @@ return [
         'restricted_buy' => 'You cannot buy right now. Reason: :reason',
         'restricted_sell' => 'You cannot sell right now. Reason: :reason',
         'restricted_sell_amount' => 'Your selling limit is :max ৳ per deal. Reason: :reason',
+        'paused' => ':message',
         'kyc_required' => 'Verify your identity first (menu: Identity check), then you can open or accept deals.',
         'kyc_already' => 'Your identity check is already sent or approved.',
         'kyc_not_pending' => 'This request was already decided.',

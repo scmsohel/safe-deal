@@ -23,6 +23,7 @@ class GoogleLoginService
                 ?? User::where('email', $email)->first();
 
             if (! $user) {
+                app(\App\Services\Settings\Maintenance::class)->assertOpen('signups');
                 $user = new User;
                 $user->email = $email;
                 $user->name = $google->getName() ?: strstr($email, '@', true);

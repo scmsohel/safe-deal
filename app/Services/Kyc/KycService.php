@@ -30,6 +30,7 @@ class KycService
      */
     public function submit(User $user, array $data, UploadedFile $front, UploadedFile $back, UploadedFile $selfie): KycSubmission
     {
+        app(\App\Services\Settings\Maintenance::class)->assertOpen('kyc', $user);
         if (in_array($user->kyc_status, ['pending', 'verified'], true)) {
             throw new DealException('kyc_already');
         }

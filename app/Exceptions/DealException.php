@@ -12,7 +12,7 @@ use DomainException;
 class DealException extends DomainException
 {
     /** Reasons that are shown in a pop-up, because they stop the person from doing what they came to do. */
-    public const POPUP = ['restricted_buy', 'restricted_sell', 'restricted_sell_amount', 'seller_verify_needed', 'seller_amount_verify_needed'];
+    public const POPUP = ['restricted_buy', 'restricted_sell', 'restricted_sell_amount', 'seller_verify_needed', 'seller_amount_verify_needed', 'paused'];
 
     /** @param array<string, string|int> $params */
     public function __construct(public readonly string $reason, public readonly array $params = [])

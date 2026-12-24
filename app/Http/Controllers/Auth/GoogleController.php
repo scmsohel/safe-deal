@@ -34,7 +34,11 @@ class GoogleController extends Controller
             return redirect()->route('home')->with('error', __('account.login_failed'));
         }
 
-        $user = $service->findOrCreate($google);
+        try {
+            $user = $service->findOrCreate($google);
+        } catch (\App\Exceptions\DealException $e) {
+            return redirect()->route('home')->with($e->flash());
+        }
 
         Auth::login($user, remember: true);
         $request->session()->regenerate();
