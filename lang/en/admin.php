@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'deals' => 'Deals',
+    'deal' => 'Deal',
+    'code' => 'Deal ID',
+    'title' => 'Title',
+    'amount' => 'Amount',
+    'state' => 'Step',
+    'buyer' => 'Buyer',
+    'seller' => 'Seller',
+    'created' => 'Created',
+    'open_deal' => 'Open',
     'users' => 'Users',
     'user' => 'User',
     'name' => 'Name',

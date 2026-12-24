@@ -110,3 +110,8 @@ it('lets only an admin open the users list in the admin panel', function () {
     $this->actingAs(person())->get('/admin/users')->assertForbidden();
     $this->actingAs(admin())->get('/admin/users')->assertOk();
 });
+
+it('lets only an admin open the all-deals list in the admin panel', function () {
+    $this->actingAs(person())->get('/admin/deals')->assertForbidden();
+    $this->actingAs(admin())->get('/admin/deals')->assertOk();
+});
