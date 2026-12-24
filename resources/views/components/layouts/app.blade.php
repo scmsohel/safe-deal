@@ -20,6 +20,11 @@
             }
         } catch (e) {}
     </script>
+    <script>
+        try {
+            if (!sessionStorage.getItem('splash')) { document.documentElement.classList.add('splash'); sessionStorage.setItem('splash', '1'); }
+        } catch (e) {}
+    </script>
 
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
     <link rel="icon" type="image/png" href="{{ asset('images/icon-192.png') }}" sizes="192x192">
@@ -36,6 +41,8 @@
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-brand focus:px-3 focus:py-2 focus:text-brand-fg">
         {{ __('common.skip_to_content') }}
     </a>
+
+    <x-splash />
 
     <p class="sd-beta">{{ __('common.beta_notice') }}</p>
 

@@ -140,3 +140,4 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 - Profile card page lists the member's reviews (not hidden ones). Profile page uses two columns on computers.
 **KYC form v2 (2026-12-23, owner asked):** `/verify` now has an NID number field (10, 13 or 17 digits; Bangla digits accepted), photo tiles with preview instead of the native file boxes, shorter texts. New migration `2026_12_23_000200` (`kyc_submissions.nid_number_enc`, `nid_hash`). Same NID cannot be pending or verified on two accounts (`nid_used`). Admin sees the number on the review page. Purge erases the number but keeps the hash. Written without running Laravel: NEXT person asks the owner to run `git pull && bash scripts/test.sh && bash scripts/update.sh`, fix failures, then look at `/verify` at 390px, light and dark.
 - New deal page uses two columns on computers.
+- Loading screen with the logo (`x-splash`), shown once per browser tab.
