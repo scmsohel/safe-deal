@@ -1223,3 +1223,23 @@
 .sd-bellp { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sd-bellfull { padding: 0 12px 12px; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
 .sd-bellempty { margin: 0; padding: 14px 8px; color: var(--muted); font-size: 14px; text-align: center; }
+
+/* ---------- "show more" box (older history) ---------- */
+.dl-more { margin-top: 10px; }
+
+.dl-more summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.dl-more summary::-webkit-details-marker { display: none; }
+.dl-more summary::before { content: "\25B8  "; }
+.dl-more[open] summary::before { content: "\25BE  "; }
+.dl-more summary:hover { color: var(--fg); border-color: var(--brand); }

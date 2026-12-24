@@ -121,7 +121,11 @@
             </button>
         </header>
 
-        <p class="truncate border-b border-line bg-bg px-3 py-1 text-[11px] text-muted" x-text="title"></p>
+        {{-- Which deal this chat is about: bold, with a small document icon, so it reads as a label. --}}
+        <p class="flex items-center gap-1.5 border-b border-line bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand">
+            <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            <span class="truncate" x-text="title"></span>
+        </p>
 
         <div x-ref="list" class="flex-1 space-y-1.5 overflow-y-auto bg-bg px-3 py-3" aria-live="polite">
             <p class="mb-2 rounded-lg bg-accent-soft px-2.5 py-1.5 text-center text-[11px] leading-snug">{{ __('room.chat_warning') }}</p>

@@ -188,9 +188,14 @@
             {{-- Timeline --}}
             <div class="sd-panel dr-card">
                 <h2 class="font-semibold">{{ __('room.timeline') }}</h2>
+                @php
+                    // Newest first. Show the latest 5; the older ones open with "show more", like the report box.
+                    $history = $deal->events->sortByDesc('id')->filter(fn ($e) => $isAdmin || ! in_array($e->event, ['reported', 'verify_overdue', 'rated'], true))->values();
+                    $recent = $history->take(5);
+                    $older = $history->slice(5);
+                @endphp
                 <ol class="sd-timeline mt-3">
-                    @foreach ($deal->events->sortByDesc('id') as $e)
-                        @continue(! $isAdmin && in_array($e->event, ['reported', 'verify_overdue', 'rated'], true))
+                    @foreach ($recent as $e)
                         <li>
                             <p class="text-sm font-medium">{{ __('room.events.'.$e->event) }}</p>
                             <p class="text-xs text-muted">{{ $e->actor ? ($e->actor->is_admin ? __('room.admin') : $e->actor->username) : __('room.system') }} · {{ $fmt($e->created_at) }}</p>
@@ -198,6 +203,20 @@
                         </li>
                     @endforeach
                 </ol>
+                @if ($older->isNotEmpty())
+                    <details class="dl-more">
+                        <summary>{{ __('room.history_more', ['n' => $older->count()]) }}</summary>
+                        <ol class="sd-timeline mt-2">
+                            @foreach ($older as $e)
+                                <li>
+                                    <p class="text-sm font-medium">{{ __('room.events.'.$e->event) }}</p>
+                                    <p class="text-xs text-muted">{{ $e->actor ? ($e->actor->is_admin ? __('room.admin') : $e->actor->username) : __('room.system') }} · {{ $fmt($e->created_at) }}</p>
+                                    @if ($e->note) <p class="mt-0.5 whitespace-pre-line break-words text-sm text-muted">{{ $e->note }}</p> @endif
+                                </li>
+                            @endforeach
+                        </ol>
+                    </details>
+                @endif
             </div>
 
                 @endunless

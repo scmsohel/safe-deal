@@ -99,6 +99,7 @@ return [
     'rate_comment' => 'Comment (optional)',
     'rate_send' => 'Send rating',
     'timeline' => 'History',
+    'history_more' => 'Show :n older',
     'report_title' => 'Report a problem with this deal',
     'report_help' => 'Tell the admin what is wrong.',
     'report_send' => 'Send report',
