@@ -7,9 +7,11 @@ use App\Filament\Resources\UserResource\RelationManagers;
 use App\Models\User;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -68,6 +70,29 @@ class UserResource extends Resource
         ]);
     }
 
+    /** Everything about one person, for the admin only. NID photos stay on the KYC review page. */
+    public static function infolist(Schema $schema): Schema
+    {
+        $text = fn (string $name, string $label) => TextEntry::make($name)->label(__($label))->placeholder('-');
+
+        return $schema->components([
+            Section::make(__('admin.profile'))->columns(2)->columnSpanFull()->schema([
+                $text('name', 'admin.name'),
+                $text('username', 'admin.username'),
+                $text('email', 'admin.email')->copyable(),
+                $text('phone', 'admin.phone')->copyable(),
+                $text('district', 'admin.district'),
+                $text('facebook_url', 'admin.facebook'),
+                $text('payout_method', 'admin.payout_method'),
+                $text('payout_number', 'admin.payout_number')->copyable(),
+                $text('kyc_status', 'admin.kyc')->badge(),
+                $text('created_at', 'admin.joined')->dateTime('d M Y, h:i A'),
+                $text('last_seen_at', 'admin.last_seen')->since(),
+                $text('restriction_reason', 'admin.restriction_reason'),
+            ]),
+        ]);
+    }
+
     public static function table(Table $table): Table
     {
         return $table
@@ -82,7 +107,8 @@ class UserResource extends Resource
                 IconColumn::make('sell_blocked')->label(__('admin.sell_blocked_short'))->boolean(),
                 TextColumn::make('sell_max_amount')->label(__('admin.sell_max_amount'))->placeholder('-'),
             ])
-            ->recordActions([EditAction::make()]);
+            ->recordUrl(fn (User $record) => static::getUrl('view', ['record' => $record]))
+            ->recordActions([ViewAction::make(), EditAction::make()]);
     }
 
     public static function getRelations(): array
@@ -98,6 +124,7 @@ class UserResource extends Resource
     {
         return [
             'index' => Pages\ListUsers::route('/'),
+            'view' => Pages\ViewUser::route('/{record}'),
             'edit' => Pages\EditUser::route('/{record}/edit'),
         ];
     }

@@ -116,6 +116,8 @@
                             <a href="{{ route('profile.edit') }}"><x-sd-icon name="user" :size="17" />{{ __('account.profile_title') }}</a>
                             <a href="{{ route('kyc.show') }}"><x-sd-icon name="shield" :size="17" />{{ __('kyc.nav') }}</a>
                             @if ($me->is_admin)
+                                <a href="{{ url('/admin') }}"><x-sd-icon name="list" :size="17" />{{ __('admin.panel') }}</a>
+                                <a href="{{ url('/admin/users') }}"><x-sd-icon name="user" :size="17" />{{ __('admin.all_users') }}</a>
                                 <a href="{{ route('kyc.review') }}"><x-sd-icon name="doc" :size="17" />{{ __('kyc.review_title') }}</a>
                                 <a href="{{ route('phone.review') }}"><x-sd-icon name="phone" :size="17" />{{ __('phone.review_title') }}</a>
                             @endif
