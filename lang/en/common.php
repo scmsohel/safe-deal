@@ -19,4 +19,5 @@ return [
     'confirm_title' => 'Are you sure?',
     'confirm_yes' => 'Yes, do it',
     'confirm_no' => 'No, go back',
+    'close' => 'Close',
 ];

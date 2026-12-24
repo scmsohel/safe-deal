@@ -19,4 +19,5 @@ return [
     'confirm_title' => 'আপনি কি নিশ্চিত?',
     'confirm_yes' => 'হ্যাঁ, নিশ্চিত',
     'confirm_no' => 'না, থাক',
+    'close' => 'বন্ধ করুন',
 ];
