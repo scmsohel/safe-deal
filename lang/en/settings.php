@@ -2,6 +2,7 @@
 
 return [
     'title' => 'Settings',
+    'group' => 'Settings',
     'save' => 'Save',
     'saved' => 'Settings saved. They apply to new deals. Running deals do not change.',
     'hours' => 'hours',

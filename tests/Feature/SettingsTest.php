@@ -1,6 +1,8 @@
 <?php
 
-use App\Filament\Pages\PlatformSettings;
+use App\Filament\Pages\Settings\FeeSettings;
+use App\Filament\Pages\Settings\PaymentNumbersSettings;
+use App\Filament\Pages\Settings\TimeLimitsSettings;
 use App\Models\User;
 use App\Services\Settings\SettingsService;
 use Filament\Facades\Filament;
@@ -90,19 +92,30 @@ it('copies the settings onto a new deal so later changes do not touch it', funct
         ->and($s->snapshot(1500)['fee_amount'])->toBe(75);
 });
 
-it('lets an admin open the settings page and blocks everyone else', function () {
-    $this->actingAs(adminUser())->get('/admin/platform-settings')->assertOk();
+it('lets an admin open every settings page and blocks everyone else', function () {
+    $pages = ['maintenance', 'fee', 'limits', 'time', 'numbers', 'contact'];
+    foreach ($pages as $p) {
+        $this->actingAs(adminUser())->get("/admin/settings/{$p}")->assertOk();
+    }
 
     auth()->logout();
-    $this->actingAs(User::factory()->create(['is_admin' => false]))->get('/admin/platform-settings')->assertForbidden();
+    foreach ($pages as $p) {
+        $this->actingAs(User::factory()->create(['is_admin' => false]))->get("/admin/settings/{$p}")->assertForbidden();
+    }
 });
 
 it('saves settings from the admin page', function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
     Livewire::actingAs(adminUser())
-        ->test(PlatformSettings::class)
-        ->fillForm(['fee_percent' => 4, 'deliver_hours' => 48])
+        ->test(FeeSettings::class)
+        ->fillForm(['fee_percent' => 4])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    Livewire::actingAs(adminUser())
+        ->test(TimeLimitsSettings::class)
+        ->fillForm(['deliver_hours' => 48])
         ->call('save')
         ->assertHasNoFormErrors();
 
@@ -121,7 +134,7 @@ it('saves a payment number with its method and type from the admin page', functi
     Filament::setCurrentPanel(Filament::getPanel('admin'));
 
     Livewire::actingAs(adminUser())
-        ->test(PlatformSettings::class)
+        ->test(PaymentNumbersSettings::class)
         ->fillForm(['accounts' => [['method' => 'rocket', 'type' => 'agent', 'number' => '01912345678']]])
         ->call('save')
         ->assertHasNoFormErrors();
