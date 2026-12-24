@@ -6,7 +6,10 @@ use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
-/** The 6-digit code for a password reset. Plain text on purpose: nothing to click, nothing to fake. */
+/**
+ * The 6-digit code for a password reset. HTML with a plain-text copy, and no
+ * links in either on purpose: nothing to click, nothing to fake.
+ */
 class PasswordResetCode extends Mailable
 {
     public function __construct(
@@ -22,6 +25,9 @@ class PasswordResetCode extends Mailable
 
     public function content(): Content
     {
-        return new Content(text: 'emails.password-reset-code');
+        return new Content(
+            view: 'emails.password-reset-code-html',
+            text: 'emails.password-reset-code',
+        );
     }
 }

@@ -192,3 +192,13 @@ it('does not show an error page when the mail server is down', function () {
 
     $this->post('/forgot-password', ['email' => 'rahim@example.com'])->assertRedirect(route('password.reset'))->assertSessionHasNoErrors();
 });
+
+it('sends a designed email that shows the code and has no links', function () {
+    $mail = new PasswordResetCode('519740', 'Rahim <b>', 15);
+
+    $mail->assertSeeInHtml('519740')
+        ->assertSeeInHtml('Rahim <b>')
+        ->assertSeeInHtml(__('account.mail_title'))
+        ->assertDontSeeInHtml('<a ', false)
+        ->assertSeeInText('519740');
+});

@@ -80,6 +80,7 @@ return [
     'no_code' => 'Did not get a code?',
     'send_again' => 'Send again',
     'mail_subject' => 'Your :site password code',
+    'mail_title' => 'Password reset code',
     'mail_hello' => 'Hello :name,',
     'mail_code_is' => 'Your code to set a new password is:',
     'mail_expire' => 'The code works for :minutes minutes.',

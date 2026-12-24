@@ -80,6 +80,7 @@ return [
     'no_code' => 'কোড পাননি?',
     'send_again' => 'আবার পাঠান',
     'mail_subject' => 'আপনার :site পাসওয়ার্ড কোড',
+    'mail_title' => 'পাসওয়ার্ড রিসেট কোড',
     'mail_hello' => 'হ্যালো :name,',
     'mail_code_is' => 'নতুন পাসওয়ার্ড দেওয়ার কোড:',
     'mail_expire' => 'কোডটা :minutes মিনিট চলবে।',
