@@ -52,6 +52,17 @@
         </div>
     @endif
 
+    @if (session('popup'))
+        <div x-data="{ open: true }" x-show="open" x-cloak @keydown.escape.window="open = false"
+             class="fixed inset-0 z-50 grid place-items-center p-4" style="background: rgba(0,0,0,.45)">
+            <div role="alertdialog" aria-modal="true" aria-labelledby="popup-title" class="sd-panel w-full max-w-sm text-center" @click.outside="open = false">
+                <h2 id="popup-title" class="text-lg font-bold">{{ session('popup')['title'] }}</h2>
+                <p class="mt-2 text-sm">{{ session('popup')['text'] }}</p>
+                <button type="button" class="sd-btn sd-btn-primary mt-4" @click="open = false" x-init="$nextTick(() => $el.focus())">{{ __('deal.popup_close') }}</button>
+            </div>
+        </div>
+    @endif
+
     @if (session('error'))
         <div role="alert" class="bg-red-100 text-red-900 text-sm dark:bg-red-950 dark:text-red-100">
             <p class="mx-auto max-w-6xl px-4 py-2 text-center">{{ session('error') }}</p>

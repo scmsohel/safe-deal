@@ -28,7 +28,7 @@ it('rejects a language the site does not offer', function () {
 });
 
 it('has the same translation keys in Bangla and English', function () {
-    foreach (['common', 'home', 'account', 'districts', 'settings', 'deal', 'room', 'kyc'] as $file) {
+    foreach (['common', 'home', 'account', 'districts', 'settings', 'deal', 'room', 'kyc', 'admin'] as $file) {
         $bn = array_keys(Arr::dot(trans($file, [], 'bn')));
         $en = array_keys(Arr::dot(trans($file, [], 'en')));
 

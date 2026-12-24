@@ -42,7 +42,7 @@ class KycController extends Controller
                 'full_name' => trim($data['full_name']), 'birth_date' => $data['birth_date'], 'phone' => $data['phone'], 'nid_number' => $data['nid_number'],
             ], $request->file('nid_front'), $request->file('nid_back'), $request->file('selfie'));
         } catch (DealException $e) {
-            return back()->with('error', __('deal.errors.'.$e->reason));
+            return back()->with($e->flash());
         }
 
         return redirect()->route('kyc.show')->with('status', __('kyc.sent'));

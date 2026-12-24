@@ -59,6 +59,8 @@ class DealService
 
         if ($role === 'seller') {
             $this->mustBeAllowedToSell($user);
+        } else {
+            $this->mustBeAllowedToBuy($user);
         }
 
         $clean = $this->cleanTerms($data);
@@ -126,6 +128,9 @@ class DealService
             if ($d->seller_id === null) {
                 $this->mustBeAllowedToSell($user);
                 $this->checkSellerAmount($d->amount, $user);
+            }
+            if ($d->buyer_id === null) {
+                $this->mustBeAllowedToBuy($user);
             }
 
             // The creator already holds one role; the person who accepts takes the other.
@@ -621,6 +626,10 @@ class DealService
      */
     private function mustBeAllowedToSell(User $user): void
     {
+        // Rule 3: the admin can stop one person from selling.
+        if ($user->sell_blocked) {
+            throw new DealException('restricted_sell', ['reason' => $this->restrictionReason($user)]);
+        }
         if ($user->isVerified()) {
             return;
         }
@@ -631,9 +640,26 @@ class DealService
         }
     }
 
+    /** Rule 3: the admin can stop one person from buying. */
+    private function mustBeAllowedToBuy(User $user): void
+    {
+        if ($user->buy_blocked) {
+            throw new DealException('restricted_buy', ['reason' => $this->restrictionReason($user)]);
+        }
+    }
+
+    private function restrictionReason(User $user): string
+    {
+        return filled($user->restriction_reason) ? (string) $user->restriction_reason : __('deal.restriction_default');
+    }
+
     /** Seller rule 2: an unverified seller has a lower largest-deal amount. */
     private function checkSellerAmount(int $amount, User $user): void
     {
+        // Rule 3: a personal selling limit set by the admin, for verified people too.
+        if ($user->sell_max_amount !== null && $amount > $user->sell_max_amount) {
+            throw new DealException('restricted_sell_amount', ['max' => number_format($user->sell_max_amount), 'reason' => $this->restrictionReason($user)]);
+        }
         if (! $user->isVerified() && $amount > (int) $this->settings->get('unverified_seller_max')) {
             throw new DealException('seller_amount_verify_needed');
         }

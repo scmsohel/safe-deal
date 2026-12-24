@@ -68,7 +68,7 @@ class KycReviewController extends Controller
         try {
             $fn();
         } catch (DealException $e) {
-            return back()->with('error', __('deal.errors.'.$e->reason));
+            return back()->with($e->flash());
         }
 
         return redirect()->route('kyc.review')->with('status', $ok);

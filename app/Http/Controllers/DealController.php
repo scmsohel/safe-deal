@@ -89,7 +89,7 @@ class DealController extends Controller
         try {
             $m = $this->deals->postMessage($deal, $user, $request->string('body')->toString());
         } catch (DealException $e) {
-            return response()->json(['error' => __('deal.errors.'.$e->reason)], 422);
+            return response()->json(['error' => $e->userMessage()], 422);
         }
 
         // What I just wrote, I have read.
@@ -215,7 +215,7 @@ class DealController extends Controller
         try {
             $deal = $this->deals->create($request->user(), (string) $request->input('role'), $this->termsInput($request) + ['invitee_id' => $inviteeId]);
         } catch (DealException $e) {
-            return back()->withInput()->with('error', __('deal.errors.'.$e->reason));
+            return back()->withInput()->with($e->flash());
         }
 
         return redirect()->route('deals.show', $deal->code)->with('status', __('room.flash.created'));
@@ -267,7 +267,7 @@ class DealController extends Controller
         try {
             $this->deals->editTerms($deal, $request->user(), $this->termsInput($request));
         } catch (DealException $e) {
-            return back()->withInput()->with('error', __('deal.errors.'.$e->reason));
+            return back()->withInput()->with($e->flash());
         }
 
         return redirect()->route('deals.show', $deal->code)->with('status', __('room.flash.terms_edited'));
@@ -306,7 +306,7 @@ class DealController extends Controller
                 'report' => $s->report($deal, $user, $text('reason')),
             };
         } catch (DealException $e) {
-            return redirect()->route('deals.show', $deal->code)->withInput()->with('error', __('deal.errors.'.$e->reason));
+            return redirect()->route('deals.show', $deal->code)->withInput()->with($e->flash());
         }
 
         return redirect()->route('deals.show', $deal->code)->with('status', __('room.flash.'.str_replace('-', '_', $action)));
