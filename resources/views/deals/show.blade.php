@@ -107,21 +107,20 @@
         </div>
 
         @unless ($visitor)
-            {{-- Deliveries --}}
+            {{-- Deliveries: all of them inside one box --}}
             @if ($deal->deliveries->isNotEmpty())
-                <div class="">
-                    <h2 class="font-semibold">{{ __('room.deliveries') }}</h2>
-                    <ul class="mt-2 space-y-3">
+                <div class="dr-note">
+                    <div class="dr-note-head">
+                        <span class="dr-note-face" aria-hidden="true"><x-sd-icon name="doc" :size="18" /></span>
+                        <h2 class="min-w-0 flex-1 font-semibold">{{ __('room.deliveries') }}</h2>
+                        <span class="dr-note-tag">{{ $deal->deliveries->count() }}</span>
+                    </div>
+                    <ul class="dr-drops">
                         @foreach ($deal->deliveries as $dl)
-                            <li class="dr-note {{ $loop->last ? 'is-latest' : '' }}">
-                                <div class="dr-note-head">
-                                    <span class="dr-note-face" aria-hidden="true"><x-sd-icon name="doc" :size="18" /></span>
-                                    <div class="min-w-0 flex-1">
-                                        <p class="font-semibold">{{ __('room.delivery_no', ['n' => $loop->iteration]) }}</p>
-                                        <p class="truncate text-xs text-muted">{{ $dl->user->username }} · {{ $fmt($dl->created_at) }}</p>
-                                    </div>
-                                    @if ($loop->last && $loop->count > 1) <span class="dr-note-tag">{{ __('room.latest') }}</span> @endif
-                                </div>
+                            <li class="{{ $loop->last ? 'is-latest' : '' }}">
+                                <p class="text-sm font-semibold">{{ __('room.delivery_no', ['n' => $loop->iteration]) }}
+                                    @if ($loop->last && $loop->count > 1) <span class="dr-note-tag ml-1">{{ __('room.latest') }}</span> @endif</p>
+                                <p class="truncate text-xs text-muted">{{ $dl->user->username }} · {{ $fmt($dl->created_at) }}</p>
                                 <p class="dr-note-text">{{ $dl->body }}</p>
                             </li>
                         @endforeach
