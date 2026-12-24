@@ -115,8 +115,8 @@ return [
     'copied' => 'Copied',
     'cancel_invite' => 'Cancel invitation',
     'confirm_cancel' => 'Cancel this invitation?',
-    'pay_title' => 'Send ৳:amount to the admin',
-    'pay_help' => 'Send the money to one of these numbers, then enter the details below. The seller starts only after the admin sees your money.',
+    'pay_title' => 'Send :amount to the admin',
+    'pay_help' => 'Choose a method, send the money to the number beside it, then enter the details below. The seller starts only after the admin sees your money.',
     'pay_no_number' => 'The admin has not added a payment number yet. Please wait or message the admin.',
     'pay_rejected' => 'Your last payment was not found. Admin note: :note',
     'pay_method' => 'Method',
@@ -267,4 +267,7 @@ return [
     'with_whom' => 'Dealing with',
     'done_count' => ':n deals done',
     'terms_locked' => 'Both sides agreed, so the terms cannot change.',
+    'pay_number' => 'Send to this number (:type)',
+    'pay_how_personal' => 'Personal number: use "Send Money".',
+    'pay_how_agent' => 'Agent number: use "Cash Out".',
 ];

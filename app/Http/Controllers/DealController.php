@@ -237,7 +237,7 @@ class DealController extends Controller
         $adminNumbers = [];
         foreach (config('safedeal.payout_methods') as $m) {
             if ($n = (string) $settings->get("admin_{$m}_number")) {
-                $adminNumbers[$m] = $n;
+                $adminNumbers[$m] = ['number' => $n, 'type' => (string) $settings->get("admin_{$m}_type")];
             }
         }
 

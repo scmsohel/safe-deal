@@ -109,3 +109,24 @@ it('saves settings from the admin page', function () {
     expect(settings()->get('fee_percent'))->toBe(4.0)
         ->and(settings()->get('deliver_hours'))->toBe(48);
 });
+
+it('shows the buyer the number type and only the methods the admin set', function () {
+    settings()->update(['admin_nagad_number' => '01812345678', 'admin_nagad_type' => 'agent']);
+
+    expect(settings()->get('admin_nagad_type'))->toBe('agent');
+    expect(fn () => settings()->update(['admin_nagad_type' => 'shop']))->toThrow(Illuminate\Validation\ValidationException::class);
+});
+
+it('saves a payment number with its method and type from the admin page', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    Livewire::actingAs(adminUser())
+        ->test(PlatformSettings::class)
+        ->fillForm(['accounts' => [['method' => 'rocket', 'type' => 'agent', 'number' => '01912345678']]])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect(settings()->get('admin_rocket_number'))->toBe('01912345678')
+        ->and(settings()->get('admin_rocket_type'))->toBe('agent')
+        ->and(settings()->get('admin_bkash_number'))->toBe('');
+});

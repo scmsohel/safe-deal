@@ -4,6 +4,8 @@ namespace App\Filament\Pages;
 
 use App\Services\Settings\SettingsService;
 use BackedEnum;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -34,7 +36,16 @@ class PlatformSettings extends Page
 
     public function mount(): void
     {
-        $this->form->fill(app(SettingsService::class)->all());
+        $all = app(SettingsService::class)->all();
+        // Stored as one number and type per method; the form shows only the methods that have a number.
+        $all['accounts'] = [];
+        foreach (config('safedeal.payout_methods') as $m) {
+            if ($all["admin_{$m}_number"] !== '') {
+                $all['accounts'][] = ['method' => $m, 'type' => $all["admin_{$m}_type"], 'number' => $all["admin_{$m}_number"]];
+            }
+        }
+
+        $this->form->fill($all);
     }
 
     public function form(Schema $schema): Schema
@@ -76,11 +87,23 @@ class PlatformSettings extends Page
 
                 Section::make(__('settings.numbers_section'))
                     ->description(__('settings.numbers_help'))
-                    ->columns(3)
                     ->schema([
-                        TextInput::make('admin_bkash_number')->label('bKash')->tel()->placeholder('01XXXXXXXXX'),
-                        TextInput::make('admin_nagad_number')->label('Nagad')->tel()->placeholder('01XXXXXXXXX'),
-                        TextInput::make('admin_rocket_number')->label('Rocket')->tel()->placeholder('01XXXXXXXXX'),
+                        Repeater::make('accounts')
+                            ->hiddenLabel()
+                            ->columns(3)
+                            ->defaultItems(0)
+                            ->maxItems(count(config('safedeal.payout_methods')))
+                            ->reorderable(false)
+                            ->addActionLabel(__('settings.account_add'))
+                            ->schema([
+                                Select::make('method')->label(__('settings.account_method'))->required()->native(false)
+                                    ->options(collect(config('safedeal.payout_methods'))->mapWithKeys(fn ($m) => [$m => __('account.methods.'.$m)])->all())
+                                    ->disableOptionsWhenSelectedInSiblingRepeaterItems(),
+                                Select::make('type')->label(__('settings.account_type'))->required()->native(false)->default('personal')
+                                    ->options(['personal' => __('settings.type_personal'), 'agent' => __('settings.type_agent')]),
+                                TextInput::make('number')->label(__('settings.account_number'))->required()->tel()->placeholder('01XXXXXXXXX')
+                                    ->regex('/^01[3-9]\d{8}$/'),
+                            ]),
                     ]),
 
                 Section::make(__('settings.contact_section'))
@@ -96,7 +119,15 @@ class PlatformSettings extends Page
 
     public function save(): void
     {
-        app(SettingsService::class)->update($this->form->getState());
+        $state = $this->form->getState();
+        $accounts = collect($state['accounts'] ?? [])->keyBy('method');
+        foreach (config('safedeal.payout_methods') as $m) {
+            $state["admin_{$m}_number"] = $accounts[$m]['number'] ?? '';
+            $state["admin_{$m}_type"] = $accounts[$m]['type'] ?? 'personal';
+        }
+        unset($state['accounts']);
+
+        app(SettingsService::class)->update($state);
 
         Notification::make()->title(__('settings.saved'))->success()->send();
     }

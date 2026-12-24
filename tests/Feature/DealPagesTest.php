@@ -136,7 +136,7 @@ it('walks a whole deal through the pages', function () {
     $url = "/d/{$deal->code}";
 
     $this->actingAs($seller)->post("$url/accept");
-    $this->actingAs($buyer)->get($url)->assertSee('01700000000');
+    $this->actingAs($buyer)->get($url)->assertSee('01700000000')->assertSee(__('room.pay_how_personal'));
     $this->actingAs($buyer)->post("$url/payment", ['method' => 'bkash', 'from_number' => '০১৭১১১১১১১১', 'trx_id' => 'abc123xyz1'])->assertSessionHas('status');
     expect($deal->fresh()->state)->toBe(DealState::Verify);
 

@@ -31,7 +31,13 @@ return [
     'days' => 'days',
 
     'numbers_section' => 'Numbers that receive money',
-    'numbers_help' => 'Buyers send money to these numbers. Empty ones are not shown.',
+    'numbers_help' => 'Buyers send money to these numbers. Only the methods you add here are shown.',
     'contact_section' => 'Contact links on the home page',
     'contact_help' => 'Only https links. Leave a box empty and that contact is not shown. The home page never shows a placeholder link.',
+    'account_add' => 'Add a number',
+    'account_method' => 'Method',
+    'account_type' => 'Number type',
+    'account_number' => 'Number',
+    'type_personal' => 'Personal',
+    'type_agent' => 'Agent',
 ];

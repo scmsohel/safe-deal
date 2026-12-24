@@ -53,6 +53,9 @@ return [
         'admin_bkash_number' => '',    // numbers buyers send money to
         'admin_nagad_number' => '',
         'admin_rocket_number' => '',
+        'admin_bkash_type' => 'personal', // personal or agent: decides what the buyer is told to do
+        'admin_nagad_type' => 'personal',
+        'admin_rocket_type' => 'personal',
         'contact_telegram' => '',      // public contact links on the home page (https only, empty = not shown)
         'contact_whatsapp' => '',
         'contact_facebook' => '',

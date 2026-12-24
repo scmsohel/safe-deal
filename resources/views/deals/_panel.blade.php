@@ -49,41 +49,57 @@
     @case(DealState::Pay)
         @if ($isBuyer)
             <div class="{{ $box }}">
-                <h2 class="text-lg font-semibold">{{ __('room.pay_title', ['amount' => number_format($deal->buyerPayAmount())]) }}</h2>
+                <h2 class="text-lg font-semibold">{!! __('room.pay_title', ['amount' => '<span class="text-2xl font-bold text-red-600 dark:text-red-400">৳'.number_format($deal->buyerPayAmount()).'</span>']) !!}</h2>
                 <p class="mt-1 text-sm">{{ __('room.pay_help') }}</p>
-                @if ($adminNumbers)
-                    <ul class="mt-3 space-y-1 text-sm">
-                        @foreach ($adminNumbers as $m => $n)
-                            <li><span class="font-semibold">{{ __('account.methods.'.$m) }}:</span> <span class="font-mono">{{ $n }}</span></li>
-                        @endforeach
-                    </ul>
-                @else
+                @if (! $adminNumbers)
                     <p class="mt-3 rounded-lg bg-accent-soft p-3 text-sm">{{ __('room.pay_no_number') }}</p>
                 @endif
                 @if ($payment && $payment->status === 'rejected')
                     <p class="mt-3 rounded-lg bg-red-100 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">{{ __('room.pay_rejected', ['note' => $payment->note]) }}</p>
                 @endif
+                @php
+                    $methods = $adminNumbers ? array_keys($adminNumbers) : config('safedeal.payout_methods');
+                    $chosen = in_array(old('method'), $methods, true) ? old('method') : $methods[0];
+                @endphp
                 <div class="mt-4">
                     <x-deals.action :deal="$deal" action="payment" :label="__('room.pay_submit')">
-                        <div class="grid gap-3 sm:grid-cols-2">
+                        <div class="grid gap-3 sm:grid-cols-2" x-data="{ method: @js($chosen), copied: false }">
                             <div>
                                 <label for="method" class="text-sm font-medium">{{ __('room.pay_method') }}</label>
-                                <select id="method" name="method" required class="{{ $field }}">
-                                    @foreach (config('safedeal.payout_methods') as $m)
-                                        <option value="{{ $m }}" @selected(old('method') === $m)>{{ __('account.methods.'.$m) }}</option>
+                                <select id="method" name="method" required class="{{ $field }}" x-model="method" @change="copied = false">
+                                    @foreach ($methods as $m)
+                                        <option value="{{ $m }}" @selected($chosen === $m)>{{ __('account.methods.'.$m) }}</option>
                                     @endforeach
                                 </select>
                             </div>
+                            {{-- The number of the chosen method, with a copy button --}}
+                            @foreach ($adminNumbers as $m => $account)
+                                <div x-show="method === '{{ $m }}'" @if ($m !== $chosen) x-cloak @endif>
+                                    <p class="text-sm font-medium">{{ __('room.pay_number', ['type' => __('settings.type_'.$account['type'])]) }}</p>
+                                    <div class="mt-1 flex items-center gap-3 rounded-lg border border-brand bg-surface px-3 py-2">
+                                        <x-pay-icon :method="$m" />
+                                        <span class="min-w-0 flex-1 font-mono text-lg font-bold">{{ $account['number'] }}</span>
+                                        <button type="button" class="shrink-0 rounded-md p-1.5 text-brand hover:bg-brand-soft" aria-label="{{ __('room.copy') }}" title="{{ __('room.copy') }}"
+                                                @click="navigator.clipboard?.writeText(@js($account['number'])).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
+                                            <span x-show="! copied"><x-sd-icon name="copy" :size="20" /></span>
+                                            <span x-show="copied" x-cloak><x-sd-icon name="check" :size="20" /></span>
+                                        </button>
+                                    </div>
+                                    <p class="mt-1 text-xs font-semibold text-red-700 dark:text-red-300">{{ __('room.pay_how_'.$account['type']) }}</p>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2">
                             <div>
                                 <label for="from_number" class="text-sm font-medium">{{ __('room.pay_from') }}</label>
                                 <input id="from_number" name="from_number" type="tel" inputmode="numeric" required value="{{ old('from_number', auth()->user()->payout_number) }}" class="{{ $field }}" placeholder="01XXXXXXXXX">
                             </div>
+                            <div>
+                                <label for="trx_id" class="text-sm font-medium">TrxID</label>
+                                <input id="trx_id" name="trx_id" type="text" required value="{{ old('trx_id') }}" autocomplete="off" class="{{ $field }} font-mono uppercase" placeholder="8N7A6D5EE7">
+                            </div>
                         </div>
-                        <div>
-                            <label for="trx_id" class="text-sm font-medium">TrxID</label>
-                            <input id="trx_id" name="trx_id" type="text" required value="{{ old('trx_id') }}" autocomplete="off" class="{{ $field }} font-mono uppercase" placeholder="8N7A6D5EE7">
-                            <p class="mt-1 text-xs text-muted">{{ __('room.pay_trx_help') }}</p>
-                        </div>
+                        <p class="text-xs text-muted">{{ __('room.pay_trx_help') }}</p>
                     </x-deals.action>
                 </div>
             </div>
