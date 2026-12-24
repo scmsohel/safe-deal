@@ -15,7 +15,7 @@ If an AI stops in the middle (out of limit, error), nothing is lost as long as t
 
 - A website where a buyer and a seller do a deal through Safe Deal as the middleman.
 - Money flow, phase 1: buyer sends money to the admin's bKash/Nagad/Rocket/bank number, admin checks it, seller delivers, buyer confirms, admin pays the seller. Admin can refund or decide in a dispute.
-- Users log in with Google, fill a profile, verify their phone number through a Telegram bot. Both sides must be verified.
+- Users log in with Google, fill a profile, are verified by hand (NID photos, selfie, mobile number, admin approves). No Telegram phone check (cancelled 2026-12-24).
 - Everything is in Bangla and English.
 - The owner wants **0% fee at the start**, with the admin able to change the fee and deadlines from the admin panel.
 

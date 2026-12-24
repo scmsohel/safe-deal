@@ -18,7 +18,7 @@ Read this file fully before touching code. It applies to Claude, ChatGPT, Gemini
 
 - Framework: **Laravel**. Database: **MySQL/MariaDB**. No Docker, no React, no separate Node server in production.
 - UI: **Blade + Tailwind CSS + Alpine.js + Livewire**. Admin: **Filament**. Charts: **Chart.js**.
-- Login: **Google** (Socialite). Phone verification: **Telegram bot** (WhatsApp as a second option). **Identity: manual KYC (NID photos, live selfie, admin approves), see `docs/decisions.md` 2026-12-23.**
+- Login: **Google** (Socialite). Phone verification by Telegram/WhatsApp is **cancelled** (owner, 2026-12-24): do not build it. **Identity: manual KYC (NID photos, live selfie, admin approves), see `docs/decisions.md` 2026-12-23.**
 - Payments, phase 1: **manual**. The buyer sends money to the admin's number and submits the TrxID. The admin verifies and pays out by hand. A payment gateway comes later as a separate module.
 - UI language: **Bangla by default plus English**, switchable. Digits are always English (1,500). Bangla is in everyday spoken style, using "আপনি".
 - No fake data in production: no invented deals, reviews or user counts.
