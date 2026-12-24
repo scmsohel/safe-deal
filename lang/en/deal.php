@@ -39,6 +39,7 @@ return [
         'bad_invitee' => 'This person cannot be invited. Check the username.',
         'invitee_limit' => 'This amount is above what that person can use right now (new accounts have a lower limit).',
         'not_invitee' => 'This invitation was sent to someone else.',
+        'seller_verify_needed' => 'You have used all the deals a seller may take without verification. Verify your identity (menu: Identity check) to sell more.',
         'kyc_required' => 'Verify your identity first (menu: Identity check), then you can open or accept deals.',
         'kyc_already' => 'Your identity check is already sent or approved.',
         'kyc_not_pending' => 'This request was already decided.',

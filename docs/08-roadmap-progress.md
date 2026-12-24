@@ -141,3 +141,10 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 **KYC form v2 (2026-12-23, owner asked):** `/verify` now has an NID number field (10, 13 or 17 digits; Bangla digits accepted), photo tiles with preview instead of the native file boxes, shorter texts. New migration `2026_12_23_000200` (`kyc_submissions.nid_number_enc`, `nid_hash`). Same NID cannot be pending or verified on two accounts (`nid_used`). Admin sees the number on the review page. Purge erases the number but keeps the hash. Written without running Laravel: NEXT person asks the owner to run `git pull && bash scripts/test.sh && bash scripts/update.sh`, fix failures, then look at `/verify` at 390px, light and dark.
 - New deal page uses two columns on computers.
 - Loading screen with the logo (`x-splash`), shown once per browser tab.
+
+**Seller rules plan (2026-12-23, owner asked; buying gets NO verify rules; do ONE step per session, in order, tick when done):**
+- [x] 1. How many deals an unverified person may take as SELLER. Setting `unverified_seller_deals` (default 3, admin edits it in `/admin/platform-settings`; 0 = verify first). Code: `DealService::mustBeAllowedToSell` (on create as seller and on accept when the person becomes seller), error `seller_verify_needed`, tests `tests/Feature/SellerLimitTest.php`. Not run on Laravel yet.
+- [ ] 2. Largest deal amount for an unverified seller (new setting, same method; also check it on accept).
+- [ ] 3. Per-user restrictions in the admin panel: block buying, block selling, personal sell-amount limit (new columns on `users`, a Filament user page or relation). When a rule stops the user, show a pop-up (modal) with the reason, not only a small flash message. Needs rule codes with a reason per restriction.
+- [ ] 4. Admin panel: a deals list to check every deal (filters by state, search by code, open a deal).
+- [ ] 5. Admin panel: search a user, see their deals, manage the deals and the reviews (hide a review: `ratings.hidden_at`).

@@ -41,6 +41,7 @@ return [
         'deal_min' => 50,              // taka
         'deal_max' => 10000,           // taka
         'new_account_deal_max' => 2000, // taka, limit while a user has few completed deals
+        'unverified_seller_deals' => 3, // deals an unverified person may take as seller; 0 = must verify first
         'new_account_deals' => 3,      // completed deals needed to leave the new-account limit
         'pay_hours' => 12,             // buyer must pay
         'verify_hours' => 2,           // admin must verify payment

@@ -16,6 +16,7 @@ return [
     'deal_min' => 'Smallest deal',
     'deal_max' => 'Largest deal',
     'new_account_deal_max' => 'Largest deal for new accounts',
+    'unverified_seller_deals' => 'Deals an unverified seller may take (0 = verify first)',
     'new_account_deals' => 'An account is new until it finishes this many deals',
 
     'time_section' => 'Time limits',

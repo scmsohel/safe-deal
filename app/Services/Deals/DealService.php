@@ -57,6 +57,10 @@ class DealService
             throw new DealException('bad_role');
         }
 
+        if ($role === 'seller') {
+            $this->mustBeAllowedToSell($user);
+        }
+
         $clean = $this->cleanTerms($data);
         $this->checkAmount($clean['amount'], $user);
         $inviteeId = $this->checkInvitee($user, $data['invitee_id'] ?? null, $clean['amount']);
@@ -112,6 +116,10 @@ class DealService
             }
             $this->mustBeAllowedToTrade($user);
             $this->checkAmount($d->amount, $user);
+
+            if ($d->seller_id === null) {
+                $this->mustBeAllowedToSell($user);
+            }
 
             // The creator already holds one role; the person who accepts takes the other.
             $d->buyer_id ??= $user->id;
@@ -597,6 +605,22 @@ class DealService
         // Phone verification is not built yet. When the flag is on and there is no verified phone, stop.
         if (config('safedeal.require_phone_verified') && empty($user->phone_verified_at)) {
             throw new DealException('phone_not_verified');
+        }
+    }
+
+    /**
+     * Seller rules (owner, 2026-12-23). Rule 1: a person who is not verified may take only a few deals as seller.
+     * Buying has no verify rule. Deals count once the other side accepted them (accepted_at set).
+     */
+    private function mustBeAllowedToSell(User $user): void
+    {
+        if ($user->isVerified()) {
+            return;
+        }
+        $limit = (int) $this->settings->get('unverified_seller_deals');
+        $used = Deal::where('seller_id', $user->id)->whereNotNull('accepted_at')->count();
+        if ($used >= $limit) {
+            throw new DealException('seller_verify_needed');
         }
     }
 

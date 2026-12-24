@@ -100,6 +100,7 @@ class SettingsService
             'deal_min' => ['required', 'integer', 'min:1'],
             'deal_max' => ['required', 'integer', 'gte:deal_min'],
             'new_account_deal_max' => ['required', 'integer', 'min:1', 'lte:deal_max'],
+            'unverified_seller_deals' => ['required', 'integer', 'min:0', 'max:100'],
             'new_account_deals' => ['required', 'integer', 'min:0', 'max:50'],
             'pay_hours' => $hours,
             'verify_hours' => $hours,
