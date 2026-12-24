@@ -37,7 +37,7 @@ return [
         'bad_method' => 'Choose bKash, Nagad or Rocket.',
         'bad_number' => 'Enter a valid 11-digit mobile number.',
         'bad_role' => 'Choose whether you are the buyer or the seller.',
-        'bad_stars' => 'Give 1 to 5 stars.',
+        'bad_stars' => 'Give 1 to 5 stars (half stars are fine).',
         'bad_trx' => 'The TrxID must be 6 to 40 letters and digits.',
         'bad_invitee' => 'This person cannot be invited. Check the username.',
         'invitee_limit' => 'This amount is above what that person can use right now (new accounts have a lower limit).',

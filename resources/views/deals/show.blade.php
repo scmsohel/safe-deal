@@ -111,11 +111,18 @@
             @if ($deal->deliveries->isNotEmpty())
                 <div class="">
                     <h2 class="font-semibold">{{ __('room.deliveries') }}</h2>
-                    <ul class="mt-2 space-y-2">
+                    <ul class="mt-2 space-y-3">
                         @foreach ($deal->deliveries as $dl)
-                            <li class="rounded-2xl border border-line bg-surface shadow-sm p-3">
-                                <p class="text-xs text-muted">{{ $dl->user->username }} · {{ $fmt($dl->created_at) }}</p>
-                                <p class="mt-1 whitespace-pre-line break-words">{{ $dl->body }}</p>
+                            <li class="dr-note {{ $loop->last ? 'is-latest' : '' }}">
+                                <div class="dr-note-head">
+                                    <span class="dr-note-face" aria-hidden="true"><x-sd-icon name="doc" :size="18" /></span>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="font-semibold">{{ __('room.delivery_no', ['n' => $loop->iteration]) }}</p>
+                                        <p class="truncate text-xs text-muted">{{ $dl->user->username }} · {{ $fmt($dl->created_at) }}</p>
+                                    </div>
+                                    @if ($loop->last && $loop->count > 1) <span class="dr-note-tag">{{ __('room.latest') }}</span> @endif
+                                </div>
+                                <p class="dr-note-text">{{ $dl->body }}</p>
                             </li>
                         @endforeach
                     </ul>
@@ -183,7 +190,7 @@
             <div class="sd-panel dr-card">
                 <h2 class="font-semibold">{{ __('room.timeline') }}</h2>
                 <ol class="sd-timeline mt-3">
-                    @foreach ($deal->events as $e)
+                    @foreach ($deal->events->sortByDesc('id') as $e)
                         @continue(! $isAdmin && in_array($e->event, ['reported', 'verify_overdue', 'rated'], true))
                         <li>
                             <p class="text-sm font-medium">{{ __('room.events.'.$e->event) }}</p>

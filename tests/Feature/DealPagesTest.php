@@ -576,3 +576,14 @@ it('lets an invited admin accept too', function () {
 
     expect($deal->fresh()->seller_id)->toBe($admin->id);
 });
+
+it('takes half stars and lists the newest history first', function () {
+    [$deal, $buyer] = dealIn(App\Enums\DealState::Done);
+
+    $this->actingAs($buyer)->post('/d/'.$deal->code.'/rate', ['stars' => '4.3'])->assertSessionHas('error');
+    $this->post('/d/'.$deal->code.'/rate', ['stars' => '4.5'])->assertSessionHas('status');
+    expect(App\Models\Rating::sole()->stars)->toBe(4.5);
+
+    $this->get('/d/'.$deal->code)->assertSee('4.5 / 5')
+        ->assertSeeInOrder([__('room.events.accepted'), __('room.events.created')]);
+});

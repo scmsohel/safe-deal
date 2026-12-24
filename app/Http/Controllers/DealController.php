@@ -302,7 +302,7 @@ class DealController extends Controller
                 'refund' => $s->recordRefund($deal, $user, $text('trx_id')),
                 'admin-cancel' => $s->adminCancel($deal, $user, $text('note')),
                 'extend' => $s->extendTime($deal, $user, (int) $digits('hours'), $text('reason')),
-                'rate' => $s->rate($deal, $user, (int) $digits('stars'), $text('comment')),
+                'rate' => $s->rate($deal, $user, (float) $digits('stars'), $text('comment')),
                 'report' => $s->report($deal, $user, $text('reason')),
             };
         } catch (DealException $e) {

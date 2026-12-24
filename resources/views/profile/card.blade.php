@@ -14,7 +14,7 @@
                             {{ $review->rater?->name }}
                         @endif
                     </p>
-                    <p class="shrink-0 text-accent" role="img" aria-label="{{ $review->stars }}/5">{{ str_repeat('★', (int) $review->stars) }}<span class="text-muted">{{ str_repeat('☆', 5 - (int) $review->stars) }}</span></p>
+                    <x-stars :value="$review->stars" class="shrink-0" />
                 </div>
                 @if (filled($review->comment))
                     <p class="mt-1 whitespace-pre-line break-words">{{ $review->comment }}</p>

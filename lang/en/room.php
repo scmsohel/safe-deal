@@ -95,7 +95,7 @@ return [
     'send' => 'Send',
     'chat_warning' => 'Keep all talk about this deal here. The admin can read it if there is a dispute. Never share a PIN or password.',
     'ratings' => 'Ratings',
-    'rate_title' => 'How was this deal? (5 is best)',
+    'rate_title' => 'How was the deal?',
     'rate_comment' => 'Comment (optional)',
     'rate_send' => 'Send rating',
     'timeline' => 'History',
@@ -270,4 +270,6 @@ return [
     'pay_number' => 'Send to this number (:type)',
     'pay_how_personal' => 'Personal number: use "Send Money".',
     'pay_how_agent' => 'Agent number: use "Cash Out".',
+    'delivery_no' => 'Delivery :n',
+    'latest' => 'Latest',
 ];

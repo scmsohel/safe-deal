@@ -5,26 +5,39 @@
 <div class="mt-8">
     <h2 class="font-semibold">{{ __('room.ratings') }}</h2>
     @if ($visible->isNotEmpty())
-        <ul class="mt-2 space-y-2">
+        <ul class="mt-2 space-y-3">
             @foreach ($visible as $r)
-                <li class="rounded-2xl border border-line bg-surface shadow-sm p-3">
-                    <p class="text-sm font-semibold">{{ $r->rater_id === $deal->buyer_id ? __('room.buyer') : __('room.seller') }}: {{ str_repeat('★', $r->stars) }}{{ str_repeat('☆', 5 - $r->stars) }} <span class="font-normal text-muted">({{ $r->stars }}/5)</span></p>
-                    @if ($r->comment) <p class="mt-1 whitespace-pre-line break-words text-sm text-muted">{{ $r->comment }}</p> @endif
+                @php $by = $r->rater_id === $deal->buyer_id ? $deal->buyer : $deal->seller; @endphp
+                <li class="dr-note">
+                    <div class="dr-note-head">
+                        <span class="dr-note-face" aria-hidden="true">{{ mb_strtoupper(mb_substr($by?->name ?? '?', 0, 1)) }}</span>
+                        <div class="min-w-0 flex-1">
+                            <p class="truncate font-semibold">{{ $by?->name }}</p>
+                            <p class="text-xs text-muted">{{ $r->rater_id === $deal->buyer_id ? __('room.buyer') : __('room.seller') }}</p>
+                        </div>
+                        <div class="text-right">
+                            <x-stars :value="$r->stars" class="text-lg" />
+                            <p class="text-xs font-semibold text-muted">{{ $r->stars }} / 5</p>
+                        </div>
+                    </div>
+                    @if ($r->comment) <p class="dr-note-text">{{ $r->comment }}</p> @endif
                 </li>
             @endforeach
         </ul>
     @endif
 
     @if ($myRole && ! $mine)
-        <div class="mt-3 rounded-2xl border border-line bg-surface shadow-sm p-4">
+        <div class="dr-note mt-3">
             <x-deals.action :deal="$deal" action="rate" :label="__('room.rate_send')">
-                <p class="text-sm font-medium">{{ __('room.rate_title') }}</p>
-                <div class="flex gap-3">
-                    @foreach (range(1, 5) as $n)
-                        <label class="flex items-center gap-1 text-sm">
-                            <input type="radio" name="stars" value="{{ $n }}" required @checked($n === 5) class="size-4 accent-[var(--brand)]"> {{ $n }}
-                        </label>
-                    @endforeach
+                <p class="text-center font-semibold">{{ __('room.rate_title') }}</p>
+                {{-- A slider lying over the stars: click, drag or use the arrow keys, in half-star steps. --}}
+                <div class="text-center" x-data="{ v: 5 }">
+                    <span class="sd-star-pick">
+                        <span class="sd-star-row" aria-hidden="true" :style="'--fill:' + v * 20 + '%'" style="--fill: 100%">★★★★★</span>
+                        <input type="range" name="stars" min="0" max="5" step="0.5" value="5" aria-label="{{ __('room.rate_title') }}"
+                               @input="if ($el.value < 1) $el.value = 1; v = Number($el.value)">
+                    </span>
+                    <p class="text-sm font-bold text-muted"><span x-text="v">5</span> / 5</p>
                 </div>
                 <label for="rate_comment" class="text-sm">{{ __('room.rate_comment') }}</label>
                 <textarea id="rate_comment" name="comment" rows="2" maxlength="500" class="{{ $field }}"></textarea>

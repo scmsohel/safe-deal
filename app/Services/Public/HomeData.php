@@ -67,7 +67,7 @@ class HomeData
     /**
      * The latest written reviews that the admin has not hidden.
      *
-     * @return list<array{stars: int, comment: string, who: string}>
+     * @return list<array{stars: float, comment: string, who: string}>
      */
     public function reviews(): array
     {
@@ -75,7 +75,7 @@ class HomeData
             return Rating::whereNull('hidden_at')->whereNotNull('comment')->where('comment', '!=', '')
                 ->with('rater:id,name,username')->latest('id')->limit(4)->get()
                 ->map(fn (Rating $r) => [
-                    'stars' => max(1, min(5, (int) $r->stars)),
+                    'stars' => max(1, min(5, (float) $r->stars)),
                     'comment' => Str::limit(trim((string) $r->comment), 160),
                     'who' => $this->mask($r->rater),
                 ])->all();

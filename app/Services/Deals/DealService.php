@@ -433,13 +433,13 @@ class DealService
 
     // ------------------------------------------------------------------ after the deal
 
-    public function rate(Deal $deal, User $user, int $stars, string $comment = ''): Deal
+    public function rate(Deal $deal, User $user, float $stars, string $comment = ''): Deal
     {
         try {
             return $this->tx($deal, function (Deal $d) use ($user, $stars, $comment) {
                 $this->mustBe($d, DealState::Done);
                 $this->mustBeParty($d, $user);
-                if ($stars < 1 || $stars > 5) {
+                if ($stars < 1 || $stars > 5 || floor($stars * 2) !== $stars * 2) {
                     throw new DealException('bad_stars');
                 }
                 if (Rating::where('deal_id', $d->id)->where('rater_id', $user->id)->exists()) {

@@ -241,7 +241,7 @@
                     @forelse ($reviews as $review)
                         <div class="sd-item">
                             <span>
-                                <span class="sd-stars" aria-label="{{ $review['stars'] }} / 5">{{ str_repeat('★', $review['stars']) }}{{ str_repeat('☆', 5 - $review['stars']) }}</span><br>
+                                <x-stars :value="$review['stars']" /><br>
                                 {{ $review['comment'] }}
                                 <small>{{ $review['who'] }} · {{ __('home.recent_verified') }}</small>
                             </span>

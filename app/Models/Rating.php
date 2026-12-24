@@ -13,7 +13,7 @@ class Rating extends Model
 
     protected function casts(): array
     {
-        return ['hidden_at' => 'datetime'];
+        return ['hidden_at' => 'datetime', 'stars' => 'float'];
     }
 
     public function deal(): BelongsTo
