@@ -144,7 +144,7 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 
 **Seller rules plan (2026-12-23, owner asked; buying gets NO verify rules; do ONE step per session, in order, tick when done):**
 - [x] 1. How many deals an unverified person may take as SELLER. Setting `unverified_seller_deals` (default 3, admin edits it in `/admin/platform-settings`; 0 = verify first). Code: `DealService::mustBeAllowedToSell` (on create as seller and on accept when the person becomes seller), error `seller_verify_needed`, tests `tests/Feature/SellerLimitTest.php`. Not run on Laravel yet.
-- [ ] 2. Largest deal amount for an unverified seller (new setting, same method; also check it on accept).
+- [x] 2. Largest deal amount for an unverified seller: setting `unverified_seller_max` (default 3000, must be at most `deal_max`), `DealService::checkSellerAmount` on create as seller, edit and accept-as-seller; error `seller_amount_verify_needed`; test in `SellerLimitTest`. Not run on Laravel yet.
 - [ ] 3. Per-user restrictions in the admin panel: block buying, block selling, personal sell-amount limit (new columns on `users`, a Filament user page or relation). When a rule stops the user, show a pop-up (modal) with the reason, not only a small flash message. Needs rule codes with a reason per restriction.
 - [ ] 4. Admin panel: a deals list to check every deal (filters by state, search by code, open a deal).
 - [ ] 5. Admin panel: search a user, see their deals, manage the deals and the reviews (hide a review: `ratings.hidden_at`).

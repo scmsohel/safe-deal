@@ -58,6 +58,7 @@ class PlatformSettings extends Page
                         TextInput::make('deal_max')->label(__('settings.deal_max'))->numeric()->integer()->minValue(1)->suffix('৳')->required(),
                         TextInput::make('new_account_deal_max')->label(__('settings.new_account_deal_max'))->numeric()->integer()->minValue(1)->suffix('৳')->required(),
                         TextInput::make('unverified_seller_deals')->label(__('settings.unverified_seller_deals'))->numeric()->integer()->minValue(0)->required(),
+                        TextInput::make('unverified_seller_max')->label(__('settings.unverified_seller_max'))->numeric()->integer()->minValue(1)->suffix('৳')->required(),
                         TextInput::make('new_account_deals')->label(__('settings.new_account_deals'))->numeric()->integer()->minValue(0)->required(),
                     ]),
 

@@ -63,6 +63,9 @@ class DealService
 
         $clean = $this->cleanTerms($data);
         $this->checkAmount($clean['amount'], $user);
+        if ($role === 'seller') {
+            $this->checkSellerAmount($clean['amount'], $user);
+        }
         $inviteeId = $this->checkInvitee($user, $data['invitee_id'] ?? null, $clean['amount']);
 
         return DB::transaction(function () use ($user, $role, $clean, $inviteeId) {
@@ -94,6 +97,9 @@ class DealService
 
             $clean = $this->cleanTerms($data);
             $this->checkAmount($clean['amount'], $user);
+            if ($d->seller_id === $user->id) {
+                $this->checkSellerAmount($clean['amount'], $user);
+            }
             $this->checkInvitee($user, $d->invitee_id, $clean['amount']);
             $d->update($clean + $this->settings->snapshot($clean['amount']));
             $this->log($d, $user, 'terms_edited', DealState::Invite, DealState::Invite);
@@ -119,6 +125,7 @@ class DealService
 
             if ($d->seller_id === null) {
                 $this->mustBeAllowedToSell($user);
+                $this->checkSellerAmount($d->amount, $user);
             }
 
             // The creator already holds one role; the person who accepts takes the other.
@@ -621,6 +628,14 @@ class DealService
         $used = Deal::where('seller_id', $user->id)->whereNotNull('accepted_at')->count();
         if ($used >= $limit) {
             throw new DealException('seller_verify_needed');
+        }
+    }
+
+    /** Seller rule 2: an unverified seller has a lower largest-deal amount. */
+    private function checkSellerAmount(int $amount, User $user): void
+    {
+        if (! $user->isVerified() && $amount > (int) $this->settings->get('unverified_seller_max')) {
+            throw new DealException('seller_amount_verify_needed');
         }
     }
 

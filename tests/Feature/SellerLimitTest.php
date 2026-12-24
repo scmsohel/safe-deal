@@ -55,3 +55,19 @@ it('lets a verified seller take any number of deals', function () {
 
     expect(Deal::where('seller_id', $seller->id)->count())->toBe(2);
 });
+
+it('stops an unverified seller from a deal above the allowed amount, but not a buyer', function () {
+    app(SettingsService::class)->update(['unverified_seller_max' => 1000]);
+    $big = sellerTerms();
+    $big['amount'] = 1500;
+
+    expect(fn () => svc()->create(person(), 'seller', $big))->toThrow(DealException::class, 'seller_amount_verify_needed');
+
+    // As buyer the same amount is fine, and the seller who accepts it is stopped.
+    $deal = svc()->create(person(), 'buyer', $big);
+    expect(fn () => svc()->accept($deal, person()))->toThrow(DealException::class, 'seller_amount_verify_needed');
+
+    // A verified seller may take it.
+    $verified = person(['kyc_status' => 'verified', 'phone' => '01712345672']);
+    expect(svc()->create($verified, 'seller', $big)->amount)->toBe(1500);
+});
