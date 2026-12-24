@@ -926,3 +926,68 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+/* ---------- "are you sure?" box ---------- */
+.sd-confirm {
+    width: min(92vw, 380px);
+    margin: auto;
+    padding: 24px 20px 20px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--surface);
+    color: var(--fg);
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+}
+
+.sd-confirm::backdrop {
+    background: rgba(8, 20, 15, 0.55);
+    backdrop-filter: blur(3px);
+}
+
+.sd-confirm-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.sd-confirm h2 {
+    margin-top: 12px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.sd-confirm p {
+    margin-top: 6px;
+    color: var(--muted);
+}
+
+.sd-confirm-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.sd-confirm-btns .sd-btn {
+    justify-content: center;
+}
+
+/* a risky action gets a red icon and button */
+.sd-confirm.is-danger .sd-confirm-icon {
+    background: #fde8e8;
+    color: #c81e1e;
+}
+
+.sd-confirm.is-danger [data-yes] {
+    background: #c81e1e;
+    border-color: #c81e1e;
+    color: #fff;
+    box-shadow: none;
+}

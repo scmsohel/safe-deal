@@ -7,7 +7,7 @@
     };
 @endphp
 <form method="POST" action="{{ route('deals.act', [$deal->code, $action]) }}" class="space-y-3"
-      @if ($confirm) onsubmit="return confirm(@js($confirm))" @endif>
+      @if ($confirm) data-confirm="{{ $confirm }}" data-tone="{{ $tone }}" @endif>
     @csrf
     {{ $slot }}
     <button type="submit" class="sd-btn sd-btn-sm {{ $btn }}">{{ $label }}</button>

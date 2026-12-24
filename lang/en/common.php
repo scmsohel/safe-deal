@@ -16,4 +16,7 @@ return [
     'rights' => 'All rights reserved',
     'nav_fee' => 'Fees',
     'nav_faq' => 'FAQ',
+    'confirm_title' => 'Are you sure?',
+    'confirm_yes' => 'Yes, do it',
+    'confirm_no' => 'No, go back',
 ];

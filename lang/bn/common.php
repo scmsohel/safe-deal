@@ -16,4 +16,7 @@ return [
     'rights' => 'সর্বস্বত্ব সংরক্ষিত',
     'nav_fee' => 'ফি',
     'nav_faq' => 'প্রশ্ন',
+    'confirm_title' => 'আপনি কি নিশ্চিত?',
+    'confirm_yes' => 'হ্যাঁ, নিশ্চিত',
+    'confirm_no' => 'না, থাক',
 ];

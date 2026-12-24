@@ -34,7 +34,7 @@
 
         @if ($s->status === 'pending')
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
-                <form method="POST" action="{{ route('kyc.review.approve', $s) }}" class="sd-panel" onsubmit="return confirm(@js(__('kyc.confirm_approve')))">
+                <form method="POST" action="{{ route('kyc.review.approve', $s) }}" class="sd-panel" data-confirm="{{ __('kyc.confirm_approve') }}">
                     @csrf
                     <button type="submit" class="sd-btn sd-btn-primary sd-btn-block">{{ __('kyc.approve') }}</button>
                 </form>

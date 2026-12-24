@@ -209,3 +209,42 @@ window.sdSaveCard = function (button) {
         });
     });
 };
+
+// The site's own "are you sure?" box instead of the browser's popup.
+// Listens on the document, so forms that are swapped in by live updates work too.
+(function () {
+    var confirmed = null;
+
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        var question = form.getAttribute && form.getAttribute('data-confirm');
+
+        if (!question || form === confirmed) {
+            confirmed = null;
+            return;
+        }
+
+        e.preventDefault();
+
+        var box = document.getElementById('sd-confirm');
+
+        if (!box || !box.showModal) {
+            if (window.confirm(question)) {
+                confirmed = form;
+                form.requestSubmit();
+            }
+            return;
+        }
+
+        document.getElementById('sd-confirm-text').textContent = question;
+        box.classList.toggle('is-danger', form.getAttribute('data-tone') === 'danger');
+        box.returnValue = '';
+        box.onclose = function () {
+            if (box.returnValue === 'yes') {
+                confirmed = form;
+                form.requestSubmit();
+            }
+        };
+        box.showModal();
+    });
+})();

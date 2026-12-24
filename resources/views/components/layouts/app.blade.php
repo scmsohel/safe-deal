@@ -43,6 +43,7 @@
     </a>
 
     <x-splash />
+    <x-confirm-dialog />
 
     <p class="sd-beta">{{ __('common.beta_notice') }}</p>
 
