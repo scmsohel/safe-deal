@@ -17,6 +17,7 @@ function member(array $over = []): User
 
     return User::factory()->create(array_merge([
         'username' => "member{$n}", 'profile_completed_at' => now(), 'district' => 'Dhaka',
+        'address' => 'Road 1, Mirpur', 'whatsapp' => '01700000000', 'phone' => '015'.str_pad((string) $n, 8, '0', STR_PAD_LEFT),
         'payout_method' => 'bkash', 'payout_number' => '018'.str_pad((string) $n, 8, '0', STR_PAD_LEFT),
     ], $over));
 }
@@ -53,6 +54,7 @@ it('remembers an invitation link through the profile form', function () {
     $this->put('/profile', [
         'name' => 'Rahim', 'username' => 'rahim_77', 'district' => 'Dhaka', 'payout_method' => 'bkash',
         'payout_number' => '01712345678', 'rules' => '1',
+        'address' => 'Road 1, Mirpur', 'whatsapp' => '01712345678',
     ])->assertRedirect('/d/'.$deal->code);
 });
 

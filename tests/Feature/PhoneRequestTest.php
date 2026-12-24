@@ -13,6 +13,7 @@ function phoneUser(array $over = []): User
 
     return User::factory()->create(array_merge([
         'username' => "phoneuser{$n}", 'profile_completed_at' => now(), 'district' => 'Dhaka',
+        'address' => 'Road 1, Mirpur', 'whatsapp' => '01700000000',
     ], $over));
 }
 
@@ -28,7 +29,7 @@ function profileForm(User $user, array $over = []): array
 {
     return array_merge([
         'name' => $user->name, 'username' => $user->username, 'district' => 'Dhaka',
-        'payout_method' => 'bkash', 'payout_number' => '01800000000', 'rules' => '1',
+        'payout_method' => 'bkash', 'payout_number' => '01800000000', 'rules' => '1', 'address' => 'Road 1, Mirpur', 'whatsapp' => '01700000000',
     ], $over);
 }
 

@@ -630,6 +630,10 @@ class DealService
         if ($user->sell_blocked) {
             throw new DealException('restricted_sell', ['reason' => $this->restrictionReason($user)]);
         }
+        // Buyers must be able to know and reach the seller.
+        if ($user->missingInfo()) {
+            throw new DealException('seller_info_needed');
+        }
         if ($user->isVerified()) {
             return;
         }

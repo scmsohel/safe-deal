@@ -15,6 +15,7 @@ function validProfile(array $over = []): array
         'facebook_url' => 'https://facebook.com/rahim',
         'payout_method' => 'bkash',
         'payout_number' => '01712345678',
+        'address' => 'Road 1, Mirpur', 'whatsapp' => '01712345678',
         'rules' => '1',
     ], $over);
 }

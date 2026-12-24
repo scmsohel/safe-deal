@@ -16,7 +16,13 @@ class ProfileRequest extends FormRequest
     {
         $newPhone = RegisterRequest::cleanPhone((string) $this->input('new_phone'));
 
+        // Accept @name or a t.me link for Telegram, keep just the name.
+        $telegram = preg_replace('~^(https?://)?(t\.me/|@)~i', '', trim((string) $this->input('telegram')));
+
         $this->merge([
+            'telegram' => $telegram === '' ? null : $telegram,
+            'whatsapp' => RegisterRequest::cleanPhone((string) $this->input('whatsapp')),
+            'address' => trim((string) $this->input('address')),
             'phone' => RegisterRequest::cleanPhone((string) $this->input('phone')),
             'new_phone' => $newPhone === '' ? null : $newPhone,
             'username' => strtolower(trim((string) $this->input('username'))),
@@ -38,6 +44,9 @@ class ProfileRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:60'],
             'username' => ['required', 'regex:/^[a-z][a-z0-9_]{2,19}$/', Rule::notIn(config('safedeal.reserved_usernames')), Rule::unique('users', 'username')->ignore($this->user()->id)],
             'district' => ['required', Rule::in(config('safedeal.districts'))],
+            'address' => ['required', 'string', 'min:5', 'max:300'],
+            'whatsapp' => ['required', 'regex:/^01[3-9]\d{8}$/'],
+            'telegram' => ['nullable', 'regex:/^[A-Za-z0-9_]{5,32}$/'],
             'facebook_url' => ['nullable', 'url:http,https', 'max:255', 'regex:/^https?:\/\/([a-z0-9-]+\.)?(facebook|fb)\.com\//i'],
             'payout_method' => ['required', Rule::in(config('safedeal.payout_methods'))],
             // Bangladeshi mobile number: 01 + operator digit 3-9 + 8 digits.

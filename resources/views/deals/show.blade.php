@@ -175,6 +175,7 @@
                         <p class="mb-1 text-xs text-muted">{{ __('room.'.$r) }}</p>
                         @if ($p && $p->username)
                             <x-profile-card :user="$p" class="mb-3" />
+                            <a href="{{ route('profile.card', $p->username) }}" class="sd-btn sd-btn-sm pc-link -mt-1 mb-3 w-full justify-center">{{ __('card.view_profile') }}</a>
                             @if ($p->facebook_url && ! $visitor)
                                 <p class="-mt-2 mb-3 text-sm"><a href="{{ $p->facebook_url }}" rel="nofollow noopener" target="_blank" class="text-brand underline">Facebook</a></p>
                             @endif

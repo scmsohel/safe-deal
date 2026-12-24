@@ -99,6 +99,7 @@
                             </span>
                             <span class="ui-ucsub"><span x-text="picked ? '@' + picked.username : ''"></span> · <span x-text="picked ? meta(picked) : ''"></span></span>
                         </span>
+                        <a class="shrink-0 text-sm text-brand underline" target="_blank" :href="picked ? @js(url('/u')) + '/' + picked.username : '#'">{{ __('card.view_profile') }}</a>
                         <span class="ui-ucstar"><span aria-hidden="true">★</span> <span x-text="picked ? stars(picked) : ''"></span></span>
                         <button type="button" @click="clear()" class="sd-btn sd-btn-ghost sd-btn-sm shrink-0">{{ __('room.change') }}</button>
                     </div>

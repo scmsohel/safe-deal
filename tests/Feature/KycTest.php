@@ -16,7 +16,7 @@ beforeEach(function () {
 
 function kycUser(array $over = []): User
 {
-    return User::factory()->create(array_merge(['username' => 'rahim_01', 'phone' => '01712345678', 'profile_completed_at' => now()], $over));
+    return User::factory()->create(array_merge(['username' => 'rahim_01', 'phone' => '01712345678', 'address' => 'Road 1, Mirpur', 'whatsapp' => '01712345678', 'profile_completed_at' => now()], $over));
 }
 
 function kycAdmin(): User

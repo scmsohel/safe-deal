@@ -157,3 +157,5 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 - Payment numbers: admin adds method, type (personal/agent) and number; buyer picks a method and copies the number. Official icons can be dropped in `public/images/pay/`.
 - The browser's confirm popup is replaced by the site's own box (`x-confirm-dialog`, `data-confirm` on a form).
 - Deal page: new delivery and rating boxes, star picker with half stars (column `ratings.stars` is now decimal), history newest first.
+
+- Profile: address, WhatsApp (required) and Telegram (optional); required fields are starred; selling and the blue seal need them. Public profile shows sales, purchases, reviews, and contacts only if the member allows.

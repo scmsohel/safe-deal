@@ -42,6 +42,7 @@ return [
         'bad_invitee' => 'This person cannot be invited. Check the username.',
         'invitee_limit' => 'This amount is above what that person can use right now (new accounts have a lower limit).',
         'not_invitee' => 'This invitation was sent to someone else.',
+        'seller_info_needed' => 'Before selling, fill every field marked * in your profile: mobile, WhatsApp, district, address and payout number (menu: Profile).',
         'seller_verify_needed' => 'You have used all the deals a seller may take without verification. Verify your identity (menu: Identity check) to sell more.',
         'seller_amount_verify_needed' => 'Without verification a seller can take deals only up to the allowed amount. Verify your identity (menu: Identity check) to sell bigger deals.',
         'restricted_buy' => 'You cannot buy right now. Reason: :reason',

@@ -12,6 +12,7 @@ function cardOwner(array $over = []): User
 
     return User::factory()->create(array_merge([
         'username' => "carduser{$n}", 'profile_completed_at' => now(), 'district' => 'Dhaka',
+        'address' => 'Road 1, Mirpur', 'whatsapp' => '01700000000', 'payout_number' => '01700000000',
     ], $over));
 }
 

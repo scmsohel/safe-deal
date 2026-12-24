@@ -52,10 +52,23 @@ class User extends Authenticatable implements FilamentUser
         ];
     }
 
-    /** The blue seal needs both: NID checked by the admin (KYC) and a mobile number on the account. */
+    /**
+     * What is still empty of the details a seller (and the blue seal) needs.
+     *
+     * @return list<string>
+     */
+    public function missingInfo(): array
+    {
+        return array_values(array_filter(
+            ['phone', 'district', 'address', 'whatsapp', 'payout_number'],
+            fn (string $field) => blank($this->{$field}),
+        ));
+    }
+
+    /** The blue seal needs NID checked by the admin (KYC) and mobile, WhatsApp and address on the account. */
     public function isVerified(): bool
     {
-        return $this->kyc_status === 'verified' && filled($this->phone);
+        return $this->kyc_status === 'verified' && filled($this->phone) && filled($this->whatsapp) && filled($this->address);
     }
 
     /** @return HasMany<Deal, $this> */

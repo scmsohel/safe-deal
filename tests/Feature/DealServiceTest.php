@@ -28,6 +28,7 @@ function person(array $over = []): User
     return User::factory()->create(array_merge([
         'username' => "user{$n}",
         'profile_completed_at' => now(),
+        'district' => 'Dhaka', 'address' => 'Road 1, Mirpur', 'whatsapp' => '01700000000', 'phone' => '015'.str_pad((string) $n, 8, '0', STR_PAD_LEFT),
         'payout_method' => 'bkash',
         'payout_number' => '017'.str_pad((string) $n, 8, '0', STR_PAD_LEFT),
     ], $over));

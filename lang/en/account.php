@@ -85,4 +85,11 @@ return [
     'mail_code_is' => 'Your code to set a new password is:',
     'mail_expire' => 'The code works for :minutes minutes.',
     'mail_ignore' => 'If you did not ask for it, ignore this email. Nobody from :site will ever ask you for this code.',
+    'address' => 'Address',
+    'address_help' => 'Village/road, police station. Only the admin sees it.',
+    'whatsapp' => 'WhatsApp number',
+    'telegram' => 'Telegram username',
+    'required_note' => 'Fields marked * are required.',
+    'fix_errors' => 'Not saved. Please fix the fields with red text.',
+    'missing' => 'Still missing: :list. You cannot sell or get the blue tick until you fill them.',
 ];
