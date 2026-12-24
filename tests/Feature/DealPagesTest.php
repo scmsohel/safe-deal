@@ -566,3 +566,13 @@ it('says "you" on the money lines, also to the invited person', function () {
     $this->actingAs(member())->get('/d/'.$deal->code)->assertOk()
         ->assertSee($you('you_get'))->assertSee($you('buyer_pays'))->assertDontSee($you('you_pay'));
 });
+
+it('lets an invited admin accept too', function () {
+    $admin = member(['is_admin' => true]);
+    $deal = openDeal(member());
+
+    $this->actingAs($admin)->get('/d/'.$deal->code)->assertOk()->assertSee('/d/'.$deal->code.'/accept', false);
+    $this->post('/d/'.$deal->code.'/accept')->assertSessionHas('status');
+
+    expect($deal->fresh()->seller_id)->toBe($admin->id);
+});

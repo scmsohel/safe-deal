@@ -12,7 +12,7 @@
     @case(DealState::Invite)
         @if ($expired)
             <div class="{{ $quiet }}">{{ __('room.invite_expired') }}</div>
-        @elseif ($visitor)
+        @elseif ($deal->isOpenInviteFor(auth()->user()))
             <div class="{{ $box }}">
                 <h2 class="text-lg font-semibold">{{ __('room.invite_title', ['name' => $deal->creator->username]) }}</h2>
                 <p class="mt-1 text-sm">{{ __('room.invite_you_will_be', ['role' => __('room.'.($deal->buyer_id ? 'seller' : 'buyer'))]) }}</p>
