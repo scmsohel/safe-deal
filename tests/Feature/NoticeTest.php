@@ -20,3 +20,10 @@ it('lets only an admin open the notifications box in the admin panel', function 
     $this->actingAs(admin())->get('/admin/notices')->assertOk();
     $this->actingAs(admin())->get('/admin/notices/create')->assertOk();
 });
+
+it('gives the current notices as json for the bell to refresh without a page reload', function () {
+    $this->getJson('/notices')->assertOk()->assertExactJson([]);
+
+    Notice::create(['title' => 'Update', 'body' => 'Details']);
+    $this->getJson('/notices')->assertOk()->assertJsonPath('0.title', 'Update')->assertJsonPath('0.kind', 'manual');
+});
