@@ -47,18 +47,6 @@
 
     <p class="sd-beta">{{ __('common.beta_notice') }}</p>
 
-    @php($maint = app(\App\Services\Settings\Maintenance::class)->notice())
-    @if ($maint)
-        <div role="status" class="text-sm" style="background: #fef3c7; color: #78350f">
-            <p class="mx-auto max-w-6xl px-4 py-2 text-center">
-                <strong>{{ __('deal.maint_banner') }}</strong> {{ $maint['message'] }}
-                @if ($maint['stopped'])
-                    {{ __('deal.maint_paused') }} {{ collect($maint['stopped'])->map(fn ($s) => __('deal.maint_services.'.$s))->implode(', ') }}.
-                @endif
-            </p>
-        </div>
-    @endif
-
     @if (session('popup'))
         <div x-data="{ open: true }" x-show="open" x-cloak @keydown.escape.window="open = false"
              class="fixed inset-0 z-50 grid place-items-center p-4" style="background: rgba(0,0,0,.45)">
@@ -87,6 +75,8 @@
             </nav>
 
             <div class="sd-actions">
+                <x-notice-bell />
+
                 {{-- One short button (BN / EN): it shows the language you can switch to. --}}
                 @foreach (config('safedeal.locales') as $code => $name)
                     @continue($code === app()->getLocale())

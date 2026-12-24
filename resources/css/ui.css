@@ -1148,3 +1148,62 @@
 @media (min-width: 768px) {
     .sd-toasts { left: auto; right: 20px; bottom: auto; top: 112px; width: 360px; }
 }
+
+/* ---------- notification bell ---------- */
+.sd-bellwrap { position: relative; }
+.sd-bellwrap .sd-iconbtn { position: relative; }
+
+.sd-belldot {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e11d48;
+    border: 2px solid var(--surface);
+}
+
+.sd-bellpop {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 40;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    max-height: 70vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+}
+
+@media (max-width: 520px) {
+    /* The bell sits in the middle of the header on a phone: open the list across the screen instead. */
+    .sd-bellwrap { position: static; }
+    .sd-bellpop { position: fixed; top: 64px; left: 16px; right: 16px; width: auto; max-width: none; }
+}
+
+.sd-bellhead { margin: 0; padding: 12px 16px; font-weight: 700; border-bottom: 1px solid var(--line); }
+.sd-bellitem { border-bottom: 1px solid var(--line); }
+.sd-bellitem:last-child { border-bottom: 0; }
+
+.sd-bellrow {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 12px 16px;
+    text-align: left;
+    background: none;
+    border: 0;
+    color: var(--fg);
+    cursor: pointer;
+}
+
+.sd-bellrow:hover { background: var(--brand-soft); }
+.sd-bellt { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
+.sd-bellt small { color: var(--muted); white-space: nowrap; }
+.sd-bellp { color: var(--muted); font-size: 13px; }
+.sd-bellfull { padding: 0 16px 14px; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.sd-bellempty { margin: 0; padding: 20px 16px; color: var(--muted); font-size: 14px; text-align: center; }

@@ -44,10 +44,13 @@ it('lets running deals go on, and leaves unticked parts open', function () {
     expect(svc()->submitPayment($deal, $buyer, 'bkash', '01712345678', 'TRX123ABC')->state->value)->toBe('verify');
 });
 
-it('stops new sign-ups with a message and shows a notice banner', function () {
+it('stops new sign-ups with a message and shows the notice under the bell', function () {
     maintOn(['maintenance_stop_signups' => true]);
 
     $this->post(route('register.store'), ['name' => 'Rahim', 'email' => 'r@example.com', 'phone' => '01712345678', 'username' => 'rahim_9', 'password' => 'rahim2026', 'password_confirmation' => 'rahim2026'])
         ->assertSessionHas('popup');
-    $this->get('/')->assertSee(__('deal.maint_banner'));
+    // The notice is under the bell, built from the switch; it goes away when the switch is off.
+    $this->get('/')->assertSee(__('notice.maint_title'));
+    app(SettingsService::class)->update(['maintenance_on' => false]);
+    $this->get('/')->assertDontSee(__('notice.maint_title'));
 });
