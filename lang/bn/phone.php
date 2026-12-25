@@ -10,6 +10,8 @@ return [
     'rejected' => 'নম্বর :phone অনুমোদন হয়নি। কারণ: :reason',
     'same' => 'এটা এখনই আপনার নম্বর।',
     'taken' => 'এই নম্বর অন্য অ্যাকাউন্টে আছে।',
+    'status_approved' => 'অনুমোদিত',
+    'status_rejected' => 'বাতিল',
     'review_title' => 'নম্বর অনুরোধ',
     'review_none' => 'অপেক্ষায় কোনো অনুরোধ নেই।',
     'approve' => 'অনুমোদন',

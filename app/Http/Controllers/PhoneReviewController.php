@@ -17,6 +17,7 @@ class PhoneReviewController extends Controller
 
         return view('account.phone-review', [
             'pending' => PhoneRequest::with('user')->where('status', 'pending')->oldest()->get(),
+            'recent' => PhoneRequest::with('user')->whereIn('status', ['approved', 'rejected'])->latest('reviewed_at')->latest('id')->limit(30)->get(),
         ]);
     }
 

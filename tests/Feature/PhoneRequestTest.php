@@ -97,3 +97,13 @@ it('gives the Verified seal only with both NID and number', function () {
     $user->forceFill(['phone' => '01788888888'])->save();
     expect($user->isVerified())->toBeTrue();
 });
+
+it('lists decided number requests on the side', function () {
+    $admin = App\Models\User::factory()->create(['profile_completed_at' => now()]);
+    $admin->forceFill(['is_admin' => true])->save();
+    $member = App\Models\User::factory()->create(['name' => 'Decided Person']);
+    App\Models\PhoneRequest::create(['user_id' => $member->id, 'phone' => '01799999999', 'status' => 'rejected', 'reject_reason' => 'Wrong number here', 'reviewed_at' => now()]);
+
+    $this->actingAs($admin)->get(route('phone.review'))
+        ->assertOk()->assertSee('Decided Person')->assertSee('Wrong number here')->assertSee(__('phone.status_rejected'));
+});

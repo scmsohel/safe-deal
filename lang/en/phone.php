@@ -10,6 +10,8 @@ return [
     'rejected' => 'The number :phone was not approved. Reason: :reason',
     'same' => 'This is already your number.',
     'taken' => 'Another account uses this number.',
+    'status_approved' => 'Approved',
+    'status_rejected' => 'Rejected',
     'review_title' => 'Number requests',
     'review_none' => 'No requests waiting.',
     'approve' => 'Approve',
