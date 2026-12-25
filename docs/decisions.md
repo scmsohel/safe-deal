@@ -116,3 +116,7 @@ CHANGES two earlier rules: "No NID check" (accounts decision above, `CLAUDE.md`,
 ## Phone verification cancelled (2026-12-24, owner decided)
 
 CHANGES the earlier "Telegram phone check" and "build phone verification later" decisions. The owner keeps manual NID verification (KYC) and will not use Telegram or WhatsApp phone verification. Do not build it. Identity is the manual KYC check (`/verify`, admin approves). The blue seal and the seller rules (`docs/08-roadmap-progress.md`, seller rules plan) depend on KYC only. `SAFEDEAL_REQUIRE_PHONE_VERIFIED` stays false and unused; it can be removed later.
+
+## Telegram alerts for the admin (2026-12-25, owner asked)
+
+A Telegram bot tells ONLY the admin what happens (sign-ups, deals, payments, problems). This does not bring back Telegram phone verification (cancelled 2026-12-24). Token and chat id live in `.env` (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_ADMIN_CHAT_ID`), set by `scripts/setup-telegram.sh`; the token is never logged or sent. Messages are in Bangla, contain no phone numbers, NID data or passwords, and are sent after the database commit; a failure never breaks the site. Steps and ideas: `docs/11-telegram-alerts.md`.

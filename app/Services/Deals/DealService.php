@@ -561,6 +561,8 @@ class DealService
             'deal_id' => $d->id, 'actor_id' => $actor?->id, 'event' => $event,
             'from_state' => $from?->value, 'to_state' => $to?->value, 'note' => $note, 'created_at' => now(),
         ]);
+        // Tell the admin on Telegram (does nothing when the bot is not set up).
+        app(\App\Services\Telegram\AdminAlerts::class)->dealEvent($d, $actor, $event, $note);
     }
 
     private function mustBe(Deal $d, DealState ...$states): void

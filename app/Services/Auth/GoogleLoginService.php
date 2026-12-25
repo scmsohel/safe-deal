@@ -37,11 +37,15 @@ class GoogleLoginService
                 $user->setRememberToken(null);
             }
 
+            $isNew = ! $user->exists;
             $user->forceFill([
                 'google_id' => $google->getId(),
                 'avatar_url' => $google->getAvatar() ?: $user->avatar_url,
                 'email_verified_at' => $user->email_verified_at ?? now(),
             ])->save();
+            if ($isNew) {
+                app(\App\Services\Telegram\AdminAlerts::class)->signup($user, 'google');
+            }
 
             return $user;
         });

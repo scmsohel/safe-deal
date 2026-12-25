@@ -30,6 +30,7 @@ class ManualAuthService
                 'phone' => $data['phone'],
                 'password' => $data['password'],
             ])->save();
+            app(\App\Services\Telegram\AdminAlerts::class)->signup($user, 'manual');
 
             return $user;
         });
