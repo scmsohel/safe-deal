@@ -94,7 +94,12 @@
                 </button>
 
                 @auth
-                    @php($me = auth()->user())
+                    @php
+                        $me = auth()->user();
+                        // Requests waiting for the admin: a number on each menu line, a dot on the photo.
+                        $waitKyc = $me->is_admin ? \App\Models\KycSubmission::where('status', 'pending')->count() : 0;
+                        $waitPhone = $me->is_admin ? \App\Models\PhoneRequest::where('status', 'pending')->count() : 0;
+                    @endphp
                     <a href="{{ route('deals.create') }}" class="sd-btn sd-btn-primary sd-btn-sm sd-newdeal" aria-label="{{ __('room.new_deal') }}">
                         <x-sd-icon name="plus" :size="16" /><span>{{ __('room.new_deal') }}</span>
                     </a>
@@ -107,21 +112,25 @@
                                 <span class="sd-initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($me->name, 0, 1)) }}</span>
                             @endif
                             <x-verified-badge :on="$me->isVerified()" :size="17" />
+                            @if ($waitKyc + $waitPhone > 0)
+                                <span class="sd-userdot" aria-hidden="true"></span>
+                            @endif
                         </button>
 
                         <div class="sd-drop" x-show="menu" x-cloak x-transition.opacity>
                             <p class="sd-drop-name">{{ $me->name }}<small>{{ $me->isVerified() ? __('room.verified') : __('room.unverified') }}</small></p>
-                            <a href="{{ route('deals.index') }}"><x-sd-icon name="list" :size="17" />{{ __('room.my_deals') }}</a>
+                            <a href="{{ route('deals.index') }}"><x-sd-icon name="list" :size="17" />{{ $me->is_admin ? __('room.all_deals') : __('room.my_deals') }}</a>
                             @if ($me->username && $me->profile_completed_at)
                                 <a href="{{ route('profile.card', $me->username) }}"><x-sd-icon name="doc" :size="17" />{{ __('card.my_card') }}</a>
                             @endif
                             <a href="{{ route('profile.edit') }}"><x-sd-icon name="user" :size="17" />{{ __('account.profile_title') }}</a>
-                            <a href="{{ route('kyc.show') }}"><x-sd-icon name="shield" :size="17" />{{ __('kyc.nav') }}</a>
+                            @unless ($me->is_admin)
+                                <a href="{{ route('kyc.show') }}"><x-sd-icon name="shield" :size="17" />{{ __('kyc.nav') }}</a>
+                            @endunless
                             @if ($me->is_admin)
                                 <a href="{{ url('/admin') }}"><x-sd-icon name="list" :size="17" />{{ __('admin.panel') }}</a>
-                                <a href="{{ url('/admin/users') }}"><x-sd-icon name="user" :size="17" />{{ __('admin.all_users') }}</a>
-                                <a href="{{ route('kyc.review') }}"><x-sd-icon name="doc" :size="17" />{{ __('kyc.review_title') }}</a>
-                                <a href="{{ route('phone.review') }}"><x-sd-icon name="phone" :size="17" />{{ __('phone.review_title') }}</a>
+                                <a href="{{ route('kyc.review') }}"><x-sd-icon name="shield" :size="17" />{{ __('kyc.review_title') }}@if ($waitKyc)<span class="sd-count">{{ $waitKyc }}</span>@endif</a>
+                                <a href="{{ route('phone.review') }}"><x-sd-icon name="phone" :size="17" />{{ __('phone.review_title') }}@if ($waitPhone)<span class="sd-count">{{ $waitPhone }}</span>@endif</a>
                             @endif
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
@@ -147,9 +156,11 @@
                 <a href="{{ route('home') }}#fee">{{ __('common.nav_fee') }}</a>
                 <a href="{{ route('home') }}#faq">{{ __('common.nav_faq') }}</a>
                 @auth
-                    <a href="{{ route('deals.index') }}">{{ __('room.my_deals') }}</a>
+                    <a href="{{ route('deals.index') }}">{{ auth()->user()->is_admin ? __('room.all_deals') : __('room.my_deals') }}</a>
                     <a href="{{ route('dashboard') }}">{{ __('account.dashboard') }}</a>
-                    <a href="{{ route('kyc.show') }}">{{ __('kyc.nav') }}</a>
+                    @unless (auth()->user()->is_admin)
+                        <a href="{{ route('kyc.show') }}">{{ __('kyc.nav') }}</a>
+                    @endunless
                     @if (auth()->user()->is_admin)
                         <a href="{{ route('kyc.review') }}">{{ __('kyc.review_title') }}</a>
                     @endif
@@ -180,7 +191,7 @@
                     <ul>
                         @auth
                             <li><a href="{{ route('deals.create') }}">{{ __('room.new_deal') }}</a></li>
-                            <li><a href="{{ route('deals.index') }}">{{ __('room.my_deals') }}</a></li>
+                            <li><a href="{{ route('deals.index') }}">{{ auth()->user()?->is_admin ? __('room.all_deals') : __('room.my_deals') }}</a></li>
                             <li><a href="{{ route('profile.edit') }}">{{ __('account.profile_title') }}</a></li>
                         @else
                             <li><a href="{{ route('register') }}">{{ __('account.nav_register') }}</a></li>

@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('room.my_deals').' | '.__('common.site_name')">
+<x-layouts.app :title="__(auth()->user()->is_admin ? 'room.all_deals' : 'room.my_deals').' | '.__('common.site_name')">
     <section id="live-content" class="sd-page"><div class="mx-auto max-w-3xl px-4 py-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h1 class="text-3xl font-bold">{{ auth()->user()->is_admin ? __('room.all_deals') : __('room.my_deals') }}</h1>

@@ -9,7 +9,7 @@
 @endphp
 <x-layouts.app :title="$deal->title.' | '.__('common.site_name')">
     <section id="live-content" class="sd-page"><div class="mx-auto max-w-5xl px-4 py-5">
-        <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-fg">&larr; {{ __('room.my_deals') }}</a>
+        <a href="{{ route('deals.index') }}" class="text-sm text-muted hover:text-fg">&larr; {{ auth()->user()->is_admin ? __('room.all_deals') : __('room.my_deals') }}</a>
 
         @php
             $trackSteps = ['pay', 'verify', 'deliver', 'check', 'payout', 'done'];

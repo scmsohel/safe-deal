@@ -1269,3 +1269,8 @@
 .pv-review { display: flex; gap: 12px; padding: 12px 0; }
 .pv-review + .pv-review { border-top: 1px solid var(--line); }
 .pv-av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-weight: 800; }
+
+/* ---------- waiting requests (admin) ---------- */
+.sd-userbtn { position: relative; }
+.sd-userdot { position: absolute; top: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background: #e11d48; border: 2px solid var(--surface); }
+.sd-count { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }

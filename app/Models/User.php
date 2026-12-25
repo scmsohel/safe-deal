@@ -80,7 +80,8 @@ class User extends Authenticatable implements FilamentUser
     /** The blue seal needs NID checked by the admin (KYC) and mobile and WhatsApp on the account. */
     public function isVerified(): bool
     {
-        return $this->kyc_status === 'verified' && filled($this->phone) && filled($this->whatsapp);
+        // The admin is the one who verifies others, so always carries the seal.
+        return $this->is_admin || ($this->kyc_status === 'verified' && filled($this->phone) && filled($this->whatsapp));
     }
 
     /** @return HasMany<Deal, $this> */
