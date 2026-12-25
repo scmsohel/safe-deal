@@ -33,7 +33,7 @@ class DealController extends Controller
     {
         $user = $request->user();
 
-        $query = Deal::query()->with(['buyer:id,username', 'seller:id,username', 'creator:id,username']);
+        $query = Deal::query()->with(['buyer:id,username', 'seller:id,username', 'creator:id,username', 'invitee:id,username']);
         if ($user->is_admin) {
             // Admin sees every deal, with the ones that wait for the admin first.
             $waiting = "'".implode("','", ['verify', 'payout', 'refund', 'dispute'])."'";

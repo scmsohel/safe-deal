@@ -144,6 +144,34 @@
     }
 }
 
+/* ---------- my deals list ---------- */
+.dx-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.dx-tab { display: grid; gap: 0; align-content: start; padding: 10px 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--fg); cursor: pointer; text-align: center; }
+.dx-tab strong { font-size: 22px; line-height: 1.2; }
+.dx-tab span { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.dx-tab.is-done strong { color: var(--ok); }
+.dx-tab.is-closed strong { color: var(--bad); }
+.dx-tab.is-on { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+.dx-card { display: flex; align-items: center; gap: 12px; border-left: 4px solid var(--brand); }
+.dx-card.is-done { border-left-color: var(--ok); }
+.dx-card.is-closed { border-left-color: var(--bad); }
+.dx-card.is-turn { border-color: var(--accent); }
+.dx-mark { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-weight: 800; font-size: 18px; }
+.dx-main { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.dx-title { font-weight: 700; overflow-wrap: anywhere; }
+.dx-who { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.dx-who b { color: var(--fg); font-weight: 600; }
+.dx-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--muted); }
+.dx-role { padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; }
+.dx-late { color: var(--bad); font-weight: 600; }
+.dx-side { display: grid; justify-items: end; gap: 5px; flex: none; max-width: 45%; text-align: right; }
+.dx-amount { font-size: 18px; font-weight: 800; }
+@media (max-width: 420px) {
+    .dx-mark { display: none; }
+    .dx-tab strong { font-size: 18px; }
+    .dx-tab span { font-size: 11px; }
+}
+
 /* ---------- deal room ---------- */
 .sd-hero-deal {
     background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--brand-soft) 45%, var(--surface)));
