@@ -2,6 +2,8 @@
 
 namespace App\Services\Telegram;
 
+use App\Services\Settings\SettingsService;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -12,9 +14,37 @@ use Throwable;
  */
 class TelegramNotifier
 {
+    /** The token saved on the admin Telegram page (encrypted), else the .env one. */
+    public function token(): string
+    {
+        try {
+            $saved = (string) app(SettingsService::class)->get('telegram_token_enc');
+            if ($saved !== '') {
+                return Crypt::decryptString($saved);
+            }
+        } catch (Throwable $e) {
+            // No database yet, or the key changed: fall back to .env.
+        }
+
+        return (string) config('services.telegram.token');
+    }
+
+    public function chatId(): string
+    {
+        try {
+            $saved = (string) app(SettingsService::class)->get('telegram_chat_id');
+            if ($saved !== '') {
+                return $saved;
+            }
+        } catch (Throwable $e) {
+        }
+
+        return (string) config('services.telegram.admin_chat_id');
+    }
+
     public function configured(): bool
     {
-        return filled(config('services.telegram.token')) && filled(config('services.telegram.admin_chat_id'));
+        return $this->token() !== '' && $this->chatId() !== '';
     }
 
     /**
@@ -39,11 +69,11 @@ class TelegramNotifier
         if (! $this->configured()) {
             return false;
         }
-        $token = (string) config('services.telegram.token');
+        $token = $this->token();
 
         try {
             $response = Http::timeout(8)->asJson()->post("https://api.telegram.org/bot{$token}/sendMessage", [
-                'chat_id' => config('services.telegram.admin_chat_id'),
+                'chat_id' => $this->chatId(),
                 'text' => mb_substr($html, 0, 3800),
                 'parse_mode' => 'HTML',
                 'disable_web_page_preview' => true,

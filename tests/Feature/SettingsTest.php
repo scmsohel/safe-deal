@@ -94,7 +94,7 @@ it('copies the settings onto a new deal so later changes do not touch it', funct
 });
 
 it('lets an admin open every settings page and blocks everyone else', function () {
-    $pages = ['maintenance', 'fee', 'limits', 'time', 'numbers', 'contact'];
+    $pages = ['maintenance', 'fee', 'limits', 'time', 'numbers', 'contact', 'telegram'];
     foreach ($pages as $p) {
         $this->actingAs(adminUser())->get("/admin/settings/{$p}")->assertOk();
     }
