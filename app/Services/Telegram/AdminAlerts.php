@@ -76,6 +76,66 @@ class AdminAlerts
         $this->afterCommit(fn () => $this->telegram->send($text));
     }
 
+    public function kycSubmitted(User $user, \App\Models\KycSubmission $sub): void
+    {
+        $this->plain('kyc_submitted', ['who' => $this->who($user)], route('kyc.review.show', $sub), 'open_kyc');
+    }
+
+    public function kycDecided(User $admin, \App\Models\KycSubmission $sub, string $status, ?string $reason): void
+    {
+        $key = $status === 'verified' ? 'kyc_approved' : 'kyc_rejected';
+        $this->plain($key, ['who' => $this->who($sub->user), 'by' => $this->who($admin), 'reason' => $this->e((string) $reason)], route('kyc.review.show', $sub), 'open_kyc');
+    }
+
+    public function phoneAsked(User $user): void
+    {
+        $this->plain('phone_asked', ['who' => $this->who($user)], route('phone.review'), 'open_phone');
+    }
+
+    public function phoneDecided(User $admin, \App\Models\PhoneRequest $request, string $status, ?string $reason): void
+    {
+        $key = $status === 'approved' ? 'phone_approved' : 'phone_rejected';
+        $this->plain($key, ['who' => $this->who($request->user), 'by' => $this->who($admin), 'reason' => $this->e((string) $reason)], route('phone.review'), 'open_phone');
+    }
+
+    /**
+     * A person changed something that matters for safety (name, username, where money is paid).
+     *
+     * @param  array<string, array{0: ?string, 1: ?string}>  $changes  field => [old, new]
+     */
+    public function profileChanged(User $user, array $changes): void
+    {
+        $lines = [];
+        foreach ($changes as $field => [$old, $new]) {
+            $lines[] = '• '.__('telegram.field_'.$field, [], 'bn').': '.$this->shown($field, $old).' → '.$this->shown($field, $new);
+        }
+        $this->plain('profile_changed', ['who' => $this->who($user), 'changes' => implode("\n", $lines)], \App\Filament\Resources\UserResource::getUrl('edit', ['record' => $user]), 'open_user');
+    }
+
+    /** Payout numbers are masked in a message: the admin sees them on the site, not in a chat history. */
+    private function shown(string $field, ?string $value): string
+    {
+        $value = (string) $value;
+        if ($value === '') {
+            return '-';
+        }
+        if ($field === 'payout_number' && mb_strlen($value) > 5) {
+            return $this->e(mb_substr($value, 0, 2).str_repeat('*', mb_strlen($value) - 4).mb_substr($value, -2));
+        }
+
+        return $this->e($value);
+    }
+
+    /** @param array<string, string> $params */
+    private function plain(string $key, array $params, string $url, string $linkKey): void
+    {
+        if (! $this->telegram->configured()) {
+            return;
+        }
+        $text = __('telegram.'.$key, $params, 'bn')."\n".'<a href="'.$url.'">'.__('telegram.'.$linkKey, [], 'bn').'</a>';
+        $this->afterCommit(fn () => $this->telegram->send($text));
+    }
+
     private function who(?User $u): string
     {
         return $u ? '@'.$this->e((string) ($u->username ?: $u->name)) : '-';

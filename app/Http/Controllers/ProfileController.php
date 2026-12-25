@@ -27,10 +27,22 @@ class ProfileController extends Controller
 
         $user = $request->user();
         // forceFill on purpose: only the fields validated above, never is_admin.
+        $firstTime = $user->profile_completed_at === null;
         $user->forceFill($data + [
             'rules_accepted_at' => $user->rules_accepted_at ?? now(),
             'profile_completed_at' => $user->profile_completed_at ?? now(),
-        ])->save();
+        ]);
+        // Safety-relevant changes (name, username, where money is paid) are reported to the admin; the first fill-in is not a change.
+        $changes = [];
+        foreach (['name', 'username', 'payout_method', 'payout_number'] as $field) {
+            if (! $firstTime && $user->isDirty($field)) {
+                $changes[$field] = [$user->getOriginal($field), $user->getAttribute($field)];
+            }
+        }
+        $user->save();
+        if ($changes) {
+            app(\App\Services\Telegram\AdminAlerts::class)->profileChanged($user, $changes);
+        }
 
         if ($newPhone) {
             $phones->ask($user, $newPhone);

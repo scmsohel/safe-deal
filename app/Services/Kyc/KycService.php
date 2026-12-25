@@ -55,6 +55,7 @@ class KycService
                     'nid_front_path' => $paths['front'], 'nid_back_path' => $paths['back'], 'selfie_path' => $paths['selfie'],
                 ]);
                 $user->forceFill(['kyc_status' => 'pending'])->save();
+                app(\App\Services\Telegram\AdminAlerts::class)->kycSubmitted($user, $sub);
 
                 return $sub;
             });
@@ -149,6 +150,7 @@ class KycService
                 $s->user->phone = $s->phone;
             }
             $s->user->save();
+            app(\App\Services\Telegram\AdminAlerts::class)->kycDecided($admin, $s, $status, $reason);
         });
     }
 
