@@ -1248,28 +1248,24 @@
 
 
 /* ---------- member profile page ---------- */
-.pv { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, .08); }
-.pv-cover { height: 92px; background: linear-gradient(120deg, #065f46, var(--brand)); }
-.pv-head { display: grid; justify-items: center; text-align: center; padding: 0 16px 16px; }
-.pv-head h1 { margin-top: 10px; font-size: 1.4rem; font-weight: 800; overflow-wrap: anywhere; }
-.pv-head > p { color: var(--muted); font-size: .9rem; }
-.pv-face { position: relative; margin-top: -48px; width: 96px; height: 96px; border-radius: 50%; border: 4px solid var(--surface); background: var(--brand-soft); display: grid; place-items: center; font-size: 2rem; font-weight: 800; color: var(--brand); }
-.pv-face img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.pv-face > :last-child:not(img):not(:first-child) { position: absolute; right: 0; bottom: 2px; }
-.pv-head .pv-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
-.pv-tag { padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: .78rem; font-weight: 600; }
-.pv-tag.is-on { background: var(--brand-soft); border-color: transparent; color: var(--brand); }
-.pv-stats { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 1px solid var(--line); }
-.pv-stats div { display: flex; flex-direction: column-reverse; align-items: center; padding: 12px 6px; text-align: center; }
-.pv-stats div + div { border-left: 1px solid var(--line); }
-.pv-stats dt { font-size: .75rem; color: var(--muted); }
-.pv-stats dd { font-size: 1.35rem; font-weight: 800; }
-.pv-stats i { color: #f59e0b; font-style: normal; }
-.pv-contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 16px; }
-.pv-contact a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--brand); color: var(--brand); font-size: .9rem; font-weight: 700; }
-.pv-contact a.is-main { background: var(--brand); color: #fff; }
-.pv-contact p { color: var(--muted); font-size: .85rem; }
-.pv-share { margin-top: 12px; }
-.pv-reviews { margin-top: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
-.pv-reviews article { padding: 12px 16px; }
-.pv-reviews article + article { border-top: 1px solid var(--line); }
+.pv-grid { display: grid; gap: 14px; margin-top: 16px; }
+@media (min-width: 720px) { .pv-grid { grid-template-columns: 1fr 1fr; } }
+.pv-box { display: flex; flex-direction: column; min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, .06); }
+.pv-box h2 { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.pv-box h3 { margin: 14px 0 6px; font-weight: 700; font-size: .95rem; }
+.pv-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--brand-soft); color: var(--brand); }
+.pv-ico.is-star { background: #fef3c7; color: #d97706; }
+.pv-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pv-tile { position: relative; padding: 9px 40px 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.pv-tile dt { font-size: .75rem; color: var(--muted); }
+.pv-tile dd { font-size: 1.25rem; font-weight: 800; overflow-wrap: anywhere; }
+.pv-tile dd.pv-note { font-size: .7rem; font-weight: 600; color: var(--muted); }
+.pv-mark { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); }
+.pv-tile.is-star .pv-mark { background: #fef3c7; color: #d97706; }
+.pv-contact { display: grid; gap: 7px; font-size: .9rem; }
+.pv-contact li { display: flex; align-items: center; gap: 8px; color: var(--brand); }
+.pv-contact a { text-decoration: underline; overflow-wrap: anywhere; }
+.pv-contact small { color: var(--muted); }
+.pv-review { display: flex; gap: 12px; padding: 12px 0; }
+.pv-review + .pv-review { border-top: 1px solid var(--line); }
+.pv-av { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-weight: 800; }
