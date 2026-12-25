@@ -1200,6 +1200,13 @@
     overflow: hidden;
 }
 
+.sd-bellitem.is-deal { border: 1.5px solid rgba(100, 116, 139, .45); border-left: 4px solid rgba(100, 116, 139, .45); }
+.sd-bellitem.is-deal.is-new { border-color: #0b7a55; }
+.sd-itemdot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #e11d48; vertical-align: 1px; }
+.sd-bellups { margin: 0 0 4px; padding: 0; list-style: none; white-space: normal; }
+.sd-bellups li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px dashed rgba(100, 116, 139, .3); font-size: 13px; }
+.sd-bellups li:first-of-type { font-weight: 700; }
+.sd-bellups small { color: var(--muted); white-space: nowrap; font-size: 12px; font-weight: 400; }
 .sd-bellitem.is-maint { background: #fef3c7; border-color: #f5d98a; color: #78350f; }
 .sd-bellitem.is-maint .sd-bellrow, .sd-bellitem.is-maint .sd-bellp, .sd-bellitem.is-maint .sd-bellt small { color: inherit; }
 :root.dark .sd-bellitem.is-maint { background: #3a2d0a; border-color: #6b5314; color: #fde7a3; }
@@ -1221,7 +1228,8 @@
 .sd-bellt { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .sd-bellt small { color: var(--muted); white-space: nowrap; font-size: 12px; }
 .sd-bellp { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sd-bellfull { padding: 0 12px 12px; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.sd-bellfull { padding: 0 12px 12px; font-size: 14px; overflow-wrap: anywhere; }
+.sd-bellfull > span { display: block; margin-bottom: 4px; white-space: pre-line; }
 .sd-bellfoot { border-top: 1px solid rgba(100, 116, 139, .22); padding: 8px 10px; }
 .sd-bellclear { width: 100%; padding: 8px; border: 0; border-radius: 10px; background: transparent; color: #b91c1c; font-size: 14px; font-weight: 700; cursor: pointer; }
 .sd-bellclear:hover { background: rgba(185, 28, 28, .08); }

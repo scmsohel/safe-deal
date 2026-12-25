@@ -9,16 +9,23 @@
         <p class="sd-bellhead">{{ __('notice.title') }}</p>
         <div class="sd-belllist">
             <template x-for="it in items" :key="it.key">
-                <div class="sd-bellitem" :class="it.kind === 'maintenance' ? 'is-maint' : ''">
-                    <button type="button" class="sd-bellrow" @click="openKey = (openKey === it.key ? null : it.key)" :aria-expanded="openKey === it.key">
+                <div class="sd-bellitem" :class="{ 'is-maint': it.kind === 'maintenance', 'is-deal': it.url, 'is-new': isNew(it) }">
+                    <button type="button" class="sd-bellrow" @click="openItem(it)" :aria-expanded="openKey === it.key">
                         <span class="sd-bellt">
-                            <strong x-text="it.title"></strong>
+                            <strong><span class="sd-itemdot" x-show="isNew(it)" aria-label="{{ __('notice.new') }}"></span><span x-text="it.title"></span></strong>
                             <small x-show="it.date" x-text="it.date"></small>
                         </span>
                         <span class="sd-bellp" x-show="openKey !== it.key" x-text="it.body.replace(/\s+/g, ' ').slice(0, 70)"></span>
                     </button>
                     <div class="sd-bellfull" x-show="openKey === it.key" x-cloak>
-                        <span x-text="it.body"></span>
+                        <template x-if="!it.updates"><span x-text="it.body"></span></template>
+                        <template x-if="it.updates">
+                            <ul class="sd-bellups">
+                                <template x-for="(u, n) in it.updates" :key="n">
+                                    <li><span x-text="u.title"></span><small x-text="u.date"></small></li>
+                                </template>
+                            </ul>
+                        </template>
                         <template x-if="it.url"><a :href="it.url" class="sd-btn sd-btn-primary sd-btn-sm mt-2">{{ __('notice.open') }}</a></template>
                     </div>
                 </div>
@@ -58,8 +65,12 @@
             var popped = [];
             try { popped = JSON.parse(localStorage.getItem('notices-popped') || '[]'); } catch (e) {}
             var keys = function (list) { return list.map(function (i) { return i.key; }); };
+            // Boxes the member has opened: the others keep their red dot.
+            var read = [];
+            try { read = JSON.parse(localStorage.getItem('notices-read') || '[]'); } catch (e) {}
             return {
                 items: first,
+                read: read,
                 shown: false,
                 pop: null,
                 clearing: false,
@@ -111,6 +122,14 @@
                         })
                         .catch(function () {})
                         .finally(function () { self.clearing = false; });
+                },
+                isNew: function (it) { return this.read.indexOf(it.key) === -1; },
+                openItem: function (it) {
+                    this.openKey = this.openKey === it.key ? null : it.key;
+                    if (this.isNew(it)) {
+                        this.read = this.read.concat(it.key).slice(-100);
+                        try { localStorage.setItem('notices-read', JSON.stringify(this.read)); } catch (e) {}
+                    }
                 },
                 markSeen: function () {
                     seen = keys(this.items);
