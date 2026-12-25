@@ -1,5 +1,5 @@
 @php($items = app(\App\Services\Notices\NoticeService::class)->items(auth()->user()))
-<div class="sd-bellwrap" x-data="noticeBell(@js($items), @js(route('notices.list')), @js(auth()->id()))" @click.outside="close()" @keydown.escape="close()">
+<div class="sd-bellwrap" x-data="noticeBell(@js($items), @js(route('notices.list')), @js(auth()->id()), @js(route('notices.clear')), @js(csrf_token()))" @click.outside="close()" @keydown.escape="close()">
     <button type="button" class="sd-iconbtn" @click="toggle()" :aria-expanded="shown" aria-label="{{ __('notice.bell') }}">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 01-3.400 0"/></svg>
         <span class="sd-belldot" x-show="unread" x-cloak></span>
@@ -25,6 +25,9 @@
             </template>
             <p class="sd-bellempty" x-show="items.length === 0">{{ __('notice.empty') }}</p>
         </div>
+        <div class="sd-bellfoot" x-show="items.some(function (i) { return i.url; })" x-cloak>
+            <button type="button" class="sd-bellclear" @click="clearAll()" :disabled="clearing">{{ __('notice.clear') }}</button>
+        </div>
     </div>
 
     {{-- A new invitation or deal news pops up by itself. Moved to <body>: the header would trap a fixed box. --}}
@@ -48,7 +51,7 @@
         // The bell: remembers which notices this browser has seen (red dot only for new ones),
         // closes every message when the list is closed, and asks the server for news every 10 seconds
         // (at once when real-time is running). News about the member's own deals also pops up, one time each.
-        function noticeBell(first, url, userId) {
+        function noticeBell(first, url, userId, clearUrl, token) {
             var store = 'notices-seen';
             var seen = [];
             try { seen = JSON.parse(localStorage.getItem(store) || '[]'); } catch (e) {}
@@ -59,6 +62,7 @@
                 items: first,
                 shown: false,
                 pop: null,
+                clearing: false,
                 openKey: null,
                 unread: keys(first).some(function (k) { return seen.indexOf(k) === -1; }),
                 init: function () {
@@ -93,6 +97,21 @@
                     var other = fresh.filter(function (i) { return new URL(i.url, location.href).pathname !== location.pathname; });
                     if (other.length) { this.pop = other[0]; }
                 },
+                clearAll: function () {
+                    var self = this;
+                    this.clearing = true;
+                    fetch(clearUrl, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': token } })
+                        .then(function (r) { return r.ok ? r.json() : null; })
+                        .then(function (list) {
+                            if (!Array.isArray(list)) { return; }
+                            self.items = list;
+                            self.openKey = null;
+                            self.pop = null;
+                            self.markSeen();
+                        })
+                        .catch(function () {})
+                        .finally(function () { self.clearing = false; });
+                },
                 markSeen: function () {
                     seen = keys(this.items);
                     this.unread = false;
@@ -101,7 +120,7 @@
                 toggle: function () {
                     this.shown = !this.shown;
                     this.openKey = null;
-                    if (this.shown) { this.markSeen(); this.refresh(); }
+                    if (this.shown) { this.pop = null; this.markSeen(); this.refresh(); }
                 },
                 close: function () { this.shown = false; this.openKey = null; }
             };

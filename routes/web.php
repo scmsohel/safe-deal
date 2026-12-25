@@ -21,6 +21,13 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/notices', fn (\App\Services\Notices\NoticeService $n) => response()->json($n->items(auth()->user()))->header('Cache-Control', 'no-store'))
     ->middleware('throttle:60,1')->name('notices.list');
 
+// "Clear all": hides this member's own deal news. Messages from the admin and the maintenance notice stay.
+Route::post('/notices/clear', function (\App\Services\Notices\NoticeService $n) {
+    auth()->user()->forceFill(['notices_cleared_at' => now()])->save();
+
+    return response()->json($n->items(auth()->user()));
+})->middleware(['auth', 'throttle:20,1'])->name('notices.clear');
+
 Route::get('/lang/{locale}', function (Request $request, string $locale) {
     abort_unless(array_key_exists($locale, config('safedeal.locales')), 404);
 

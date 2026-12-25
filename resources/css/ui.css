@@ -1222,6 +1222,10 @@
 .sd-bellt small { color: var(--muted); white-space: nowrap; font-size: 12px; }
 .sd-bellp { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sd-bellfull { padding: 0 12px 12px; font-size: 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.sd-bellfoot { border-top: 1px solid rgba(100, 116, 139, .22); padding: 8px 10px; }
+.sd-bellclear { width: 100%; padding: 8px; border: 0; border-radius: 10px; background: transparent; color: #b91c1c; font-size: 14px; font-weight: 700; cursor: pointer; }
+.sd-bellclear:hover { background: rgba(185, 28, 28, .08); }
+.sd-bellclear:disabled { opacity: .5; cursor: default; }
 .sd-bellempty { margin: 0; padding: 14px 8px; color: var(--muted); font-size: 14px; text-align: center; }
 
 /* ---------- "show more" box (older history) ---------- */

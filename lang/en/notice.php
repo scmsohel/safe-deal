@@ -8,4 +8,5 @@ return [
     'invite_title' => 'New deal invitation',
     'invite_body' => ':name invited you to a deal: :title (৳:amount)',
     'open' => 'View deal',
+    'clear' => 'Clear all',
 ];

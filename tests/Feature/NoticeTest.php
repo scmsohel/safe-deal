@@ -44,3 +44,28 @@ it('tells the invited person in the bell, and nobody else', function () {
     $this->actingAs($other)->getJson('/notices')->assertExactJson([]);
     $this->actingAs($seller)->getJson('/notices')->assertExactJson([]);
 });
+
+it('clears a member\'s own deal news but keeps the admin messages', function () {
+    $seller = person();
+    $buyer = person();
+    Notice::create(['title' => 'From admin', 'body' => 'Stays.']);
+    $invite = [
+        'role' => 'seller', 'invitee' => $buyer->username, 'title' => 'Logo design', 'category' => 'design',
+        'description' => 'One logo for a shop.', 'terms' => 'PNG and source file.', 'amount' => '500',
+    ];
+    $this->actingAs($seller)->post('/deals', $invite)->assertSessionHasNoErrors();
+    $this->actingAs($buyer)->getJson('/notices')->assertJsonCount(2);
+
+    $this->travel(5)->seconds();
+    $this->actingAs($buyer)->postJson('/notices/clear')->assertOk()->assertJsonCount(1)->assertJsonPath('0.title', 'From admin');
+    $this->actingAs($buyer)->getJson('/notices')->assertJsonCount(1);
+
+    // News that comes later shows again.
+    $this->travel(5)->seconds();
+    $this->actingAs($seller)->post('/deals', $invite)->assertSessionHasNoErrors();
+    $this->actingAs($buyer)->getJson('/notices')->assertJsonCount(2)->assertJsonPath('0.kind', 'invite');
+});
+
+it('does not let a visitor clear notifications', function () {
+    $this->postJson('/notices/clear')->assertUnauthorized();
+});

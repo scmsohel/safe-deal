@@ -46,9 +46,11 @@ class NoticeService
     {
         $date = fn ($at) => $at?->timezone(config('safedeal.display_timezone'))->format('d M, h:i A');
         $items = [];
+        $cleared = $user->notices_cleared_at;
 
         $invites = Deal::query()->with('creator')->where('invitee_id', $user->id)->where('creator_id', '!=', $user->id)
-            ->where('state', DealState::Invite)->latest('id')->limit(10)->get();
+            ->where('state', DealState::Invite)
+            ->when($cleared, fn ($q) => $q->where('created_at', '>', $cleared))->latest('id')->limit(10)->get();
         foreach ($invites as $deal) {
             $items[] = ['key' => 'i-'.$deal->id, 'kind' => 'invite', 'title' => __('notice.invite_title'),
                 'body' => __('notice.invite_body', ['name' => $deal->creator?->name ?? '', 'title' => $deal->title, 'amount' => number_format((float) $deal->amount)]),
@@ -60,7 +62,8 @@ class NoticeService
             ->whereHas('deal', fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id))
             ->where(fn ($q) => $q->whereNull('actor_id')->orWhere('actor_id', '!=', $user->id))
             ->whereNotIn('event', ['created', 'reported', 'verify_overdue', 'rated'])
-            ->where('created_at', '>=', now()->subDays(3))->latest('id')->limit(10)->get();
+            ->where('created_at', '>=', now()->subDays(3))
+            ->when($cleared, fn ($q) => $q->where('created_at', '>', $cleared))->latest('id')->limit(10)->get();
         foreach ($events as $event) {
             $items[] = ['key' => 'e-'.$event->id, 'kind' => 'deal', 'title' => __('room.events.'.$event->event),
                 'body' => $event->deal->title, 'date' => $date($event->created_at), 'url' => route('deals.show', $event->deal)];

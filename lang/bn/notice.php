@@ -8,4 +8,5 @@ return [
     'invite_title' => 'নতুন ডিলের আমন্ত্রণ',
     'invite_body' => ':name আপনাকে ডিলে ডেকেছেন: :title (৳:amount)',
     'open' => 'ডিল দেখুন',
+    'clear' => 'সব মুছুন',
 ];
