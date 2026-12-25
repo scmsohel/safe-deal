@@ -28,11 +28,21 @@ function contactForm(User $user, array $over = []): array
     ], $over);
 }
 
-it('does not save a profile without address and WhatsApp', function () {
+it('saves with only name, mobile and WhatsApp', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)->put(route('profile.update'), [
+        'name' => 'Karim', 'phone' => '01755000000', 'whatsapp' => '01755000000', 'rules' => '1',
+    ])->assertSessionHasNoErrors();
+
+    expect($user->fresh())->username->toBe('user'.$user->id)->profile_completed_at->not->toBeNull();
+});
+
+it('does not save a profile without WhatsApp', function () {
     $user = contactUser();
 
-    $this->actingAs($user)->put(route('profile.update'), contactForm($user, ['address' => '', 'whatsapp' => '']))
-        ->assertSessionHasErrors(['address', 'whatsapp']);
+    $this->actingAs($user)->put(route('profile.update'), contactForm($user, ['whatsapp' => '']))
+        ->assertSessionHasErrors('whatsapp');
 });
 
 it('saves the contact fields in a clean form', function () {
@@ -43,14 +53,13 @@ it('saves the contact fields in a clean form', function () {
     expect($user->fresh())->whatsapp->toBe('01711000000')->telegram->toBe('karim_01');
 });
 
-it('gives the blue tick only with WhatsApp and address', function () {
+it('gives the blue tick only with WhatsApp', function () {
     expect(contactUser(['kyc_status' => 'verified'])->isVerified())->toBeTrue()
-        ->and(contactUser(['kyc_status' => 'verified', 'whatsapp' => null])->isVerified())->toBeFalse()
-        ->and(contactUser(['kyc_status' => 'verified', 'address' => null])->isVerified())->toBeFalse();
+        ->and(contactUser(['kyc_status' => 'verified', 'whatsapp' => null])->isVerified())->toBeFalse();
 });
 
 it('does not let someone with missing details sell', function () {
-    $this->actingAs(contactUser(['whatsapp' => null]))->post('/deals', [
+    $this->actingAs(contactUser(['payout_number' => null]))->post('/deals', [
         'role' => 'seller', 'title' => 'Logo design', 'category' => 'design',
         'description' => 'One logo.', 'terms' => 'PNG and source.', 'amount' => '500',
     ])->assertSessionHas('popup');

@@ -42,6 +42,12 @@ class ManualAuthController extends Controller
 
     public function register(RegisterRequest $request): RedirectResponse
     {
+        try {
+            app(\App\Services\Settings\Maintenance::class)->assertOpen('signups');
+        } catch (\App\Exceptions\DealException $e) {
+            return back()->withInput()->with($e->flash());
+        }
+
         $user = $this->auth->register($request->validated());
 
         Auth::login($user, remember: true);

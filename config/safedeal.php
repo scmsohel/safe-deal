@@ -43,6 +43,13 @@ return [
         'new_account_deal_max' => 2000, // taka, limit while a user has few completed deals
         'unverified_seller_deals' => 3, // deals an unverified person may take as seller; 0 = must verify first
         'unverified_seller_max' => 3000, // taka, largest deal an unverified person may sell
+        'maintenance_on' => 0,          // 1 = the maintenance switch is on
+        'maintenance_stop_deals' => 1,    // while on: no new deals
+        'maintenance_stop_accept' => 1,   // while on: no accepting of deals
+        'maintenance_stop_payments' => 0, // while on: no payment (TrxID) submissions
+        'maintenance_stop_signups' => 1,  // while on: no new accounts
+        'maintenance_stop_kyc' => 0,      // while on: no new identity requests
+        'maintenance_message' => '',      // text for people; empty = a default text
         'new_account_deals' => 3,      // completed deals needed to leave the new-account limit
         'pay_hours' => 12,             // buyer must pay
         'verify_hours' => 2,           // admin must verify payment

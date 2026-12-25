@@ -14,11 +14,11 @@
             <p class="ui-hint">{{ __('account.required_note') }}</p>
             @if ($errors->any())
                 <p role="alert" class="rounded-lg bg-red-100 p-3 text-sm text-red-900 dark:bg-red-950 dark:text-red-100">{{ __('account.fix_errors') }}</p>
-            @elseif ($user->profile_completed_at && $user->missingInfo())
+            @elseif ($user->profile_completed_at && $user->missingSellInfo())
                 @php
                     $labels = ['phone' => __('phone.title'), 'district' => __('account.district'), 'address' => __('account.address'), 'whatsapp' => __('account.whatsapp'), 'payout_number' => __('account.payout_number')];
                 @endphp
-                <p class="rounded-lg bg-accent-soft p-3 text-sm">{{ __('account.missing', ['list' => implode(', ', array_map(fn ($f) => $labels[$f], $user->missingInfo()))]) }}</p>
+                <p class="rounded-lg bg-accent-soft p-3 text-sm">{{ __('account.missing', ['list' => implode(', ', array_map(fn ($f) => $labels[$f], $user->missingSellInfo()))]) }}</p>
             @endif
 
             <div>
@@ -28,8 +28,8 @@
             </div>
 
             <div>
-                <label for="username" class="ui-lbl">{{ __('account.username') }} <span class="ui-req" aria-hidden="true">*</span></label>
-                <input id="username" name="username" type="text" value="{{ old('username', $user->username) }}" autocomplete="username" required class="{{ $field }}" placeholder="rahim_01">
+                <label for="username" class="ui-lbl">{{ __('account.username') }} <span class="font-normal text-muted">({{ __('account.optional') }})</span></label>
+                <input id="username" name="username" type="text" value="{{ old('username', $user->username) }}" autocomplete="username" class="{{ $field }}" placeholder="rahim_01">
                 <p class="ui-hint">{{ __('account.username_help') }}</p>
                 @error('username') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
@@ -67,8 +67,8 @@
             </div>
 
             <div>
-                <label for="district" class="ui-lbl">{{ __('account.district') }} <span class="ui-req" aria-hidden="true">*</span></label>
-                <select id="district" name="district" required class="{{ $field }}">
+                <label for="district" class="ui-lbl">{{ __('account.district') }} <span class="font-normal text-muted">({{ __('account.optional') }})</span></label>
+                <select id="district" name="district" class="{{ $field }}">
                     <option value="">{{ __('account.district_choose') }}</option>
                     @foreach (config('safedeal.districts') as $d)
                         <option value="{{ $d }}" @selected(old('district', $user->district) === $d)>{{ __('districts.'.$d) }}</option>
@@ -78,8 +78,8 @@
             </div>
 
             <div>
-                <label for="address" class="ui-lbl">{{ __('account.address') }} <span class="ui-req" aria-hidden="true">*</span></label>
-                <textarea id="address" name="address" rows="2" maxlength="300" required class="{{ $field }}">{{ old('address', $user->address) }}</textarea>
+                <label for="address" class="ui-lbl">{{ __('account.address') }} <span class="font-normal text-muted">({{ __('account.optional') }})</span></label>
+                <textarea id="address" name="address" rows="2" maxlength="300" class="{{ $field }}">{{ old('address', $user->address) }}</textarea>
                 <p class="ui-hint">{{ __('account.address_help') }}</p>
                 @error('address') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>
@@ -105,12 +105,12 @@
 
             <fieldset class="rounded-2xl border border-line bg-surface shadow-sm p-4">
                 <legend class="px-2 font-semibold">{{ __('account.payout_title') }}</legend>
-                <p class="text-sm text-muted">{{ __('account.payout_help') }}</p>
+                <p class="text-sm text-muted">{{ __('account.payout_when') }} {{ __('account.payout_help') }}</p>
 
                 <div class="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
-                        <label for="payout_method" class="ui-lbl">{{ __('account.payout_method') }} <span class="ui-req" aria-hidden="true">*</span></label>
-                        <select id="payout_method" name="payout_method" required class="{{ $field }}">
+                        <label for="payout_method" class="ui-lbl">{{ __('account.payout_method') }}</label>
+                        <select id="payout_method" name="payout_method" class="{{ $field }}">
                             <option value="">{{ __('account.choose') }}</option>
                             @foreach (config('safedeal.payout_methods') as $m)
                                 <option value="{{ $m }}" @selected(old('payout_method', $user->payout_method) === $m)>{{ __('account.methods.'.$m) }}</option>
@@ -119,8 +119,8 @@
                         @error('payout_method') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label for="payout_number" class="ui-lbl">{{ __('account.payout_number') }} <span class="ui-req" aria-hidden="true">*</span></label>
-                        <input id="payout_number" name="payout_number" type="tel" inputmode="numeric" value="{{ old('payout_number', $user->payout_number ?? $user->phone) }}" required class="{{ $field }}" placeholder="01XXXXXXXXX">
+                        <label for="payout_number" class="ui-lbl">{{ __('account.payout_number') }}</label>
+                        <input id="payout_number" name="payout_number" type="tel" inputmode="numeric" value="{{ old('payout_number', $user->payout_number ?? $user->phone) }}" class="{{ $field }}" placeholder="01XXXXXXXXX">
                         @error('payout_number') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
                     </div>
                 </div>
@@ -129,7 +129,7 @@
             <div>
                 <label class="flex items-start gap-3">
                     <input type="checkbox" name="rules" value="1" required @checked(old('rules', $user->rules_accepted_at)) class="mt-1 size-4 accent-[var(--brand)]">
-                    <span class="text-sm">{{ __('account.rules_accept') }} <span class="ui-req" aria-hidden="true">*</span></span>
+                    <span class="text-sm">{{ __('account.rules_accept') }}</span>
                 </label>
                 @error('rules') <p class="mt-1 text-sm text-red-700 dark:text-red-300">{{ $message }}</p> @enderror
             </div>

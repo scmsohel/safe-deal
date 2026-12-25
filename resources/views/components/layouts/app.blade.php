@@ -75,6 +75,8 @@
             </nav>
 
             <div class="sd-actions">
+                <x-notice-bell />
+
                 {{-- One short button (BN / EN): it shows the language you can switch to. --}}
                 @foreach (config('safedeal.locales') as $code => $name)
                     @continue($code === app()->getLocale())

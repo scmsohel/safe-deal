@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'paused_default' => 'The website is under maintenance. This part is paused for a short time. Please try again later.',
+    'maint_banner' => 'Maintenance: your running deals are safe and continue.',
+    'maint_paused' => 'Paused now:',
+    'maint_services' => [
+        'deals' => 'new deals',
+        'accept' => 'accepting deals',
+        'payments' => 'sending payment details',
+        'signups' => 'new sign-ups',
+        'kyc' => 'new identity requests',
+    ],
     'popup_title' => 'Cannot continue',
     'popup_close' => 'OK, understood',
     'restriction_default' => 'Please contact the admin.',
@@ -42,12 +52,13 @@ return [
         'bad_invitee' => 'This person cannot be invited. Check the username.',
         'invitee_limit' => 'This amount is above what that person can use right now (new accounts have a lower limit).',
         'not_invitee' => 'This invitation was sent to someone else.',
-        'seller_info_needed' => 'Before selling, fill every field marked * in your profile: mobile, WhatsApp, district, address and payout number (menu: Profile).',
+        'seller_info_needed' => 'Before selling, add your mobile, WhatsApp and payout number to your profile (menu: Profile).',
         'seller_verify_needed' => 'You have used all the deals a seller may take without verification. Verify your identity (menu: Identity check) to sell more.',
         'seller_amount_verify_needed' => 'Without verification a seller can take deals only up to the allowed amount. Verify your identity (menu: Identity check) to sell bigger deals.',
         'restricted_buy' => 'You cannot buy right now. Reason: :reason',
         'restricted_sell' => 'You cannot sell right now. Reason: :reason',
         'restricted_sell_amount' => 'Your selling limit is :max ৳ per deal. Reason: :reason',
+        'paused' => ':message',
         'kyc_required' => 'Verify your identity first (menu: Identity check), then you can open or accept deals.',
         'kyc_already' => 'Your identity check is already sent or approved.',
         'kyc_not_pending' => 'This request was already decided.',

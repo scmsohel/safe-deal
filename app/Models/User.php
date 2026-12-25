@@ -53,22 +53,34 @@ class User extends Authenticatable implements FilamentUser
     }
 
     /**
-     * What is still empty of the details a seller (and the blue seal) needs.
+     * The contact details everyone must give: needed for the blue seal and for selling.
      *
      * @return list<string>
      */
     public function missingInfo(): array
     {
         return array_values(array_filter(
-            ['phone', 'district', 'address', 'whatsapp', 'payout_number'],
+            ['phone', 'whatsapp'],
             fn (string $field) => blank($this->{$field}),
         ));
     }
 
-    /** The blue seal needs NID checked by the admin (KYC) and mobile, WhatsApp and address on the account. */
+    /**
+     * What a seller still has to give: the contacts, plus where to send the money.
+     *
+     * @return list<string>
+     */
+    public function missingSellInfo(): array
+    {
+        $payout = blank($this->payout_method) || blank($this->payout_number) ? ['payout_number'] : [];
+
+        return [...$this->missingInfo(), ...$payout];
+    }
+
+    /** The blue seal needs NID checked by the admin (KYC) and mobile and WhatsApp on the account. */
     public function isVerified(): bool
     {
-        return $this->kyc_status === 'verified' && filled($this->phone) && filled($this->whatsapp) && filled($this->address);
+        return $this->kyc_status === 'verified' && filled($this->phone) && filled($this->whatsapp);
     }
 
     /** @return HasMany<Deal, $this> */

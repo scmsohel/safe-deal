@@ -89,7 +89,8 @@ return [
     'address_help' => 'Village/road, police station. Only the admin sees it.',
     'whatsapp' => 'WhatsApp number',
     'telegram' => 'Telegram username',
+    'payout_when' => 'Needed if you sell.',
     'required_note' => 'Fields marked * are required.',
     'fix_errors' => 'Not saved. Please fix the fields with red text.',
-    'missing' => 'Still missing: :list. You cannot sell or get the blue tick until you fill them.',
+    'missing' => 'Still missing: :list. You cannot sell until you add them.',
 ];

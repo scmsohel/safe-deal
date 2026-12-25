@@ -1,5 +1,10 @@
 <?php
 
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+// Every page now reads the maintenance setting, so the database must exist.
+uses(RefreshDatabase::class);
+
 it('shows a success message as a floating toast', function () {
     $this->withSession(['status' => 'Saved well'])->get('/login')
         ->assertOk()

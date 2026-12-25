@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,6 +18,18 @@ class ProfileRequest extends FormRequest
         $newPhone = RegisterRequest::cleanPhone((string) $this->input('new_phone'));
 
         // Accept @name or a t.me link for Telegram, keep just the name.
+        // Left empty: keep the old username, or make one.
+        $username = strtolower(trim((string) $this->input('username')));
+        if ($username === '') {
+            $username = (string) $this->user()->username;
+        }
+        if ($username === '') {
+            $username = 'user'.$this->user()->id;
+            while (User::where('username', $username)->exists()) {
+                $username = 'user'.$this->user()->id.'_'.random_int(10, 99);
+            }
+        }
+
         $telegram = preg_replace('~^(https?://)?(t\.me/|@)~i', '', trim((string) $this->input('telegram')));
 
         $this->merge([
@@ -25,7 +38,7 @@ class ProfileRequest extends FormRequest
             'address' => trim((string) $this->input('address')),
             'phone' => RegisterRequest::cleanPhone((string) $this->input('phone')),
             'new_phone' => $newPhone === '' ? null : $newPhone,
-            'username' => strtolower(trim((string) $this->input('username'))),
+            'username' => $username,
             'payout_number' => preg_replace('/\D+/', '', (string) $this->input('payout_number')),
         ]);
     }
@@ -43,14 +56,14 @@ class ProfileRequest extends FormRequest
         return $phone + [
             'name' => ['required', 'string', 'min:2', 'max:60'],
             'username' => ['required', 'regex:/^[a-z][a-z0-9_]{2,19}$/', Rule::notIn(config('safedeal.reserved_usernames')), Rule::unique('users', 'username')->ignore($this->user()->id)],
-            'district' => ['required', Rule::in(config('safedeal.districts'))],
-            'address' => ['required', 'string', 'min:5', 'max:300'],
+            'district' => ['nullable', Rule::in(config('safedeal.districts'))],
+            'address' => ['nullable', 'string', 'min:5', 'max:300'],
             'whatsapp' => ['required', 'regex:/^01[3-9]\d{8}$/'],
             'telegram' => ['nullable', 'regex:/^[A-Za-z0-9_]{5,32}$/'],
             'facebook_url' => ['nullable', 'url:http,https', 'max:255', 'regex:/^https?:\/\/([a-z0-9-]+\.)?(facebook|fb)\.com\//i'],
-            'payout_method' => ['required', Rule::in(config('safedeal.payout_methods'))],
+            'payout_method' => ['nullable', 'required_with:payout_number', Rule::in(config('safedeal.payout_methods'))],
             // Bangladeshi mobile number: 01 + operator digit 3-9 + 8 digits.
-            'payout_number' => ['required', 'regex:/^01[3-9]\d{8}$/'],
+            'payout_number' => ['nullable', 'required_with:payout_method', 'regex:/^01[3-9]\d{8}$/'],
             'show_phone' => ['sometimes', 'boolean'],
             'rules' => ['accepted'],
         ];

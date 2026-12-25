@@ -14,6 +14,7 @@ return [
     'show_phone_help' => 'When on, any member who opens your profile can see them.',
     'reviews' => 'Reviews',
     'no_reviews' => 'No reviews yet.',
+    'share' => 'Visiting card and QR',
     'details' => 'Details',
     'sold' => 'Sales completed',
     'bought' => 'Purchases completed',

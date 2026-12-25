@@ -98,6 +98,7 @@ return [
     'rate_title' => 'ডিলটা কেমন ছিল?',
     'rate_comment' => 'মন্তব্য (ইচ্ছা হলে)',
     'rate_send' => 'রেটিং দিন',
+    'history_more' => 'আরও :n টা পুরোনো দেখুন',
     'timeline' => 'ইতিহাস',
     'report_title' => 'এই ডিলে সমস্যা জানান',
     'report_help' => 'অ্যাডমিনকে বলুন কী ঠিক নেই।',
