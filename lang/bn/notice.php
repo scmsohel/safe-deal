@@ -5,4 +5,7 @@ return [
     'title' => 'নোটিফিকেশন',
     'empty' => 'এখন কোনো খবর নেই।',
     'maint_title' => 'সাইটে কাজ চলছে',
+    'invite_title' => 'নতুন ডিলের আমন্ত্রণ',
+    'invite_body' => ':name আপনাকে ডিলে ডেকেছেন: :title (৳:amount)',
+    'open' => 'ডিল দেখুন',
 ];

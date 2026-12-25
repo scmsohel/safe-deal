@@ -18,7 +18,7 @@ Route::get('/', HomeController::class)->name('home');
 
 // Language switch: remembers the choice in the session and in a cookie for one year.
 // The bell asks for the current notices every few seconds, so news shows without a page refresh.
-Route::get('/notices', fn (\App\Services\Notices\NoticeService $n) => response()->json($n->items())->header('Cache-Control', 'no-store'))
+Route::get('/notices', fn (\App\Services\Notices\NoticeService $n) => response()->json($n->items(auth()->user()))->header('Cache-Control', 'no-store'))
     ->middleware('throttle:60,1')->name('notices.list');
 
 Route::get('/lang/{locale}', function (Request $request, string $locale) {

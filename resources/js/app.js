@@ -12,7 +12,8 @@ window.safedealLive = async function (channels, onChange) {
 
     // Host and port come from the address bar, so the same code works on any domain and behind any proxy.
     const secure = window.location.protocol === 'https:';
-    const echo = new Echo({
+    // One socket per page, shared by the bell and the deal pages.
+    const echo = window.safedealEcho ??= new Echo({
         broadcaster: 'reverb',
         key: meta.content,
         wsHost: window.location.hostname,

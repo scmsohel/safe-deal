@@ -27,3 +27,20 @@ it('gives the current notices as json for the bell to refresh without a page rel
     Notice::create(['title' => 'Update', 'body' => 'Details']);
     $this->getJson('/notices')->assertOk()->assertJsonPath('0.title', 'Update')->assertJsonPath('0.kind', 'manual');
 });
+
+it('tells the invited person in the bell, and nobody else', function () {
+    $seller = person();
+    $buyer = person();
+    $other = person();
+
+    $this->actingAs($seller)->post('/deals', [
+        'role' => 'seller', 'invitee' => $buyer->username, 'title' => 'Logo design', 'category' => 'design',
+        'description' => 'One logo for a shop.', 'terms' => 'PNG and source file.', 'amount' => '500',
+    ])->assertSessionHasNoErrors();
+
+    $this->actingAs($buyer)->getJson('/notices')->assertOk()
+        ->assertJsonPath('0.kind', 'invite')->assertJsonPath('0.title', __('notice.invite_title'))
+        ->assertJsonPath('0.url', route('deals.show', App\Models\Deal::first()));
+    $this->actingAs($other)->getJson('/notices')->assertExactJson([]);
+    $this->actingAs($seller)->getJson('/notices')->assertExactJson([]);
+});

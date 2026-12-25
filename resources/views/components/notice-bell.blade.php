@@ -1,5 +1,5 @@
-@php($items = app(\App\Services\Notices\NoticeService::class)->items())
-<div class="sd-bellwrap" x-data="noticeBell(@js($items), @js(route('notices.list')))" @click.outside="close()" @keydown.escape="close()">
+@php($items = app(\App\Services\Notices\NoticeService::class)->items(auth()->user()))
+<div class="sd-bellwrap" x-data="noticeBell(@js($items), @js(route('notices.list')), @js(auth()->id()))" @click.outside="close()" @keydown.escape="close()">
     <button type="button" class="sd-iconbtn" @click="toggle()" :aria-expanded="shown" aria-label="{{ __('notice.bell') }}">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 01-3.400 0"/></svg>
         <span class="sd-belldot" x-show="unread" x-cloak></span>
@@ -17,31 +17,57 @@
                         </span>
                         <span class="sd-bellp" x-show="openKey !== it.key" x-text="it.body.replace(/\s+/g, ' ').slice(0, 70)"></span>
                     </button>
-                    <div class="sd-bellfull" x-show="openKey === it.key" x-cloak x-text="it.body"></div>
+                    <div class="sd-bellfull" x-show="openKey === it.key" x-cloak>
+                        <span x-text="it.body"></span>
+                        <template x-if="it.url"><a :href="it.url" class="sd-btn sd-btn-primary sd-btn-sm mt-2">{{ __('notice.open') }}</a></template>
+                    </div>
                 </div>
             </template>
             <p class="sd-bellempty" x-show="items.length === 0">{{ __('notice.empty') }}</p>
         </div>
     </div>
+
+    {{-- A new invitation or deal news pops up by itself. Moved to <body>: the header would trap a fixed box. --}}
+    <template x-teleport="body">
+        <div class="sd-toasts" x-show="pop" x-cloak>
+            <div class="sd-toast sd-pop" role="alert">
+                <span class="sd-toast-mark" aria-hidden="true">!</span>
+                <div class="min-w-0 flex-1">
+                    <strong x-text="pop?.title"></strong>
+                    <span class="block break-words text-sm" x-text="pop?.body"></span>
+                    <a :href="pop?.url" class="sd-btn sd-btn-primary sd-btn-sm mt-2">{{ __('notice.open') }}</a>
+                </div>
+                <button type="button" @click="pop = null" aria-label="{{ __('common.close') }}">×</button>
+            </div>
+        </div>
+    </template>
 </div>
 
 @once
     <script>
         // The bell: remembers which notices this browser has seen (red dot only for new ones),
-        // closes every message when the list is closed, and asks the server for news every 20 seconds.
-        function noticeBell(first, url) {
+        // closes every message when the list is closed, and asks the server for news every 10 seconds
+        // (at once when real-time is running). News about the member's own deals also pops up, one time each.
+        function noticeBell(first, url, userId) {
             var store = 'notices-seen';
             var seen = [];
             try { seen = JSON.parse(localStorage.getItem(store) || '[]'); } catch (e) {}
+            var popped = [];
+            try { popped = JSON.parse(localStorage.getItem('notices-popped') || '[]'); } catch (e) {}
             var keys = function (list) { return list.map(function (i) { return i.key; }); };
             return {
                 items: first,
                 shown: false,
+                pop: null,
                 openKey: null,
                 unread: keys(first).some(function (k) { return seen.indexOf(k) === -1; }),
                 init: function () {
                     var self = this;
-                    setInterval(function () { if (!document.hidden) { self.refresh(); } }, 20000);
+                    setInterval(function () { if (!document.hidden) { self.refresh(); } }, 10000);
+                    this.announce(this.items);
+                    if (userId && window.safedealLive) {
+                        window.safedealLive(['user.' + userId], function () { self.refresh(); }).catch(function () {});
+                    }
                     document.addEventListener('visibilitychange', function () { if (!document.hidden) { self.refresh(); } });
                 },
                 refresh: function () {
@@ -51,11 +77,21 @@
                         .then(function (list) {
                             if (!Array.isArray(list)) { return; }
                             self.items = list;
+                            self.announce(list);
                             if (self.shown) { self.markSeen(); }
                             else if (keys(list).some(function (k) { return seen.indexOf(k) === -1; })) { self.unread = true; }
                             else { self.unread = false; }
                         })
                         .catch(function () {});
+                },
+                announce: function (list) {
+                    var fresh = list.filter(function (i) { return i.url && popped.indexOf(i.key) === -1 && seen.indexOf(i.key) === -1; });
+                    if (!fresh.length) { return; }
+                    popped = popped.concat(keys(fresh)).slice(-60);
+                    try { localStorage.setItem('notices-popped', JSON.stringify(popped)); } catch (e) {}
+                    // Already looking at that deal: nothing to announce.
+                    var other = fresh.filter(function (i) { return new URL(i.url, location.href).pathname !== location.pathname; });
+                    if (other.length) { this.pop = other[0]; }
                 },
                 markSeen: function () {
                     seen = keys(this.items);

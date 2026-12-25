@@ -1276,3 +1276,6 @@
 .sd-count { margin-left: auto; min-width: 20px; padding: 0 6px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
 
 .pc-seal.is-admin { background: #fbbf24; color: #451a03; font-weight: 700; }
+
+.sd-pop { align-items: flex-start; }
+.sd-pop strong { display: block; }
