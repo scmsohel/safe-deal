@@ -5,7 +5,7 @@
                 <img src="{{ auth()->user()->avatar_url }}" alt="" referrerpolicy="no-referrer" class="size-14 rounded-full border border-line shadow-sm">
             @endif
             <div>
-                <h1 class="text-2xl font-bold">{{ __('account.welcome', ['name' => auth()->user()->name]) }} <x-verified-badge :on="auth()->user()->isVerified()" :size="22" /></h1>
+                <h1 class="text-2xl font-bold">{{ __('account.welcome', ['name' => auth()->user()->name]) }} <x-verified-badge :on="auth()->user()->isVerified()" :admin="auth()->user()->is_admin" :size="22" /></h1>
                 <p class="text-sm text-muted">{{ auth()->user()->email }}</p>
             </div>
         </div>

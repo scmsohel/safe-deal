@@ -111,14 +111,14 @@
                             @else
                                 <span class="sd-initial" aria-hidden="true">{{ mb_strtoupper(mb_substr($me->name, 0, 1)) }}</span>
                             @endif
-                            <x-verified-badge :on="$me->isVerified()" :size="17" />
+                            <x-verified-badge :on="$me->isVerified()" :admin="$me->is_admin" :size="17" />
                             @if ($waitKyc + $waitPhone > 0)
                                 <span class="sd-userdot" aria-hidden="true"></span>
                             @endif
                         </button>
 
                         <div class="sd-drop" x-show="menu" x-cloak x-transition.opacity>
-                            <p class="sd-drop-name">{{ $me->name }}<small>{{ $me->isVerified() ? __('room.verified') : __('room.unverified') }}</small></p>
+                            <p class="sd-drop-name">{{ $me->name }}<small>{{ $me->is_admin ? __('room.admin') : ($me->isVerified() ? __('room.verified') : __('room.unverified')) }}</small></p>
                             <a href="{{ route('deals.index') }}"><x-sd-icon name="list" :size="17" />{{ $me->is_admin ? __('room.all_deals') : __('room.my_deals') }}</a>
                             @if ($me->username && $me->profile_completed_at)
                                 <a href="{{ route('profile.card', $me->username) }}"><x-sd-icon name="doc" :size="17" />{{ __('card.my_card') }}</a>

@@ -41,6 +41,7 @@ class UserCardService
             'rating' => isset($ratings[$u->id]) ? round((float) $ratings[$u->id]->avg_stars, 1) : null,
             'rating_count' => (int) ($ratings[$u->id]->n ?? 0),
             'verified' => $u->isVerified(),
+            'admin' => (bool) $u->is_admin,
         ])->values()->all();
     }
 

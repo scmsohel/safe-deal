@@ -95,7 +95,7 @@
                         <span class="min-w-0 flex-1">
                             <span class="ui-ucname">
                                 <span x-text="picked && picked.name"></span>
-                                <span class="ui-seal" :class="picked && picked.verified ? 'is-on' : ''" :title="picked && picked.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                <span x-show="picked && picked.admin"><x-verified-badge admin :size="16" /></span><span class="ui-seal" x-show="!(picked && picked.admin)" :class="picked && picked.verified ? 'is-on' : ''" :title="picked && picked.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                             </span>
                             <span class="ui-ucsub"><span x-text="picked ? '@' + picked.username : ''"></span> · <span x-text="picked ? meta(picked) : ''"></span></span>
                         </span>
@@ -118,7 +118,7 @@
                                         <span class="min-w-0 flex-1">
                                             <span class="ui-ucname">
                                                 <span x-text="u.name"></span>
-                                                <span class="ui-seal" :class="u.verified ? 'is-on' : ''" :title="u.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                                                <span x-show="u.admin"><x-verified-badge admin :size="16" /></span><span class="ui-seal" x-show="!(u.admin)" :class="u.verified ? 'is-on' : ''" :title="u.verified ? @js(__('room.verified')) : @js(__('room.unverified'))"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path class="ui-seal-shape" d="M12 1.5l2.4 1.7 2.9-.2 1.2 2.7 2.6 1.3-.2 2.9L22.5 12l-1.6 2.4.2 2.9-2.6 1.3-1.2 2.7-2.9-.2L12 22.5l-2.4-1.7-2.9.2-1.2-2.7-2.6-1.3.2-2.9L1.5 12l1.6-2.4-.2-2.9 2.6-1.3 1.2-2.7 2.9.2z"/><path d="M8 12.2l2.7 2.7 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                                             </span>
                                             <span class="ui-ucsub"><span x-text="'@' + u.username"></span> · <span x-text="meta(u)"></span></span>
                                         </span>

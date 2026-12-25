@@ -8,9 +8,10 @@
     $phone = $user->show_phone ? $user->phone : null;
     $since = __('card.since', ['date' => $user->created_at->locale(app()->getLocale())->translatedFormat('M Y')]);
     $rating = $info['rating'] !== null ? number_format($info['rating'], 1).' ('.$info['rating_count'].')' : __('card.no_rating');
-    $seal = $info['verified'] ? __('room.verified') : __('room.unverified');
+    $seal = $info['admin'] ? '★ '.__('room.admin') : ($info['verified'] ? __('room.verified') : __('room.unverified'));
+    $tick = $info['verified'] && ! $info['admin'];
     $data = [
-        'site' => __('common.site_name'), 'seal' => $seal, 'verified' => $info['verified'],
+        'site' => __('common.site_name'), 'seal' => $seal, 'verified' => $tick,
         'name' => $user->name, 'handle' => '@'.$user->username.($info['district'] ? ' · '.$info['district'] : ''),
         'phone' => $phone, 'initial' => $initial, 'avatar' => $user->avatar_url,
         'done' => $info['deals_done'], 'orders' => __('card.orders'), 'rating' => $rating, 'since' => $since,
@@ -21,7 +22,7 @@
     <article class="pc">
         <div class="pc-top">
             <b>{{ __('common.site_name') }}</b>
-            <span @class(['pc-seal', 'is-on' => $info['verified']])>{{ $info['verified'] ? '✓ ' : '' }}{{ $seal }}</span>
+            <span @class(['pc-seal', 'is-on' => $tick, 'is-admin' => $info['admin']])>{{ $tick ? '✓ ' : '' }}{{ $seal }}</span>
         </div>
         <div class="pc-mid">
             <span class="pc-face">
@@ -30,7 +31,7 @@
                 @else
                     <span aria-hidden="true">{{ $initial }}</span>
                 @endif
-                <x-verified-badge :on="$info['verified']" :size="20" />
+                <x-verified-badge :on="$info['verified']" :admin="$info['admin']" :size="20" />
             </span>
             <div class="pc-who">
                 <a href="{{ $url }}" class="pc-name">{{ $user->name }}</a>
