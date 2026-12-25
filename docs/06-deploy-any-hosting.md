@@ -29,25 +29,37 @@ On an Ubuntu 24.04 VPS, create a `deploy` user with sudo, clone the repo and run
 
 ## Moving an existing site (with real data)
 
-1. Put the old site in maintenance mode: `php artisan down`.
-2. Export the database: `mysqldump -u USER -p DBNAME | gzip > safedeal.sql.gz`.
-3. Copy `storage/app` (uploads) and `.env`. Keep the same `APP_KEY`.
-4. On the new host: import the dump, upload the files, change the `DB_*` values, run the cache commands.
-5. Test with a temporary address or your computer's hosts file.
-6. Lower the DNS TTL a day before. Switch the DNS record in Cloudflare to the new server. Wait, watch the logs.
-7. Keep the old server one week, then remove it.
-8. `php artisan up` on the new one when everything works.
+On the **old** server, in the project folder:
+
+1. `php artisan down`
+2. `sudo mysqldump --single-transaction safedeal | gzip > ~/safedeal-db.sql.gz`
+3. `sudo tar czf ~/safedeal-files.tar.gz .env storage/app`
+4. Copy both files to the new server.
+
+On the **new** server (Ubuntu 24.04, user with sudo):
+
+1. `git clone https://github.com/scmsohel/safe-deal.git ~/safe-deal && cd ~/safe-deal`
+2. `sudo tar xzf ~/safedeal-files.tar.gz -C ~/safe-deal && sudo chown "$USER" .env` (brings `.env` with the same `APP_KEY`; never run `key:generate` on a moved site).
+3. `bash scripts/setup-server.sh --domain yourdomain.com --https --no-dev`. Always give `--domain`, or `APP_URL` is replaced by the server's IP address.
+4. `gunzip -c ~/safedeal-db.sql.gz | sudo mysql safedeal`
+5. `sudo chgrp -R www-data storage && sudo chmod -R ug+rwX storage`
+6. `bash scripts/update.sh --no-dev`
+7. Set up HTTPS (certificate or Cloudflare Tunnel, see `docs/05` and `docs/09`), then point the domain to the new server.
+8. Delete the two copied files. Keep the old server one week, in maintenance mode, before removing it.
+
+On shared hosting do the same by hand: import the dump, upload the code, `.env` and `storage/app`, change the `DB_*` values, run the cache commands.
 
 ## Cutover checklist
 
-- [ ] Login with Google works (update the redirect URL in Google Cloud Console to the new domain)
-- [ ] Telegram bot webhook points to the new URL
-- [ ] Cron runs (check a deadline test)
-- [ ] File upload and download work
-- [ ] Email or notifications work if used
-- [ ] HTTPS valid, `APP_DEBUG=false`
-- [ ] Backups configured on the new host
-- [ ] Admin two-step verification works
+- [ ] The home page opens with its styling over HTTPS, and `APP_DEBUG=false`
+- [ ] Log in works, also with Google (new domain: change the redirect URL in Google Cloud Console and `GOOGLE_REDIRECT_URI` in `.env`)
+- [ ] Admin panel `/admin` opens and the payment numbers are there
+- [ ] Cron runs: `cat /etc/cron.d/safedeal-scheduler`
+- [ ] An identity check photo opens on the review page (proves `APP_KEY` and `storage/app` moved)
+- [ ] Test email: `php artisan safedeal:test-mail you@example.com`
+- [ ] Test Telegram: `php artisan safedeal:telegram-test`
+- [ ] Instant updates, if used: `sudo systemctl status safedeal-reverb`
+- [ ] Daily backup set up on the new server
 
 ## Cache warning
 

@@ -116,6 +116,11 @@ echo "* * * * * www-data cd $APP_DIR && php artisan schedule:run >> /dev/null 2>
 sudo chmod 644 /etc/cron.d/safedeal-scheduler
 
 say "8/8 Laravel"
+# CSS and JS are not in git, so a new server has to build them.
+if ! command -v node >/dev/null; then
+  curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash - && sudo apt-get install -y nodejs
+fi
+npm install --no-audit --no-fund && npm run build
 php artisan migrate --force
 php artisan storage:link 2>/dev/null || true
 php artisan config:cache; php artisan route:cache; php artisan view:cache

@@ -15,7 +15,7 @@ If an AI stops in the middle (out of limit, error), nothing is lost as long as t
 
 - A website where a buyer and a seller do a deal through Safe Deal as the middleman.
 - Money flow, phase 1: buyer sends money to the admin's bKash/Nagad/Rocket/bank number, admin checks it, seller delivers, buyer confirms, admin pays the seller. Admin can refund or decide in a dispute.
-- Users log in with Google, fill a profile, are verified by hand (NID photos, selfie, mobile number, admin approves). No Telegram phone check (cancelled 2026-12-24).
+- Users log in with Google or with username/email and password, fill a profile, are verified by hand (NID photos, selfie, mobile number, admin approves). No Telegram phone check (cancelled 2026-12-24).
 - Everything is in Bangla and English.
 - The owner wants **0% fee at the start**, with the admin able to change the fee and deadlines from the admin panel.
 
@@ -29,7 +29,7 @@ If an AI stops in the middle (out of limit, error), nothing is lost as long as t
 
 ## Running the project
 
-Not available yet. The Laravel project has not been created. The first roadmap items create it. When it exists, this section must say how to run it locally.
+On a server: `bash scripts/setup-server.sh` once, then `bash scripts/update.sh` after each change, and `bash scripts/test.sh` for tests. See the owner checklist in `README.md`.
 
 ---
 
@@ -37,16 +37,13 @@ Not available yet. The Laravel project has not been created. The first roadmap i
 
 **Ki ki thik hoyeche**
 - Website: Laravel diye banano hobe. Admin panel Filament diye. Design: Tailwind + Alpine + Livewire.
-- Login Google diye, tarpor profile fill up, Telegram diye number verify. NID lagbe na.
+- Login Google diye ba username/password diye. Porichoy jachai haat e (NID chobi, selfie, admin onumodon). Telegram diye number verify batil.
 - Shuru te payment manual: buyer admin er number e send money kore TrxID dey, admin miliye dekhe verify kore.
 - Seller delivery dey, buyer confirm korle admin seller ke tk pathay. Bhul hole 2 bar thik kore dite bola jay, tarpor admin ke dak.
 - Fee shuru te 0, admin panel theke bodlano jay. Somoy sima (payment 12h, delivery 24h, check 24h) o admin bodlate pare.
 - Bangla ar English duitai, digit English e.
 
-**Tumi (owner) ki korba**
-1. Proxmox e LXC banao: `docs/05-proxmox-lxc-setup.md`
-2. Google Cloud e ekta project, Telegram e ekta bot (BotFather diye). Guide roadmap e ache.
-3. Kono AI ke ei repo ta dekhao, upore er paste kora message ta dao.
+**Tumi (owner) ki korba:** `README.md` er "Owner checklist" dekho (update, backup, notun server).
 
 **AI beshi kotha bolle ba atke gele:** `docs/08-roadmap-progress.md` er "Where I stopped" dekho, oi jaygay theke notun AI ke continue korte bolo.
 
