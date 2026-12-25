@@ -48,7 +48,7 @@ class TelegramNotifier
     }
 
     /**
-     * Queue a message (HTML: only <b>, <i>, <code>, <a>). On a web request it is sent after the page has been answered,
+     * Queue a message (HTML: only <b>, <i>, <code>, <a>, <blockquote>). On a web request it is sent after the page has been answered,
      * so the visitor never waits for Telegram. Elsewhere (commands, tests) it is sent at once.
      */
     public function send(string $html): void

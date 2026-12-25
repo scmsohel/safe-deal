@@ -59,16 +59,28 @@ class AdminAlerts
         [$icon, $needsAdmin] = self::DEAL_EVENTS[$event];
         $deal->loadMissing(['buyer', 'seller']);
 
-        $lines = [
-            $icon.' <b>'.$this->e(__('room.events.'.$event, [], 'bn')).'</b>'.($needsAdmin ? " \u{2014} ".__('telegram.needs_admin', [], 'bn') : ''),
-            __('telegram.deal_line', ['code' => $this->e($deal->code), 'title' => $this->e($deal->title), 'amount' => number_format((int) $deal->amount)], 'bn'),
-            __('telegram.parties_line', ['buyer' => $this->who($deal->buyer), 'seller' => $this->who($deal->seller)], 'bn'),
+        $none = __('telegram.not_joined', [], 'bn');
+        $box = [
+            __('telegram.deal_title', ['title' => $this->e($deal->title)], 'bn'),
+            __('telegram.deal_amount', ['amount' => number_format((int) $deal->amount)], 'bn'),
+            __('telegram.deal_buyer', ['who' => $deal->buyer ? $this->who($deal->buyer) : $none], 'bn'),
+            __('telegram.deal_seller', ['who' => $deal->seller ? $this->who($deal->seller) : $none], 'bn'),
         ];
         if ($actor) {
-            $lines[] = __('telegram.actor_line', ['who' => $actor->is_admin ? __('room.admin', [], 'bn') : $this->who($actor)], 'bn');
+            $box[] = __('telegram.deal_actor', ['who' => $actor->is_admin ? __('room.admin', [], 'bn') : $this->who($actor)], 'bn');
         }
         if (filled($note)) {
-            $lines[] = __('telegram.note_line', ['note' => $this->e(mb_substr((string) $note, 0, 600))], 'bn');
+            $box[] = __('telegram.note_line', ['note' => $this->e(mb_substr((string) $note, 0, 600))], 'bn');
+        }
+        $box[] = __('telegram.deal_code', ['code' => $this->e($deal->code)], 'bn');
+
+        $lines = [
+            $icon.' <b>'.$this->e(__('room.events.'.$event, [], 'bn')).'</b>',
+            '',
+            '<blockquote>'.implode("\n", $box).'</blockquote>',
+        ];
+        if ($needsAdmin) {
+            $lines[] = __('telegram.needs_admin', [], 'bn');
         }
         $lines[] = '<a href="'.route('deals.show', $deal->code).'">'.__('telegram.open_deal', [], 'bn').'</a>';
 
@@ -132,7 +144,7 @@ class AdminAlerts
         if (! $this->telegram->configured()) {
             return;
         }
-        $text = __('telegram.'.$key, $params, 'bn')."\n".'<a href="'.$url.'">'.__('telegram.'.$linkKey, [], 'bn').'</a>';
+        $text = __('telegram.'.$key, $params, 'bn')."\n\n".'<a href="'.$url.'">'.__('telegram.'.$linkKey, [], 'bn').'</a>';
         $this->afterCommit(fn () => $this->telegram->send($text));
     }
 
