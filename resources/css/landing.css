@@ -1858,3 +1858,10 @@
 .sd-menu a {
     font-weight: 700;
 }
+
+/* Small phones: keep the header inside the screen. */
+@media (max-width: 379px) {
+    .sd-actions { gap: 6px; }
+    .sd-brand { gap: 6px; font-size: 1rem; }
+    .sd-actions .sd-btn-sm { padding-inline: 10px; }
+}

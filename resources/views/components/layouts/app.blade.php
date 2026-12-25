@@ -60,7 +60,7 @@
 
     <x-toasts />
 
-    <header x-data="{ open: false }" class="sd-header">
+    <header class="sd-header">
         <div class="sd-wrap sd-bar">
             <a href="{{ route('home') }}" class="sd-brand">
                 <img class="sd-logo" src="{{ asset('images/logo.webp') }}" alt="" width="38" height="38">
@@ -105,7 +105,7 @@
                     </a>
 
                     <div class="sd-user" x-data="{ menu: false }" @click.outside="menu = false" @keydown.escape="menu = false">
-                        <button type="button" class="sd-userbtn" @click="menu = !menu; open = false" :aria-expanded="menu" aria-label="{{ __('account.profile_title') }}">
+                        <button type="button" class="sd-userbtn" @click="menu = !menu" :aria-expanded="menu" aria-label="{{ __('account.profile_title') }}">
                             @if ($me->avatar_url)
                                 <img src="{{ $me->avatar_url }}" alt="" referrerpolicy="no-referrer">
                             @else
@@ -140,36 +140,10 @@
                     </div>
                 @else
                     <a href="{{ route('login') }}" class="sd-link">{{ __('account.nav_login') }}</a>
-                    <a href="{{ route('register') }}" class="sd-btn sd-btn-primary sd-btn-sm sd-hide-xs">{{ __('account.nav_register') }}</a>
+                    <a href="{{ route('register') }}" class="sd-btn sd-btn-primary sd-btn-sm">{{ __('account.nav_register') }}</a>
                 @endauth
-
-                <button type="button" class="sd-iconbtn sd-menubtn" @click="open = !open" :aria-expanded="open" aria-label="{{ __('common.menu') }}">
-                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-                </button>
             </div>
         </div>
-
-        <nav x-show="open" x-cloak @click="open = false" class="sd-menu md:hidden" aria-label="Mobile">
-            <div class="sd-wrap">
-                <a href="{{ route('home') }}#how">{{ __('common.nav_how') }}</a>
-                <a href="{{ route('home') }}#safety">{{ __('common.nav_safety') }}</a>
-                <a href="{{ route('home') }}#fee">{{ __('common.nav_fee') }}</a>
-                <a href="{{ route('home') }}#faq">{{ __('common.nav_faq') }}</a>
-                @auth
-                    <a href="{{ route('deals.index') }}">{{ auth()->user()->is_admin ? __('room.all_deals') : __('room.my_deals') }}</a>
-                    <a href="{{ route('dashboard') }}">{{ __('account.dashboard') }}</a>
-                    @unless (auth()->user()->is_admin)
-                        <a href="{{ route('kyc.show') }}">{{ __('kyc.nav') }}</a>
-                    @endunless
-                    @if (auth()->user()->is_admin)
-                        <a href="{{ route('kyc.review') }}">{{ __('kyc.review_title') }}</a>
-                    @endif
-                @else
-                    <a href="{{ route('login') }}">{{ __('account.nav_login') }}</a>
-                    <a href="{{ route('register') }}">{{ __('account.nav_register') }}</a>
-                @endauth
-            </div>
-        </nav>
     </header>
 
     <main id="main" class="flex-1">
