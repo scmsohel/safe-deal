@@ -208,3 +208,5 @@ Where I stopped: owner runs `bash scripts/update.sh`, opens the home page and pl
 Replaces the self-hosted MP4 above (file removed, poster kept). The video id is `home_video_youtube_id` in `config/safedeal.php`. The player (youtube-nocookie) loads only after play.
 
 Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/update.sh`, opens the home page and presses play.
+
+Video follow-up (2026-12-26): red play button; the player sends `unloadModule captions` while starting so subtitles stay off (unofficial YouTube behaviour, not testable in the sandbox: owner to confirm on the live site).

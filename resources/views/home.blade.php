@@ -122,9 +122,17 @@
             </div>
             {{-- Explainer video on YouTube. YouTube is contacted only after the visitor presses play; without JS the link opens YouTube. --}}
             @if ($videoId = config('safedeal.home_video_youtube_id'))
-                <figure class="sd-video" data-reveal x-data="{ playing: false }">
+                <figure class="sd-video" data-reveal x-data="{ playing: false,
+                    hideCaptions(frame) {
+                        let tries = 0;
+                        const timer = setInterval(() => {
+                            ['captions', 'cc'].forEach((name) => frame.contentWindow?.postMessage(JSON.stringify({ event: 'command', func: 'unloadModule', args: [name] }), 'https://www.youtube-nocookie.com'));
+                            if (++tries >= 12) clearInterval(timer);
+                        }, 500);
+                    } }">
                     <template x-if="playing">
-                        <iframe class="sd-video-box" src="https://www.youtube-nocookie.com/embed/{{ $videoId }}?autoplay=1&rel=0&playsinline=1"
+                        <iframe class="sd-video-box" src="https://www.youtube-nocookie.com/embed/{{ $videoId }}?autoplay=1&rel=0&playsinline=1&enablejsapi=1"
+                                x-on:load="hideCaptions($el)"
                                 title="{{ __('home.video_label') }}" referrerpolicy="strict-origin-when-cross-origin"
                                 allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
                     </template>
