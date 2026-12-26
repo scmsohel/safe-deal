@@ -88,7 +88,8 @@ class TelegramSetup
     public function connectWebhook(\App\Models\User $admin): void
     {
         $secret = $this->webhookSecret() ?: \Illuminate\Support\Str::random(40);
-        $url = route('telegram.webhook', $secret);
+        // Built from APP_URL (not from the admin's current request), so it is right behind a tunnel or proxy too.
+        $url = rtrim((string) config('app.url'), '/').route('telegram.webhook', $secret, false);
         if (! str_starts_with($url, 'https://')) {
             throw new DealException('tg_need_https');
         }

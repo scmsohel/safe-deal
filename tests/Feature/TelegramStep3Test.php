@@ -125,11 +125,9 @@ it('connects two-way: needs https, then calls setWebhook with the secret token',
     Http::fake(['api.telegram.org/*' => Http::response(['ok' => true])]);
 
     config(['app.url' => 'http://example.test']);
-    url()->forceRootUrl('http://example.test');
     expect(fn () => app(TelegramSetup::class)->connectWebhook($admin))->toThrow(App\Exceptions\DealException::class);
 
-    url()->forceRootUrl('https://example.test');
-    url()->forceScheme('https');
+    config(['app.url' => 'https://example.test']);
     app(TelegramSetup::class)->connectWebhook($admin);
 
     Http::assertSent(fn ($r) => str_contains($r->url(), 'setWebhook')
