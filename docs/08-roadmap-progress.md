@@ -203,3 +203,8 @@ Owner decision (2026-12-26): the backup script and "hold name/payout-number chan
 Added a 77s Bangla explainer video at the top of the "How it works" section: `public/videos/safe-deal-intro.mp4` (+ poster `.webp`), loads only on play, hidden if the file is missing. It was made with Remotion outside this repo (the owner has the project ZIP). The app screens in it are simplified drawings, so re-check the video when sign-up, profile or payment screens change.
 
 Where I stopped: owner runs `bash scripts/update.sh`, opens the home page and plays the video on phone and computer.
+
+### Home page video now plays from YouTube (2026-12-26, owner asked)
+Replaces the self-hosted MP4 above (file removed, poster kept). The video id is `home_video_youtube_id` in `config/safedeal.php`. The player (youtube-nocookie) loads only after play.
+
+Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/update.sh`, opens the home page and presses play.

@@ -87,6 +87,9 @@ return [
         'contact_facebook' => '',
     ],
 
+    // YouTube video shown in the "How it works" section of the home page (the part after youtu.be/). Empty = no video.
+    'home_video_youtube_id' => 'YKCJUxuWO9M',
+
     // Deal categories (names shown in lang/*/deal.php).
     'categories' => ['design', 'software', 'service', 'gadget', 'other'],
 ];

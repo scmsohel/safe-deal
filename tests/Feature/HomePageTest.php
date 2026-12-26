@@ -27,9 +27,15 @@ it('shows contact cards only for links the admin has set', function () {
     $this->withoutVite()->get('/')->assertSee('https://t.me/safedeal_test');
 });
 
-it('shows the explainer video without downloading it before play', function () {
+it('shows the YouTube explainer video without loading the player before play', function () {
     $this->withoutVite()->get('/')
         ->assertOk()
-        ->assertSee('videos/safe-deal-intro.mp4', false)
-        ->assertSee('preload="none"', false);
+        ->assertSee('https://youtu.be/YKCJUxuWO9M', false)
+        ->assertSee('<template x-if="playing">', false);
+});
+
+it('hides the video when no YouTube id is set', function () {
+    config(['safedeal.home_video_youtube_id' => '']);
+
+    $this->withoutVite()->get('/')->assertDontSee('youtu.be', false);
 });

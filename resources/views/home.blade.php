@@ -120,13 +120,19 @@
                 <h2 class="sd-h2">{{ __('home.how_title') }}</h2>
                 <p class="sd-lead">{{ __('home.how_hint') }}</p>
             </div>
-            {{-- Explainer video. Nothing downloads until the visitor presses play (preload="none"). --}}
-            @if (is_file(public_path('videos/safe-deal-intro.mp4')))
-                <figure class="sd-video" data-reveal>
-                    <video controls playsinline preload="none" aria-label="{{ __('home.video_label') }}"
-                           poster="{{ asset('videos/safe-deal-intro-poster.webp') }}?v={{ filemtime(public_path('videos/safe-deal-intro-poster.webp')) }}">
-                        <source src="{{ asset('videos/safe-deal-intro.mp4') }}?v={{ filemtime(public_path('videos/safe-deal-intro.mp4')) }}" type="video/mp4">
-                    </video>
+            {{-- Explainer video on YouTube. YouTube is contacted only after the visitor presses play; without JS the link opens YouTube. --}}
+            @if ($videoId = config('safedeal.home_video_youtube_id'))
+                <figure class="sd-video" data-reveal x-data="{ playing: false }">
+                    <template x-if="playing">
+                        <iframe class="sd-video-box" src="https://www.youtube-nocookie.com/embed/{{ $videoId }}?autoplay=1&rel=0&playsinline=1"
+                                title="{{ __('home.video_label') }}" referrerpolicy="strict-origin-when-cross-origin"
+                                allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+                    </template>
+                    <a class="sd-video-box sd-video-cover" x-show="! playing" @click.prevent="playing = true"
+                       href="https://youtu.be/{{ $videoId }}" target="_blank" rel="noopener" aria-label="{{ __('home.video_play') }}">
+                        <img src="{{ asset('videos/safe-deal-intro-poster.webp') }}" alt="" loading="lazy">
+                        <span class="sd-video-play" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+                    </a>
                     <figcaption class="sd-muted sd-small">{{ __('home.video_note') }}</figcaption>
                 </figure>
             @endif

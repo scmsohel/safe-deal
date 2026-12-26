@@ -1555,13 +1555,35 @@
     text-align: center;
 }
 
-.sd-video video {
+.sd-video-box {
     display: block;
+    position: relative;
+    overflow: hidden;
     width: 100%;
     aspect-ratio: 16 / 9;
     border: 1px solid var(--line);
     border-radius: 20px;
     background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.sd-video-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sd-video-play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--brand);
+    color: var(--brand-fg);
     box-shadow: var(--shadow-lg);
 }
 
