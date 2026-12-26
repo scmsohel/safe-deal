@@ -485,7 +485,13 @@ class DealService
             $this->active($user);
             $body = $this->required($body, 'message_required', 2000);
 
-            return DealMessage::create(['deal_id' => $d->id, 'user_id' => $user->id, 'body' => $body]);
+            $message = DealMessage::create(['deal_id' => $d->id, 'user_id' => $user->id, 'body' => $body]);
+            // While the admin has been called, tell the admin on Telegram (and let a reply there go into this chat).
+            if ($d->state === DealState::Dispute && ! $user->is_admin) {
+                app(\App\Services\Telegram\AdminAlerts::class)->chatMessage($d, $user, $body);
+            }
+
+            return $message;
         });
     }
 

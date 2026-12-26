@@ -61,6 +61,52 @@ class TelegramSetup
         $this->settings->update($values);
     }
 
+    /** The secret of the webhook (decrypted), or '' when two-way is not connected. */
+    public function webhookSecret(): string
+    {
+        $saved = (string) $this->settings->get('telegram_webhook_secret_enc');
+        if ($saved === '') {
+            return '';
+        }
+        try {
+            return Crypt::decryptString($saved);
+        } catch (Throwable $e) {
+            return '';
+        }
+    }
+
+    public function isTwoWay(): bool
+    {
+        return $this->webhookSecret() !== '' && (string) $this->settings->get('telegram_admin_user_id') !== '';
+    }
+
+    /**
+     * Tell Telegram where to send button presses and replies. The Telegram buttons then act as THIS admin account.
+     *
+     * @throws DealException `tg_need_https` or `tg_webhook_fail`
+     */
+    public function connectWebhook(\App\Models\User $admin): void
+    {
+        $secret = $this->webhookSecret() ?: \Illuminate\Support\Str::random(40);
+        $url = route('telegram.webhook', $secret);
+        if (! str_starts_with($url, 'https://')) {
+            throw new DealException('tg_need_https');
+        }
+        $json = $this->notifier->call('setWebhook', [
+            'url' => $url, 'secret_token' => $secret, 'allowed_updates' => ['message', 'callback_query'], 'drop_pending_updates' => true,
+        ]);
+        if (! ($json['ok'] ?? false)) {
+            throw new DealException('tg_webhook_fail');
+        }
+        $this->settings->update(['telegram_webhook_secret_enc' => Crypt::encryptString($secret), 'telegram_admin_user_id' => (string) $admin->id]);
+    }
+
+    public function disconnectWebhook(): void
+    {
+        $this->notifier->call('deleteWebhook');
+        $this->settings->update(['telegram_webhook_secret_enc' => '', 'telegram_admin_user_id' => '']);
+    }
+
     /** The token to use for "find my chat": the typed one, else the saved one. */
     public function tokenToUse(?string $typed): string
     {

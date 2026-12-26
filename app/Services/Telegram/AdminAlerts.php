@@ -4,6 +4,7 @@ namespace App\Services\Telegram;
 
 use App\Models\Deal;
 use App\Models\User;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -84,13 +85,52 @@ class AdminAlerts
         }
         $lines[] = '<a href="'.route('deals.show', $deal->code).'">'.__('telegram.open_deal', [], 'bn').'</a>';
 
+        $buttons = $event === 'payment_submitted' ? self::paymentButtons($deal->id) : [];
+        // The admin can answer a call for help from Telegram: a reply to this message goes into the deal chat.
+        $replyable = in_array($event, ['dispute_opened', 'seller_cannot_deliver'], true);
+        if ($replyable) {
+            $lines[] = '<i>'.__('telegram.reply_hint', [], 'bn').'</i>';
+        }
+
         $text = implode("\n", $lines);
-        $this->afterCommit(fn () => $this->telegram->send($text));
+        $dealId = $deal->id;
+        $this->afterCommit(fn () => $this->telegram->send($text, $buttons, $replyable ? fn (int $id) => Cache::put('tg:deal:'.$id, $dealId, now()->addDays(14)) : null));
+    }
+
+    /** A person wrote in a deal that is waiting for the admin: show it, and let the admin answer from Telegram. */
+    public function chatMessage(Deal $deal, User $author, string $body): void
+    {
+        if (! $this->telegram->configured()) {
+            return;
+        }
+        $text = __('telegram.chat_message', [
+            'code' => $this->e($deal->code), 'title' => $this->e($deal->title), 'who' => $this->who($author), 'body' => $this->e(mb_substr($body, 0, 800)),
+        ], 'bn')."\n<i>".__('telegram.reply_hint', [], 'bn').'</i>'."\n".'<a href="'.route('deals.show', $deal->code).'">'.__('telegram.open_deal', [], 'bn').'</a>';
+        $dealId = $deal->id;
+        $this->afterCommit(fn () => $this->telegram->send($text, [], fn (int $id) => Cache::put('tg:deal:'.$id, $dealId, now()->addDays(14))));
+    }
+
+    /** @return list<list<array{text: string, callback_data: string}>> */
+    public static function paymentButtons(int $dealId): array
+    {
+        return [[
+            ['text' => "\u{2705} ".__('telegram.btn_pay_ok', [], 'bn'), 'callback_data' => "pay:ok:{$dealId}"],
+            ['text' => "\u{274C} ".__('telegram.btn_pay_no', [], 'bn'), 'callback_data' => "pay:no:{$dealId}"],
+        ]];
+    }
+
+    /** @return list<list<array{text: string, callback_data: string}>> */
+    public static function decisionButtons(string $kind, int $id): array
+    {
+        return [[
+            ['text' => "\u{2705} ".__('telegram.btn_approve', [], 'bn'), 'callback_data' => "{$kind}:ok:{$id}"],
+            ['text' => "\u{274C} ".__('telegram.btn_reject', [], 'bn'), 'callback_data' => "{$kind}:no:{$id}"],
+        ]];
     }
 
     public function kycSubmitted(User $user, \App\Models\KycSubmission $sub): void
     {
-        $this->plain('kyc_submitted', ['who' => $this->who($user)], route('kyc.review.show', $sub), 'open_kyc');
+        $this->plain('kyc_submitted', ['who' => $this->who($user)], route('kyc.review.show', $sub), 'open_kyc', self::decisionButtons('kyc', $sub->id));
     }
 
     public function kycDecided(User $admin, \App\Models\KycSubmission $sub, string $status, ?string $reason): void
@@ -99,9 +139,9 @@ class AdminAlerts
         $this->plain($key, ['who' => $this->who($sub->user), 'by' => $this->who($admin), 'reason' => $this->e((string) $reason)], route('kyc.review.show', $sub), 'open_kyc');
     }
 
-    public function phoneAsked(User $user): void
+    public function phoneAsked(User $user, \App\Models\PhoneRequest $request): void
     {
-        $this->plain('phone_asked', ['who' => $this->who($user)], route('phone.review'), 'open_phone');
+        $this->plain('phone_asked', ['who' => $this->who($user)], route('phone.review'), 'open_phone', self::decisionButtons('ph', $request->id));
     }
 
     public function phoneDecided(User $admin, \App\Models\PhoneRequest $request, string $status, ?string $reason): void
@@ -139,13 +179,13 @@ class AdminAlerts
     }
 
     /** @param array<string, string> $params */
-    private function plain(string $key, array $params, string $url, string $linkKey): void
+    private function plain(string $key, array $params, string $url, string $linkKey, array $buttons = []): void
     {
         if (! $this->telegram->configured()) {
             return;
         }
         $text = __('telegram.'.$key, $params, 'bn')."\n\n".'<a href="'.$url.'">'.__('telegram.'.$linkKey, [], 'bn').'</a>';
-        $this->afterCommit(fn () => $this->telegram->send($text));
+        $this->afterCommit(fn () => $this->telegram->send($text, $buttons));
     }
 
     private function who(?User $u): string

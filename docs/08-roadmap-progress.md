@@ -183,3 +183,8 @@ Working on the LXC (CT 124): Laravel 13.48, Filament `/admin`, public home page 
 
 **2026-12-25:** notification bell: popup for new invitations and deal news, one box per deal with all updates, red dot, "clear all" (column `users.notices_cleared_at`; admin messages stay). Telegram messages use one line per fact. "My deals" page has filter tiles and new cards. README and `docs/06`, `docs/11` rewritten; `setup-server.sh` now installs Node and builds (not yet tried on a fresh server).
 Open: automatic daily backup; email for people who are offline.
+
+
+### Telegram step 3 (2026-12-26): buttons + replies via webhook
+Done (untested on server): `TelegramBot`, `TelegramWebhookController`, route `telegram.webhook`, CSRF exemption, "Connect two-way"/"Disconnect" on the Telegram settings page, tests `TelegramStep3Test`.
+Where I stopped: owner must run `git pull && bash scripts/test.sh && bash scripts/update.sh`, then press "Connect two-way". Next: step 4 (more alerts: error 500, disk full, backup failed, big deals, daily summary, low ratings, suspicious activity), step 5 (admin page to switch each alert on/off).

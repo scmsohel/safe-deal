@@ -45,6 +45,8 @@ return [
         'unverified_seller_max' => 3000, // taka, largest deal an unverified person may sell
         'telegram_token_enc' => '',      // Telegram bot token, encrypted with the app key (set on the admin Telegram page, never shown again)
         'telegram_chat_id' => '',        // the admin's Telegram chat
+        'telegram_webhook_secret_enc' => '', // secret of the Telegram webhook, encrypted
+        'telegram_admin_user_id' => '',      // the admin account that Telegram buttons act as
         'maintenance_on' => 0,          // 1 = the maintenance switch is on
         'maintenance_stop_deals' => 1,    // while on: no new deals
         'maintenance_stop_accept' => 1,   // while on: no accepting of deals

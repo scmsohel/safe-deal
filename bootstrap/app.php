@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'profile.complete' => \App\Http\Middleware\EnsureProfileComplete::class,
         ]);
 
+        // Telegram cannot send a CSRF token; the webhook has its own two secrets.
+        $middleware->preventRequestForgery(except: ['telegram/webhook/*']);
+
         $middleware->web(append: [
             \App\Http\Middleware\SetLocale::class,
             \App\Http\Middleware\TouchLastSeen::class,

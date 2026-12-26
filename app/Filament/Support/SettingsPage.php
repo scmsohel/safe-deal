@@ -47,7 +47,7 @@ abstract class SettingsPage extends Page
     public function mount(): void
     {
         $all = app(SettingsService::class)->all();
-        unset($all['telegram_token_enc']); // a secret: no page gets it, not even encrypted
+        unset($all['telegram_token_enc'], $all['telegram_webhook_secret_enc']); // secrets: no page gets it, not even encrypted
 
         $this->form->fill($this->stateForForm($all));
     }

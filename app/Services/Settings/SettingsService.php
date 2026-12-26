@@ -104,6 +104,8 @@ class SettingsService
             'unverified_seller_deals' => ['required', 'integer', 'min:0', 'max:100'],
             'unverified_seller_max' => ['required', 'integer', 'min:1', 'lte:deal_max'],
             'telegram_token_enc' => ['nullable', 'string', 'max:500'],
+            'telegram_webhook_secret_enc' => ['nullable', 'string', 'max:500'],
+            'telegram_admin_user_id' => ['nullable', 'regex:/^\d{1,12}$/'],
             'telegram_chat_id' => ['nullable', 'regex:/^-?\d{5,20}$/'],
             'maintenance_on' => ['nullable', 'boolean'],
             'maintenance_stop_deals' => ['nullable', 'boolean'],

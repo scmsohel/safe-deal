@@ -11,6 +11,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PhoneReviewController;
 use App\Http\Controllers\ProfileCardController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,9 @@ Route::post('/notices/clear', function (\App\Services\Notices\NoticeService $n) 
 
     return response()->json($n->items(auth()->user()));
 })->middleware(['auth', 'throttle:20,1'])->name('notices.clear');
+
+// Telegram buttons and replies come here (secret in the address and in a header; see the controller).
+Route::post('/telegram/webhook/{secret}', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
 
 Route::get('/lang/{locale}', function (Request $request, string $locale) {
     abort_unless(array_key_exists($locale, config('safedeal.locales')), 404);

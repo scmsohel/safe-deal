@@ -13,11 +13,11 @@ class PhoneRequestService
     /** One waiting request per member: sending again replaces the number that is waiting. */
     public function ask(User $user, string $phone): void
     {
-        PhoneRequest::updateOrCreate(
+        $request = PhoneRequest::updateOrCreate(
             ['user_id' => $user->id, 'status' => 'pending'],
             ['phone' => $phone, 'old_phone' => $user->phone],
         );
-        app(AdminAlerts::class)->phoneAsked($user);
+        app(AdminAlerts::class)->phoneAsked($user, $request);
     }
 
     /** False when the request is already decided or another account took the number meanwhile. */

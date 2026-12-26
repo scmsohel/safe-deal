@@ -21,3 +21,11 @@ A token saved from the admin panel is stored encrypted in the database. It moves
 ## If nothing arrives
 
 `php artisan safedeal:telegram-test`, then `bash scripts/last-error.sh`. A failed message is logged as "Telegram alert not sent" and never stops a deal.
+
+## Step 3: buttons and replies (two-way)
+
+- Under a "payment sent" alert: **Approve** (asks "are you sure?", second tap does it) and **Reject** (the bot asks for a reason; **reply to that question** and the text is used as the reject note). Same for NID requests and mobile-number change requests.
+- When a deal needs the admin ("admin called" or "seller cannot deliver"), **reply** to the alert and your text goes into the deal chat as the admin. New chat messages from users while the deal is in dispute also arrive as alerts you can reply to.
+- Setup: save token and chat ID, then press **Connect two-way** on `/admin/settings/telegram`. The site address (`APP_URL`) must be https. Telegram then calls `POST /telegram/webhook/{secret}`.
+- Safety: the secret is in the address AND in the `X-Telegram-Bot-Api-Secret-Token` header (wrong one gives 404); only the admin chat is obeyed; actions run as the admin account that pressed "Connect"; all normal rules and history entries apply; the same update is never done twice.
+- Cannot be run in the sandbox; tests are in `tests/Feature/TelegramStep3Test.php`.

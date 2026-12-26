@@ -48,47 +48,85 @@ class TelegramNotifier
     }
 
     /**
-     * Queue a message (HTML: only <b>, <i>, <code>, <a>, <blockquote>). On a web request it is sent after the page has been answered,
+     * Queue a message (HTML: only <b>, <i>, <code>, <a>). On a web request it is sent after the page has been answered,
      * so the visitor never waits for Telegram. Elsewhere (commands, tests) it is sent at once.
+     *
+     * @param  list<list<array{text: string, callback_data: string}>>  $buttons  rows of inline buttons under the message
+     * @param  \Closure|null  $onSent  called with the Telegram message id once the message is sent (to remember what it was about)
      */
-    public function send(string $html): void
+    public function send(string $html, array $buttons = [], ?\Closure $onSent = null, bool $forceReply = false): void
     {
         if (! $this->configured()) {
             return;
         }
         if (app()->runningInConsole()) {
-            $this->sendNow($html);
+            $this->sendNow($html, $buttons, $onSent, $forceReply);
 
             return;
         }
-        app()->terminating(fn () => $this->sendNow($html));
+        app()->terminating(fn () => $this->sendNow($html, $buttons, $onSent, $forceReply));
     }
 
-    public function sendNow(string $html): bool
+    public function sendNow(string $html, array $buttons = [], ?\Closure $onSent = null, bool $forceReply = false): bool
     {
         if (! $this->configured()) {
             return false;
         }
-        $token = $this->token();
+        $params = [
+            'chat_id' => $this->chatId(),
+            'text' => mb_substr($html, 0, 3800),
+            'parse_mode' => 'HTML',
+            'disable_web_page_preview' => true,
+        ];
+        if ($buttons) {
+            $params['reply_markup'] = ['inline_keyboard' => $buttons];
+        } elseif ($forceReply) {
+            $params['reply_markup'] = ['force_reply' => true];
+        }
 
-        try {
-            $response = Http::timeout(8)->asJson()->post("https://api.telegram.org/bot{$token}/sendMessage", [
-                'chat_id' => $this->chatId(),
-                'text' => mb_substr($html, 0, 3800),
-                'parse_mode' => 'HTML',
-                'disable_web_page_preview' => true,
-            ]);
-            if (! $response->successful()) {
-                Log::warning('Telegram alert not sent: HTTP '.$response->status().' '.str_replace($token, '***', mb_substr($response->body(), 0, 200)));
-
-                return false;
-            }
-
-            return true;
-        } catch (Throwable $e) {
-            Log::warning('Telegram alert not sent: '.str_replace($token, '***', $e->getMessage()));
-
+        $json = $this->call('sendMessage', $params);
+        if (! ($json['ok'] ?? false)) {
             return false;
         }
+        if ($onSent && isset($json['result']['message_id'])) {
+            $onSent((int) $json['result']['message_id']);
+        }
+
+        return true;
+    }
+
+    /**
+     * Any Telegram bot method. Never throws; returns the answer, or [] when it failed.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
+     */
+    public function call(string $method, array $params = []): array
+    {
+        $token = $this->token();
+        if ($token === '') {
+            return [];
+        }
+
+        try {
+            $response = Http::timeout(8)->asJson()->post("https://api.telegram.org/bot{$token}/{$method}", $params);
+            if (! $response->successful()) {
+                Log::warning("Telegram {$method} failed: HTTP ".$response->status().' '.$this->clean(mb_substr($response->body(), 0, 200)));
+            }
+
+            return $response->json() ?? [];
+        } catch (Throwable $e) {
+            Log::warning("Telegram {$method} failed: ".$this->clean($e->getMessage()));
+
+            return [];
+        }
+    }
+
+    /** Take the secret token out of a text before it is logged. */
+    public function clean(string $text): string
+    {
+        $token = $this->token();
+
+        return $token === '' ? $text : str_replace($token, '***', $text);
     }
 }

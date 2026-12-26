@@ -65,6 +65,21 @@ class TelegramSettings extends SettingsPage
                 $this->data['telegram_chat_id'] = $id;
                 Notification::make()->title(__('settings.tg_found'))->success()->send();
             }),
+            Action::make('connect')->label(__('settings.tg_connect'))->color('primary')->requiresConfirmation()
+                ->modalDescription(__('settings.tg_connect_help'))->action(function () {
+                    try {
+                        app(TelegramSetup::class)->connectWebhook(auth()->user());
+                        Notification::make()->title(__('settings.tg_connected'))->success()->send();
+                    } catch (DealException $e) {
+                        Notification::make()->title(__('settings.'.$e->reason))->danger()->send();
+                    }
+                }),
+            Action::make('disconnect')->label(__('settings.tg_disconnect'))->color('gray')->requiresConfirmation()
+                ->visible(fn () => app(TelegramSetup::class)->isTwoWay())
+                ->action(function () {
+                    app(TelegramSetup::class)->disconnectWebhook();
+                    Notification::make()->title(__('settings.tg_disconnected'))->success()->send();
+                }),
             Action::make('test')->label(__('settings.tg_test'))->color('gray')->action(function () {
                 $ok = app(TelegramNotifier::class)->sendNow(__('telegram.test', [], 'bn'));
                 $ok ? Notification::make()->title(__('settings.tg_test_ok'))->success()->send()
