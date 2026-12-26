@@ -188,3 +188,7 @@ Open: automatic daily backup; email for people who are offline.
 ### Telegram step 3 (2026-12-26): buttons + replies via webhook
 Done (untested on server): `TelegramBot`, `TelegramWebhookController`, route `telegram.webhook`, CSRF exemption, "Connect two-way"/"Disconnect" on the Telegram settings page, tests `TelegramStep3Test`.
 Where I stopped: owner must run `git pull && bash scripts/test.sh && bash scripts/update.sh`, then press "Connect two-way". Next: step 4 (more alerts: error 500, disk full, backup failed, big deals, daily summary, low ratings, suspicious activity), step 5 (admin page to switch each alert on/off).
+
+### Telegram step 4 (2026-12-26): system and safety alerts
+Done (untested on server): 500 error alert, disk check (hourly), daily summary (21:00 Dhaka), low-rating alert, suspicious TrxID/NID alerts, big-payment marker, `safedeal:telegram-notify`, tests `TelegramStep4Test`. New env: `SAFEDEAL_ALERT_BIG_AMOUNT`, `SAFEDEAL_ALERT_DISK_PERCENT` (in `.env.example`; defaults work without setting).
+Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/update.sh` and reports. Next: step 5 (admin page to switch each alert type on/off); write a backup script that calls `safedeal:telegram-notify` on failure.

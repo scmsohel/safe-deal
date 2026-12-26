@@ -29,3 +29,14 @@ A token saved from the admin panel is stored encrypted in the database. It moves
 - Setup: save token and chat ID, then press **Connect two-way** on `/admin/settings/telegram`. The site address (`APP_URL`) must be https. Telegram then calls `POST /telegram/webhook/{secret}`.
 - Safety: the secret is in the address AND in the `X-Telegram-Bot-Api-Secret-Token` header (wrong one gives 404); only the admin chat is obeyed; actions run as the admin account that pressed "Connect"; all normal rules and history entries apply; the same update is never done twice.
 - Cannot be run in the sandbox; tests are in `tests/Feature/TelegramStep3Test.php`.
+
+## Step 4: system and safety alerts
+
+- **Site error (500):** the same problem is reported once per 15 minutes; page path only (no query string), error type, short reason, file:line. Full detail: `bash scripts/last-error.sh`.
+- **Disk almost full:** `safedeal:check-disk` runs hourly; alert at `SAFEDEAL_ALERT_DISK_PERCENT` (default 90), at most once a day. Note: this sees the container's disk, not the Proxmox host storage.
+- **Big payment:** a payment alert gets a "big amount" line when the deal is at least `SAFEDEAL_ALERT_BIG_AMOUNT` taka (default 10000).
+- **Low rating:** 1 or 2 stars (with the comment).
+- **Suspicious:** a TrxID that was used before; a NID number already held by another account (the number itself is never sent).
+- **Daily summary:** every day 21:00 (Dhaka): new members, new deals, finished deals, waiting payments, disputes, waiting NID requests.
+- **From any script** (for example a future backup script): `php artisan safedeal:telegram-notify "Backup failed"`. No backup script exists yet; when it is written, call this on failure.
+- Not built: a page to switch each alert on/off (step 5).

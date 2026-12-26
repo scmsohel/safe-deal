@@ -38,6 +38,7 @@ class KycService
         // One NID, one account: another person who is waiting or verified with the same number blocks this one.
         $hash = $this->nidHash($data['nid_number']);
         if (KycSubmission::where('nid_hash', $hash)->where('user_id', '!=', $user->id)->whereIn('status', ['pending', 'verified'])->exists()) {
+            app(\App\Services\Telegram\AdminAlerts::class)->suspicious('nid', $user);
             throw new DealException('nid_used');
         }
 

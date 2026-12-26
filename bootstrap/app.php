@@ -32,6 +32,13 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never put the NID number back into the form after an error (it would sit in the session).
         $exceptions->dontFlash(['nid_number']);
+        // Tell the admin on Telegram when the site breaks (same problem: once per 15 minutes; never fails the request).
+        $exceptions->report(function (\Throwable $e) {
+            try {
+                app(\App\Services\Telegram\AdminAlerts::class)->serverError($e, request()->path());
+            } catch (\Throwable) {
+            }
+        });
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

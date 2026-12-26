@@ -50,4 +50,11 @@ return [
     'failed' => "\u{26A0}\u{FE0F} হয়নি: :why",
     'open_deal' => "\u{1F449} ডিল খুলুন",
     'test' => "\u{2705} Safe Deal টেলিগ্রাম অ্যালার্ট চালু হয়েছে। এখন থেকে সাইটের খবর এখানে আসবে।",
+    'server_error' => "\u{1F6A8} <b>সাইটে সমস্যা হয়েছে</b>\n\n<blockquote>পেজ: /:page\nধরন: :type\nকারণ: :why\nকোথায়: :where</blockquote>\nসম্পূর্ণ বিবরণ: <code>bash scripts/last-error.sh</code>",
+    'disk_full' => "\u{1F4BE} <b>সার্ভারের ডিস্ক প্রায় ভরে গেছে</b>\n\nব্যবহার হয়েছে :percent%, খালি আছে :free। ভরে গেলে সাইট চলবে না, পুরোনো ফাইল বা ব্যাকআপ মুছুন।",
+    'big_deal' => "\u{1F4B0} বড় অঙ্কের লেনদেন, ভালো করে মিলিয়ে নিন।",
+    'low_rating' => "\u{2B50} <b>কম রেটিং এসেছে (:stars স্টার)</b>\nডিল: <code>:code</code>\nদিয়েছেন: :who\nমন্তব্য: :comment",
+    'suspicious_trx' => "\u{1F575}\u{FE0F} <b>সন্দেহজনক: আগে ব্যবহার করা TrxID দেওয়া হয়েছে</b>\nকে: :who\nডিল: <code>:code</code>\nপেমেন্ট নেওয়া হয়নি।",
+    'suspicious_nid' => "\u{1F575}\u{FE0F} <b>সন্দেহজনক: অন্য অ্যাকাউন্টের NID দিয়ে আবেদন</b>\nকে: :who\nআবেদন আটকে দেওয়া হয়েছে।",
+    'daily' => "\u{1F4CA} <b>আজকের সারসংক্ষেপ (:date)</b>\n\n<blockquote>নতুন সদস্য: :users\nনতুন ডিল: :deals\nসম্পন্ন ডিল: :done\nপেমেন্ট যাচাইয়ের অপেক্ষায়: :verify\nঅ্যাডমিনের সিদ্ধান্তের অপেক্ষায় (বিরোধ): :dispute\nNID যাচাইয়ের অপেক্ষায়: :kyc</blockquote>",
 ];

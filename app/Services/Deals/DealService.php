@@ -195,6 +195,7 @@ class DealService
                     throw new DealException('bad_trx');
                 }
                 if (Payment::where('trx_id', $trxId)->exists() || Payout::where('trx_id', $trxId)->exists()) {
+                    app(\App\Services\Telegram\AdminAlerts::class)->suspicious('trx', $buyer, $d);
                     throw new DealException('trx_used');
                 }
 
@@ -459,6 +460,7 @@ class DealService
                     'stars' => $stars, 'comment' => $comment ?: null,
                 ]);
                 $this->log($d, $user, 'rated', $d->state, $d->state, (string) $stars);
+                app(\App\Services\Telegram\AdminAlerts::class)->lowRating($d, $user, $stars, $comment);
             });
         } catch (UniqueConstraintViolationException) {
             throw new DealException('already_rated');

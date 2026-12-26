@@ -70,6 +70,9 @@ class AdminAlerts
         if ($actor) {
             $box[] = __('telegram.deal_actor', ['who' => $actor->is_admin ? __('room.admin', [], 'bn') : $this->who($actor)], 'bn');
         }
+        if ($event === 'payment_submitted' && (int) $deal->amount >= (int) config('safedeal.alert_big_amount')) {
+            $box[] = __('telegram.big_deal', [], 'bn');
+        }
         if (filled($note)) {
             $box[] = __('telegram.note_line', ['note' => $this->e(mb_substr((string) $note, 0, 600))], 'bn');
         }
@@ -179,6 +182,79 @@ class AdminAlerts
     }
 
     /** @param array<string, string> $params */
+    // ------------------------------------------------------------------ step 4: system and safety alerts
+
+    /** The site broke (HTTP 500 or a failed job). The same problem is reported once per 15 minutes. Never the query string, never user data. */
+    public function serverError(\Throwable $e, ?string $path): void
+    {
+        if (! $this->telegram->configured()) {
+            return;
+        }
+        $where = basename($e->getFile()).':'.$e->getLine();
+        if (! Cache::add('tg:err:'.md5(get_class($e).$where), 1, now()->addMinutes(15))) {
+            return;
+        }
+        $text = __('telegram.server_error', [
+            'page' => $this->e($path ?? '-'),
+            'type' => $this->e(class_basename($e)),
+            'why' => $this->e($this->telegram->clean(mb_substr($e->getMessage(), 0, 300))),
+            'where' => $this->e($where),
+        ], 'bn');
+        $this->telegram->send($text);
+    }
+
+    public function diskFull(int $percent, string $freeText): void
+    {
+        $this->once('tg:disk', 1440, __('telegram.disk_full', ['percent' => $percent, 'free' => $freeText], 'bn'));
+    }
+
+    /** Free text from a script (for example a backup that failed): `php artisan safedeal:telegram-notify "..."`. */
+    public function custom(string $message): void
+    {
+        $this->telegram->send('<b>'.$this->e($this->telegram->clean($message)).'</b>');
+    }
+
+    /** A low rating (1 or 2 stars) deserves a look: it may be a scam or a fight. */
+    public function lowRating(Deal $deal, User $rater, float $stars, ?string $comment): void
+    {
+        if (! $this->telegram->configured() || $stars > 2) {
+            return;
+        }
+        $text = __('telegram.low_rating', [
+            'stars' => rtrim(rtrim(number_format($stars, 1), '0'), '.'),
+            'code' => $this->e($deal->code),
+            'who' => $this->who($rater),
+            'comment' => filled($comment) ? $this->e(mb_substr($comment, 0, 400)) : '-',
+        ], 'bn')."\n\n".'<a href="'.route('deals.show', $deal->code).'">'.__('telegram.open_deal', [], 'bn').'</a>';
+        $this->afterCommit(fn () => $this->telegram->send($text));
+    }
+
+    /** Things that look like cheating: a used TrxID, a NID number that another account already holds. Sent at once (the action itself is refused). */
+    public function suspicious(string $kind, User $user, ?Deal $deal = null): void
+    {
+        if (! $this->telegram->configured()) {
+            return;
+        }
+        $text = __('telegram.suspicious_'.$kind, ['who' => $this->who($user), 'code' => $deal ? $this->e($deal->code) : '-'], 'bn');
+        if ($deal) {
+            $text .= "\n\n".'<a href="'.route('deals.show', $deal->code).'">'.__('telegram.open_deal', [], 'bn').'</a>';
+        }
+        $this->telegram->send($text);
+    }
+
+    /** @param array<string, int> $n */
+    public function dailySummary(array $n): void
+    {
+        $this->telegram->send(__('telegram.daily', $n + ['date' => now()->format('d/m/Y')], 'bn'));
+    }
+
+    private function once(string $key, int $minutes, string $text): void
+    {
+        if ($this->telegram->configured() && Cache::add($key, 1, now()->addMinutes($minutes))) {
+            $this->telegram->send($text);
+        }
+    }
+
     private function plain(string $key, array $params, string $url, string $linkKey, array $buttons = []): void
     {
         if (! $this->telegram->configured()) {

@@ -31,6 +31,9 @@ return [
     'require_kyc' => env('SAFEDEAL_REQUIRE_KYC', false),
     // KYC images are deleted this many days after the admin's decision (0 = keep until a person asks).
     'kyc_keep_days' => (int) env('SAFEDEAL_KYC_KEEP_DAYS', 90),
+    // Telegram alerts: a payment of at least this many taka is marked as big; disk usage at or above this percent raises an alert.
+    'alert_big_amount' => (int) env('SAFEDEAL_ALERT_BIG_AMOUNT', 10000),
+    'alert_disk_percent' => (int) env('SAFEDEAL_ALERT_DISK_PERCENT', 90),
     'require_phone_verified' => env('SAFEDEAL_REQUIRE_PHONE_VERIFIED', false),
 
     // Admin-editable settings. These are the defaults; saved values live in the `settings` table.
