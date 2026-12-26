@@ -1579,12 +1579,17 @@
     margin: auto;
     display: grid;
     place-items: center;
-    width: 72px;
-    height: 72px;
+    width: 76px;
+    height: 76px;
     border-radius: 50%;
-    background: var(--brand);
-    color: var(--brand-fg);
-    box-shadow: var(--shadow-lg);
+    /* YouTube red on purpose: the video cover is mostly green, a green button gets lost on it */
+    background: #ff0000;
+    color: #fff;
+    box-shadow: 0 0 0 5px #fff, 0 12px 30px rgba(14, 26, 47, 0.45);
+}
+
+.sd-video-cover:hover .sd-video-play {
+    background: #cc0000;
 }
 
 .sd-video figcaption {
