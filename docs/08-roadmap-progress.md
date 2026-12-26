@@ -196,3 +196,5 @@ Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/up
 ### Telegram step 5 (2026-12-26): alert switches
 Done (untested on server): admin page "Telegram alerts" (`TelegramAlertSettings`), 11 switches `tg_alert_*`, gates in `AdminAlerts`, tests `TelegramStep5Test` (+ `alerts` added to `SettingsTest`). Telegram plan steps 1-5 are now all written.
 Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/update.sh` and reports (steps 3, 4, 5 are all untested). Then: press "Connect two-way" on `/admin/settings/telegram`. Open ideas: write a backup script that calls `safedeal:telegram-notify` on failure; decide whether name/payout-number changes should be held for admin approval.
+
+Owner decision (2026-12-26): the backup script and "hold name/payout-number changes for admin approval" are NOT needed for now. Do not build them unless the owner asks again.
