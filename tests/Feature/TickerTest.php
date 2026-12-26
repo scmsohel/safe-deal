@@ -65,3 +65,12 @@ it('puts the bar on the page when it has lines', function () {
 
     $this->withoutVite()->get('/')->assertSee('sd-ticker-track', false)->assertSee('আজ নতুন নিয়ম');
 });
+
+it('lets the admin hide the warning line and choose the scroll speed', function () {
+    $this->withoutVite()->get('/')->assertSee(__('common.beta_notice'));
+
+    TickerItem::create(['text_bn' => 'খবর', 'text_en' => 'News']);
+    ticker(['ticker_on' => 1, 'ticker_speed' => 110, 'beta_notice_on' => 0]);
+
+    $this->withoutVite()->get('/')->assertDontSee(__('common.beta_notice'))->assertSee('data-speed="110"', false);
+});

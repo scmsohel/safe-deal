@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Settings;
 
 use App\Filament\Support\SettingsPage;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
@@ -31,9 +32,18 @@ class TickerSettings extends SettingsPage
             : ['style' => 'margin-left: 1.75rem; padding-left: 1rem; border-left: 2px solid rgba(128, 128, 128, .3); opacity: .45; filter: blur(1.5px); pointer-events: none; user-select: none; transition: opacity .2s', 'aria-disabled' => 'true'];
 
         return [
+            Section::make(__('settings.beta_section'))->schema([
+                Toggle::make('beta_notice_on')->label(__('settings.beta_on'))->helperText(__('settings.beta_help')),
+            ]),
             Section::make(__('settings.ticker_section'))->description(__('settings.ticker_help'))->schema([
                 Toggle::make('ticker_on')->label(__('settings.ticker_on'))->live(),
                 Group::make([
+                    Select::make('ticker_speed')->label(__('settings.ticker_speed'))->selectablePlaceholder(false)->options([
+                        40 => __('settings.speed_slow'),
+                        70 => __('settings.speed_normal'),
+                        110 => __('settings.speed_fast'),
+                        170 => __('settings.speed_faster'),
+                    ])->disabled($off)->dehydrated(),
                     Toggle::make('ticker_show_total')->label(__('settings.ticker_total'))->helperText(__('settings.ticker_total_help'))->disabled($off)->dehydrated(),
                     Toggle::make('ticker_show_today')->label(__('settings.ticker_today'))->helperText(__('settings.ticker_today_help'))->disabled($off)->dehydrated(),
                     Toggle::make('ticker_show_maintenance')->label(__('settings.ticker_maint'))->helperText(__('settings.ticker_maint_help'))->disabled($off)->dehydrated(),

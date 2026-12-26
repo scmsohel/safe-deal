@@ -120,6 +120,8 @@ class SettingsService
             'tg_alert_daily' => ['nullable', 'boolean'],
             'tg_alert_support' => ['nullable', 'boolean'],
             'ticker_on' => ['nullable', 'boolean'],
+            'ticker_speed' => ['required', 'integer', 'min:20', 'max:300'],
+            'beta_notice_on' => ['nullable', 'boolean'],
             'ticker_show_total' => ['nullable', 'boolean'],
             'ticker_show_today' => ['nullable', 'boolean'],
             'ticker_show_maintenance' => ['nullable', 'boolean'],

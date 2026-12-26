@@ -45,7 +45,9 @@
     <x-splash />
     <x-confirm-dialog />
 
+    @if ((int) app(\App\Services\Settings\SettingsService::class)->get('beta_notice_on') === 1)
     <p class="sd-beta">{{ __('common.beta_notice') }}</p>
+    @endif
 
     @if (session('popup'))
         <div x-data="{ open: true }" x-show="open" x-cloak @keydown.escape.window="open = false"

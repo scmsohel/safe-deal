@@ -35,7 +35,6 @@ return [
             'a' => 'Only the admin sees your mobile and payout numbers. Others see your name, rating and number of deals.'],
     ],
     'live_btn' => 'Talk to a live agent',
-    'live_link' => 'Live agent',
     'live_status' => 'Live chat · writing to the admin',
     'live_start' => 'You are connected to a live agent ✅ Now write your message. The admin will answer here, so keep this page open.',
     'live_placeholder' => 'Write to the admin...',

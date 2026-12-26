@@ -58,9 +58,6 @@
             <input type="text" x-model="text" maxlength="500" :placeholder="live ? cfg.livePh : cfg.ph" :aria-label="live ? cfg.livePh : cfg.ph" autocomplete="off" x-ref="box">
             <button type="submit" :disabled="!text.trim()" aria-label="{{ __('help.send') }}"><x-sd-icon name="send" :size="18" /></button>
         </form>
-        <div class="sd-help-foot" x-show="!live">
-            <button type="button" @click="goLive()">{{ __('help.live_link') }}</button>
-        </div>
     </section>
 
     <button type="button" class="sd-help-fab" @click="toggle()" :aria-expanded="open" aria-controls="sd-help-panel" aria-label="{{ __('help.open') }}">
