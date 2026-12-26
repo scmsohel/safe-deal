@@ -4,6 +4,7 @@ namespace App\Services\Telegram;
 
 use App\Models\Deal;
 use App\Models\User;
+use App\Services\Settings\SettingsService;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
@@ -41,6 +42,9 @@ class AdminAlerts
 
     public function signup(User $user, string $how): void
     {
+        if (! $this->on('signup')) {
+            return;
+        }
         if (! $this->telegram->configured()) {
             return;
         }
@@ -58,6 +62,9 @@ class AdminAlerts
             return;
         }
         [$icon, $needsAdmin] = self::DEAL_EVENTS[$event];
+        if (! $this->on($needsAdmin ? 'deal_admin' : 'deal_events')) {
+            return;
+        }
         $deal->loadMissing(['buyer', 'seller']);
 
         $none = __('telegram.not_joined', [], 'bn');
@@ -103,6 +110,9 @@ class AdminAlerts
     /** A person wrote in a deal that is waiting for the admin: show it, and let the admin answer from Telegram. */
     public function chatMessage(Deal $deal, User $author, string $body): void
     {
+        if (! $this->on('deal_admin')) {
+            return;
+        }
         if (! $this->telegram->configured()) {
             return;
         }
@@ -133,22 +143,34 @@ class AdminAlerts
 
     public function kycSubmitted(User $user, \App\Models\KycSubmission $sub): void
     {
+        if (! $this->on('kyc')) {
+            return;
+        }
         $this->plain('kyc_submitted', ['who' => $this->who($user)], route('kyc.review.show', $sub), 'open_kyc', self::decisionButtons('kyc', $sub->id));
     }
 
     public function kycDecided(User $admin, \App\Models\KycSubmission $sub, string $status, ?string $reason): void
     {
+        if (! $this->on('kyc')) {
+            return;
+        }
         $key = $status === 'verified' ? 'kyc_approved' : 'kyc_rejected';
         $this->plain($key, ['who' => $this->who($sub->user), 'by' => $this->who($admin), 'reason' => $this->e((string) $reason)], route('kyc.review.show', $sub), 'open_kyc');
     }
 
     public function phoneAsked(User $user, \App\Models\PhoneRequest $request): void
     {
+        if (! $this->on('phone')) {
+            return;
+        }
         $this->plain('phone_asked', ['who' => $this->who($user)], route('phone.review'), 'open_phone', self::decisionButtons('ph', $request->id));
     }
 
     public function phoneDecided(User $admin, \App\Models\PhoneRequest $request, string $status, ?string $reason): void
     {
+        if (! $this->on('phone')) {
+            return;
+        }
         $key = $status === 'approved' ? 'phone_approved' : 'phone_rejected';
         $this->plain($key, ['who' => $this->who($request->user), 'by' => $this->who($admin), 'reason' => $this->e((string) $reason)], route('phone.review'), 'open_phone');
     }
@@ -160,6 +182,9 @@ class AdminAlerts
      */
     public function profileChanged(User $user, array $changes): void
     {
+        if (! $this->on('profile')) {
+            return;
+        }
         $lines = [];
         foreach ($changes as $field => [$old, $new]) {
             $lines[] = '• '.__('telegram.field_'.$field, [], 'bn').': '.$this->shown($field, $old).' → '.$this->shown($field, $new);
@@ -187,6 +212,9 @@ class AdminAlerts
     /** The site broke (HTTP 500 or a failed job). The same problem is reported once per 15 minutes. Never the query string, never user data. */
     public function serverError(\Throwable $e, ?string $path): void
     {
+        if (! $this->on('error')) {
+            return;
+        }
         if (! $this->telegram->configured()) {
             return;
         }
@@ -205,6 +233,9 @@ class AdminAlerts
 
     public function diskFull(int $percent, string $freeText): void
     {
+        if (! $this->on('disk')) {
+            return;
+        }
         $this->once('tg:disk', 1440, __('telegram.disk_full', ['percent' => $percent, 'free' => $freeText], 'bn'));
     }
 
@@ -217,6 +248,9 @@ class AdminAlerts
     /** A low rating (1 or 2 stars) deserves a look: it may be a scam or a fight. */
     public function lowRating(Deal $deal, User $rater, float $stars, ?string $comment): void
     {
+        if (! $this->on('rating')) {
+            return;
+        }
         if (! $this->telegram->configured() || $stars > 2) {
             return;
         }
@@ -232,6 +266,9 @@ class AdminAlerts
     /** Things that look like cheating: a used TrxID, a NID number that another account already holds. Sent at once (the action itself is refused). */
     public function suspicious(string $kind, User $user, ?Deal $deal = null): void
     {
+        if (! $this->on('suspicious')) {
+            return;
+        }
         if (! $this->telegram->configured()) {
             return;
         }
@@ -245,6 +282,9 @@ class AdminAlerts
     /** @param array<string, int> $n */
     public function dailySummary(array $n): void
     {
+        if (! $this->on('daily')) {
+            return;
+        }
         $this->telegram->send(__('telegram.daily', $n + ['date' => now()->format('d/m/Y')], 'bn'));
     }
 
@@ -272,6 +312,12 @@ class AdminAlerts
     private function e(string $text): string
     {
         return htmlspecialchars($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /** Has the admin switched this kind of alert on? (admin page "Telegram alerts"; on by default) */
+    private function on(string $group): bool
+    {
+        return (int) app(SettingsService::class)->get('tg_alert_'.$group) === 1;
     }
 
     private function afterCommit(\Closure $fn): void

@@ -40,3 +40,7 @@ A token saved from the admin panel is stored encrypted in the database. It moves
 - **Daily summary:** every day 21:00 (Dhaka): new members, new deals, finished deals, waiting payments, disputes, waiting NID requests.
 - **From any script** (for example a future backup script): `php artisan safedeal:telegram-notify "Backup failed"`. No backup script exists yet; when it is written, call this on failure.
 - Not built: a page to switch each alert on/off (step 5).
+
+## Step 5: choose which alerts arrive
+
+Admin panel, sidebar "Telegram alerts" (`/admin/settings/alerts`): one switch per kind (sign-ups, NID checks, mobile number requests, name/payout changes, normal deal news, news that needs the admin, low ratings, site errors, disk, suspicious actions, daily summary). All are on by default. Settings keys `tg_alert_*`; the check is `AdminAlerts::on()`. Messages from `safedeal:telegram-notify` and the test message are always sent. A switched-off alert changes nothing on the site; it is only not sent.

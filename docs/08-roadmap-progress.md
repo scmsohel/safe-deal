@@ -192,3 +192,7 @@ Where I stopped: owner must run `git pull && bash scripts/test.sh && bash script
 ### Telegram step 4 (2026-12-26): system and safety alerts
 Done (untested on server): 500 error alert, disk check (hourly), daily summary (21:00 Dhaka), low-rating alert, suspicious TrxID/NID alerts, big-payment marker, `safedeal:telegram-notify`, tests `TelegramStep4Test`. New env: `SAFEDEAL_ALERT_BIG_AMOUNT`, `SAFEDEAL_ALERT_DISK_PERCENT` (in `.env.example`; defaults work without setting).
 Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/update.sh` and reports. Next: step 5 (admin page to switch each alert type on/off); write a backup script that calls `safedeal:telegram-notify` on failure.
+
+### Telegram step 5 (2026-12-26): alert switches
+Done (untested on server): admin page "Telegram alerts" (`TelegramAlertSettings`), 11 switches `tg_alert_*`, gates in `AdminAlerts`, tests `TelegramStep5Test` (+ `alerts` added to `SettingsTest`). Telegram plan steps 1-5 are now all written.
+Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/update.sh` and reports (steps 3, 4, 5 are all untested). Then: press "Connect two-way" on `/admin/settings/telegram`. Open ideas: write a backup script that calls `safedeal:telegram-notify` on failure; decide whether name/payout-number changes should be held for admin approval.

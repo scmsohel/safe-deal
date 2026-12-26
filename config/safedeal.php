@@ -50,6 +50,18 @@ return [
         'telegram_chat_id' => '',        // the admin's Telegram chat
         'telegram_webhook_secret_enc' => '', // secret of the Telegram webhook, encrypted
         'telegram_admin_user_id' => '',      // the admin account that Telegram buttons act as
+        // 1 = this kind of Telegram alert is sent (admin page: Telegram alerts)
+        'tg_alert_signup' => 1,
+        'tg_alert_deal_events' => 1,
+        'tg_alert_deal_admin' => 1,
+        'tg_alert_kyc' => 1,
+        'tg_alert_phone' => 1,
+        'tg_alert_profile' => 1,
+        'tg_alert_error' => 1,
+        'tg_alert_disk' => 1,
+        'tg_alert_rating' => 1,
+        'tg_alert_suspicious' => 1,
+        'tg_alert_daily' => 1,
         'maintenance_on' => 0,          // 1 = the maintenance switch is on
         'maintenance_stop_deals' => 1,    // while on: no new deals
         'maintenance_stop_accept' => 1,   // while on: no accepting of deals
