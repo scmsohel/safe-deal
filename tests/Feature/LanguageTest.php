@@ -29,7 +29,7 @@ it('rejects a language the site does not offer', function () {
 
 // 'help' is left out on purpose: its keyword lists have a different length in each language.
 it('has the same translation keys in Bangla and English', function () {
-    foreach (['common', 'home', 'account', 'districts', 'settings', 'deal', 'room', 'kyc', 'admin', 'notice'] as $file) {
+    foreach (['common', 'home', 'account', 'districts', 'settings', 'deal', 'room', 'kyc', 'admin', 'notice', 'ticker'] as $file) {
         $bn = array_keys(Arr::dot(trans($file, [], 'bn')));
         $en = array_keys(Arr::dot(trans($file, [], 'en')));
 

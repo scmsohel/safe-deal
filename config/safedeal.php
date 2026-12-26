@@ -63,6 +63,12 @@ return [
         'tg_alert_suspicious' => 1,
         'tg_alert_daily' => 1,
         'tg_alert_support' => 1,
+        // News bar at the top of the site: master switch (off at first), and which lines may appear
+        'ticker_on' => 0,
+        'ticker_show_total' => 1,
+        'ticker_show_today' => 1,
+        'ticker_show_maintenance' => 1,
+        'ticker_show_custom' => 1,
         'maintenance_on' => 0,          // 1 = the maintenance switch is on
         'maintenance_stop_deals' => 1,    // while on: no new deals
         'maintenance_stop_accept' => 1,   // while on: no accepting of deals

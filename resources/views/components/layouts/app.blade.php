@@ -60,6 +60,8 @@
 
     <x-toasts />
 
+    <x-news-ticker />
+
     <header class="sd-header">
         <div class="sd-wrap sd-bar">
             <a href="{{ route('home') }}" class="sd-brand">
