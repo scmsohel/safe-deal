@@ -82,3 +82,24 @@ it('links a chat to the logged in member', function () {
 
     expect(SupportChat::first()->user_id)->toBe($user->id);
 });
+
+it('confirms an answer as a reply to the admin message and removes the confirmation again', function () {
+    liveBot();
+    $this->postJson(route('support.send'), ['body' => 'Hello']);
+
+    $this->postJson(route('telegram.webhook', 's3cret-s3cret-s3cret-s3cret-s3cret-'), [
+        'update_id' => 7002,
+        'message' => ['message_id' => 50, 'text' => 'hi', 'from' => ['id' => 99887766], 'chat' => ['id' => 99887766], 'reply_to_message' => ['message_id' => 901]],
+    ], ['X-Telegram-Bot-Api-Secret-Token' => 's3cret-s3cret-s3cret-s3cret-s3cret-'])->assertOk();
+
+    Http::assertSent(fn ($r) => str_contains($r->url(), 'sendMessage') && ($r->data()['reply_parameters']['message_id'] ?? null) === 50);
+    Http::assertSent(fn ($r) => str_contains($r->url(), 'deleteMessage'));
+});
+
+it('does not add a "how to reply" line to the live chat alert', function () {
+    liveBot();
+    $this->postJson(route('support.send'), ['body' => 'Hello']);
+
+    $text = collect(Http::recorded())->map(fn ($p) => $p[0]->data()['text'] ?? '')->implode("\n");
+    expect($text)->not->toContain('Reply দিলে');
+});

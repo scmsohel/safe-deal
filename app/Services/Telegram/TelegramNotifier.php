@@ -96,6 +96,33 @@ class TelegramNotifier
     }
 
     /**
+     * A short "done" note: sent as a reply to the admin's own message (so it is clear what it is about) and removed after a few seconds,
+     * so the chat does not fill up. On the web the waiting happens after the answer was sent, so Telegram is not kept waiting.
+     */
+    public function confirm(string $html, int $replyTo, int $seconds = 5): void
+    {
+        if (! $this->configured()) {
+            return;
+        }
+        $params = [
+            'chat_id' => $this->chatId(), 'text' => $html, 'parse_mode' => 'HTML',
+            'reply_parameters' => ['message_id' => $replyTo, 'allow_sending_without_reply' => true],
+        ];
+        $json = $this->call('sendMessage', $params);
+        $id = (int) ($json['result']['message_id'] ?? 0);
+        if ($id === 0) {
+            return;
+        }
+        $delete = function () use ($id, $seconds) {
+            if (! app()->runningInConsole()) {
+                sleep($seconds);
+            }
+            $this->call('deleteMessage', ['chat_id' => $this->chatId(), 'message_id' => $id]);
+        };
+        app()->runningInConsole() ? $delete() : app()->terminating($delete);
+    }
+
+    /**
      * Any Telegram bot method. Never throws; returns the answer, or [] when it failed.
      *
      * @param  array<string, mixed>  $params

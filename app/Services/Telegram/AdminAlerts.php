@@ -98,9 +98,6 @@ class AdminAlerts
         $buttons = $event === 'payment_submitted' ? self::paymentButtons($deal->id) : [];
         // The admin can answer a call for help from Telegram: a reply to this message goes into the deal chat.
         $replyable = in_array($event, ['dispute_opened', 'seller_cannot_deliver'], true);
-        if ($replyable) {
-            $lines[] = '<i>'.__('telegram.reply_hint', [], 'bn').'</i>';
-        }
 
         $text = implode("\n", $lines);
         $dealId = $deal->id;
@@ -118,7 +115,7 @@ class AdminAlerts
         }
         $text = __('telegram.chat_message', [
             'code' => $this->e($deal->code), 'title' => $this->e($deal->title), 'who' => $this->who($author), 'body' => $this->e(mb_substr($body, 0, 800)),
-        ], 'bn')."\n<i>".__('telegram.reply_hint', [], 'bn').'</i>'."\n".'<a href="'.route('deals.show', $deal->code).'">'.__('telegram.open_deal', [], 'bn').'</a>';
+        ], 'bn')."\n".'<a href="'.route('deals.show', $deal->code).'">'.__('telegram.open_deal', [], 'bn').'</a>';
         $dealId = $deal->id;
         $this->afterCommit(fn () => $this->telegram->send($text, [], fn (int $id) => Cache::put('tg:deal:'.$id, $dealId, now()->addDays(14))));
     }
@@ -297,7 +294,7 @@ class AdminAlerts
         $who = $chat->user ? $this->who($chat->user) : __('telegram.support_guest', [], 'bn');
         $text = __($first ? 'telegram.support_new' : 'telegram.support_more', [
             'who' => $who, 'body' => $this->e(mb_substr($body, 0, 800)),
-        ], 'bn')."\n<i>".__('telegram.support_hint', [], 'bn').'</i>';
+        ], 'bn');
         $chatId = $chat->id;
         // Not after-commit: a chat message has no transaction to wait for, and the visitor is waiting.
         $this->telegram->send($text, [], fn (int $id) => Cache::put('tg:support:'.$id, $chatId, now()->addDays(14)));

@@ -172,11 +172,11 @@ class TelegramBot
             } elseif ($supportId = Cache::get('tg:support:'.$replyTo)) {
                 $chat = SupportChat::find($supportId) ?? throw new DealException('wrong_state');
                 app(SupportChatService::class)->agentReply($chat, $text);
-                $this->tg->sendNow(__('telegram.sent_to_visitor', [], 'bn'));
+                $this->tg->confirm(__('telegram.sent_to_visitor', [], 'bn'), (int) ($m['message_id'] ?? 0));
             } elseif ($dealId = Cache::get('tg:deal:'.$replyTo)) {
                 $deal = Deal::find($dealId) ?? throw new DealException('wrong_state');
                 $this->deals->postMessage($deal, $admin, $text);
-                $this->tg->sendNow(__('telegram.sent_to_chat', [], 'bn'));
+                $this->tg->confirm(__('telegram.sent_to_chat', [], 'bn'), (int) ($m['message_id'] ?? 0));
             }
         } catch (DealException $e) {
             $this->tg->sendNow(__('telegram.failed', ['why' => htmlspecialchars($e->userMessage(), ENT_QUOTES | ENT_HTML5)], 'bn'));

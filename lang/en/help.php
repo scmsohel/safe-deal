@@ -37,7 +37,7 @@ return [
     'live_btn' => 'Talk to a live agent',
     'live_link' => 'Live agent',
     'live_status' => 'Live chat · writing to the admin',
-    'live_start' => 'Write what you need. The admin will answer you directly. An answer may take a while, so keep this page open.',
+    'live_start' => 'You are connected to a live agent ✅ Now write your message. The admin will answer here, so keep this page open.',
     'live_placeholder' => 'Write to the admin...',
     'live_back' => 'Back to common questions',
     'agent' => 'Admin',
