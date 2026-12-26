@@ -189,6 +189,10 @@
         </div>
     </footer>
 
+    @unless (request()->routeIs('deals.show'))
+        <x-help-bot />
+    @endunless
+
     @livewireScripts
 </body>
 </html>

@@ -210,3 +210,7 @@ Replaces the self-hosted MP4 above (file removed, poster kept). The video id is 
 Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/update.sh`, opens the home page and presses play.
 
 Video follow-up (2026-12-26): red play button; the player sends `unloadModule captions` while starting so subtitles stay off (unofficial YouTube behaviour, not testable in the sandbox: owner to confirm on the live site).
+
+### Help bot (2026-12-26)
+Owner asked for a round "AI" help button with a small chat and quick-question chips (reference screenshots from another site; name and look are our own: "Safe Deal সহায়িকা"). Built as a FAQ bot, NO AI and no API key (owner chose "ready answers"): `components/help-bot.blade.php`, `lang/{bn,en}/help.php` (questions, answers, keywords), CSS block at the end of `ui.css`, tests `HelpBotTest`. Times, fee and fix count in answers come from the admin settings. Hidden on the deal page (deal chat uses the corner). Contact links fall back from the home-page contact settings.
+Where I stopped: owner runs `git pull && bash scripts/test.sh && bash scripts/update.sh`, looks at the button/panel on phone (390px), dark mode, English. Next, only if the owner asks: edit answers from the admin panel; real AI (Claude API) as a second step after the FAQ.
