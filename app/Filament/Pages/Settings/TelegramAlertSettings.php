@@ -18,7 +18,7 @@ class TelegramAlertSettings extends SettingsPage
 
     /** Alert group => language key part. Messages sent by scripts (safedeal:telegram-notify) and the test message are always sent. */
     private const GROUPS = [
-        'people' => ['signup', 'kyc', 'phone', 'profile'],
+        'people' => ['support', 'signup', 'kyc', 'phone', 'profile'],
         'deals' => ['deal_events', 'deal_admin', 'rating'],
         'system' => ['error', 'disk', 'suspicious', 'daily'],
     ];

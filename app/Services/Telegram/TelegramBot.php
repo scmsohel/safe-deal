@@ -6,6 +6,8 @@ use App\Exceptions\DealException;
 use App\Models\Deal;
 use App\Models\KycSubmission;
 use App\Models\PhoneRequest;
+use App\Models\SupportChat;
+use App\Services\Support\SupportChatService;
 use App\Models\User;
 use App\Services\Deals\DealService;
 use App\Services\Kyc\KycService;
@@ -167,6 +169,10 @@ class TelegramBot
         try {
             if ($prompt = Cache::pull('tg:prompt:'.$replyTo)) {
                 $this->rejectWithReason($admin, $prompt, $text);
+            } elseif ($supportId = Cache::get('tg:support:'.$replyTo)) {
+                $chat = SupportChat::find($supportId) ?? throw new DealException('wrong_state');
+                app(SupportChatService::class)->agentReply($chat, $text);
+                $this->tg->sendNow(__('telegram.sent_to_visitor', [], 'bn'));
             } elseif ($dealId = Cache::get('tg:deal:'.$replyTo)) {
                 $deal = Deal::find($dealId) ?? throw new DealException('wrong_state');
                 $this->deals->postMessage($deal, $admin, $text);

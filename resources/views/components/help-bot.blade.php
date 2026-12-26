@@ -21,16 +21,14 @@
         'a' => strtr($i['a'], $fill),
         'k' => $i['keys'],
     ])->values()->all();
-    $names = ['telegram' => 'Telegram', 'whatsapp' => 'WhatsApp', 'facebook' => 'Facebook'];
-    $contacts = collect(app(\App\Services\Public\HomeData::class)->contacts())->map(fn ($url, $n) => ['name' => $names[$n], 'url' => $url])->values()->all();
 @endphp
-<div class="sd-help" x-data="helpBot(@js(['items' => $items, 'contacts' => $contacts, 'notFound' => __('help.not_found'), 'contactLabel' => __('help.contact_label')]))" x-cloak @keydown.escape.window="open = false">
+<div class="sd-help" x-data="helpBot(@js(['items' => $items, 'notFound' => __('help.not_found'), 'send' => route('support.send'), 'poll' => route('support.poll'), 'liveStart' => __('help.live_start'), 'failed' => __('help.sending_failed'), 'agent' => __('help.agent'), 'status' => __('help.status'), 'liveStatus' => __('help.live_status'), 'ph' => __('help.placeholder'), 'livePh' => __('help.live_placeholder'), 'csrf' => csrf_token()]))" x-cloak @keydown.escape.window="open = false">
     <section class="sd-help-panel" x-show="open" x-transition.opacity.duration.150ms id="sd-help-panel" aria-label="{{ __('help.name') }}">
         <header class="sd-help-head">
             <span class="sd-help-avatar"><x-sd-icon name="spark" :size="22" /></span>
             <div class="sd-help-title">
                 <strong>{{ __('help.name') }}</strong>
-                <span><i class="sd-help-dot"></i>{{ __('help.status') }}</span>
+                <span><i class="sd-help-dot"></i><span x-text="live ? cfg.liveStatus : cfg.status"></span></span>
             </div>
             <button type="button" class="sd-help-x" @click="open = false" aria-label="{{ __('help.close') }}">&times;</button>
         </header>
@@ -48,19 +46,22 @@
             </div>
             <template x-for="(m, i) in log" :key="i">
                 <div class="sd-help-bubble" :class="m.me ? 'is-me' : 'is-bot'">
+                    <small class="sd-help-who" x-show="m.agent" x-text="cfg.agent"></small>
                     <p x-text="m.text" style="white-space: pre-line"></p>
-                    <div class="sd-help-links" x-show="m.links && m.links.length">
-                        <span x-text="contactLabel"></span>
-                        <template x-for="c in (m.links || [])" :key="c.url"><a :href="c.url" target="_blank" rel="noopener noreferrer" x-text="c.name"></a></template>
-                    </div>
+                    <button type="button" class="sd-help-live" x-show="m.offerLive" @click="goLive()">{{ __('help.live_btn') }}</button>
                 </div>
             </template>
+            <p class="sd-help-err" x-show="error" x-text="error"></p>
         </div>
 
         <form class="sd-help-form" @submit.prevent="send()">
-            <input type="text" x-model="text" maxlength="200" placeholder="{{ __('help.placeholder') }}" aria-label="{{ __('help.placeholder') }}" autocomplete="off" x-ref="box">
+            <input type="text" x-model="text" maxlength="500" :placeholder="live ? cfg.livePh : cfg.ph" :aria-label="live ? cfg.livePh : cfg.ph" autocomplete="off" x-ref="box">
             <button type="submit" :disabled="!text.trim()" aria-label="{{ __('help.send') }}"><x-sd-icon name="send" :size="18" /></button>
         </form>
+        <div class="sd-help-foot">
+            <button type="button" x-show="!live" @click="goLive()">{{ __('help.live_link') }}</button>
+            <button type="button" x-show="live" @click="live = false">{{ __('help.live_back') }}</button>
+        </div>
     </section>
 
     <button type="button" class="sd-help-fab" @click="toggle()" :aria-expanded="open" aria-controls="sd-help-panel" aria-label="{{ __('help.open') }}">
@@ -71,15 +72,20 @@
 
 <script>
     function helpBot(cfg) {
+        var KEY = 'sd-support-token';
+        function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+        function save(t) { try { localStorage.setItem(KEY, t); } catch (e) {} }
         return {
-            open: false, text: '', log: [], items: cfg.items, contacts: cfg.contacts, contactLabel: cfg.contactLabel,
+            cfg: cfg, open: false, text: '', log: [], items: cfg.items, live: false, token: load(), after: 0, timer: null, busy: false, error: '', resumed: false,
             toggle() {
                 this.open = !this.open;
                 if (this.open) {
                     var self = this, fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
                     // The keyboard opens by itself on a phone and would cover the answers, so focus only with a mouse.
                     this.$nextTick(function () { if (fine) { self.$refs.box.focus(); } });
-                }
+                    this.resume();
+                    this.schedule();
+                } else { clearTimeout(this.timer); }
             },
             norm(t) { return String(t).toLowerCase().replace(/[\u200c\u200d]/g, ''); },
             ask(q, index) {
@@ -88,7 +94,8 @@
             },
             send() {
                 var q = this.text.trim();
-                if (!q) { return; }
+                if (!q || this.busy) { return; }
+                if (this.live) { return this.sendLive(q); }
                 this.text = '';
                 this.log.push({ me: true, text: q });
                 var n = this.norm(q), best = -1, score = 0;
@@ -99,16 +106,82 @@
                     }
                     if (s > score) { score = s; best = i; }
                 }
-                if (best >= 0) {
-                    this.reply(this.items[best].a);
-                } else {
-                    this.reply(cfg.notFound, this.contacts);
-                }
+                if (best >= 0) { this.reply(this.items[best].a); }
+                else { this.reply(cfg.notFound, { offerLive: true }); }
             },
-            reply(text, links) {
+            reply(text, extra) {
+                this.log.push(Object.assign({ me: false, text: text }, extra || {}));
+                this.down();
+            },
+            down() {
                 var self = this;
-                this.log.push({ me: false, text: text, links: links || [] });
-                this.$nextTick(function () { self.$refs.list.scrollTop = self.$refs.list.scrollHeight; });
+                this.$nextTick(function () { var l = self.$refs.list; if (l) { l.scrollTop = l.scrollHeight; } });
+            },
+            // ---- live chat: the admin answers from Telegram; we ask the server for new messages every 2.5 seconds while the box is open
+            goLive() {
+                if (!this.live) {
+                    this.live = true;
+                    this.log.push({ me: false, text: cfg.liveStart, agent: true });
+                    this.down();
+                }
+                var self = this;
+                this.$nextTick(function () { var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches; if (fine) { self.$refs.box.focus(); } });
+                this.schedule();
+            },
+            sendLive(q) {
+                var self = this;
+                this.busy = true; this.error = '';
+                fetch(cfg.send, {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': cfg.csrf },
+                    body: JSON.stringify({ body: q, token: this.token || null }),
+                }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+                  .then(function (res) {
+                      if (!res.ok) { self.error = (res.j && res.j.error) || (res.j && res.j.message) || cfg.failed; return; }
+                      self.text = '';
+                      self.token = res.j.token; save(res.j.token);
+                      self.after = Math.max(self.after, res.j.id);
+                      self.log.push({ me: true, text: q });
+                      self.down();
+                      self.schedule();
+                  })
+                  .catch(function () { self.error = cfg.failed; })
+                  .then(function () { self.busy = false; });
+            },
+            // Open the box on a browser that already has a chat: show what was said, and keep listening.
+            resume() {
+                if (this.resumed || !this.token) { return; }
+                this.resumed = true;
+                var self = this;
+                this.fetchNew(true).then(function (n) { if (n > 0) { self.live = true; } });
+            },
+            fetchNew(all) {
+                var self = this;
+                if (!this.token) { return Promise.resolve(0); }
+                return fetch(cfg.poll + '?after=' + (all ? 0 : this.after), { credentials: 'same-origin', headers: { 'Accept': 'application/json', 'X-Support-Token': this.token } })
+                    .then(function (r) { return r.ok ? r.json() : null; })
+                    .then(function (j) {
+                        if (!j) { return 0; }
+                        if (!j.known) { self.token = ''; save(''); return 0; }
+                        var added = 0;
+                        j.messages.forEach(function (m) {
+                            if (m.id <= self.after) { return; }
+                            self.after = m.id;
+                            // My own words are already on screen when I just sent them; when resuming, show everything.
+                            if (m.from === 'visitor' && !all) { return; }
+                            self.log.push({ me: m.from === 'visitor', text: m.body, agent: m.from === 'agent' });
+                            added++;
+                        });
+                        if (added) { self.down(); }
+                        return added;
+                    })
+                    .catch(function () { return 0; });
+            },
+            schedule() {
+                var self = this;
+                clearTimeout(this.timer);
+                if (!this.open || !this.token) { return; }
+                this.timer = setTimeout(function () { self.fetchNew(false).then(function () { self.schedule(); }); }, document.hidden ? 10000 : 2500);
             },
         };
     }

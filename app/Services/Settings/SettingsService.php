@@ -118,6 +118,7 @@ class SettingsService
             'tg_alert_rating' => ['nullable', 'boolean'],
             'tg_alert_suspicious' => ['nullable', 'boolean'],
             'tg_alert_daily' => ['nullable', 'boolean'],
+            'tg_alert_support' => ['nullable', 'boolean'],
             'maintenance_on' => ['nullable', 'boolean'],
             'maintenance_stop_deals' => ['nullable', 'boolean'],
             'maintenance_stop_accept' => ['nullable', 'boolean'],

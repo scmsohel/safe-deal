@@ -1604,3 +1604,47 @@
         opacity: 0.8;
     }
 }
+
+/* Help bot: live chat parts */
+.sd-help-live {
+    margin-top: 8px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--brand-fg);
+    background: var(--brand);
+    cursor: pointer;
+}
+
+.sd-help-who {
+    display: block;
+    margin-bottom: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--brand);
+}
+
+.sd-help-err {
+    align-self: center;
+    font-size: 12px;
+    color: #b42318;
+}
+
+.sd-help-foot {
+    display: flex;
+    justify-content: center;
+    padding: 0 10px 8px;
+    background: var(--surface);
+}
+
+.sd-help-foot button {
+    border: 0;
+    padding: 2px 6px;
+    font-size: 12px;
+    color: var(--brand);
+    background: transparent;
+    text-decoration: underline;
+    cursor: pointer;
+}

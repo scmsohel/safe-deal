@@ -44,3 +44,11 @@ A token saved from the admin panel is stored encrypted in the database. It moves
 ## Step 5: choose which alerts arrive
 
 Admin panel, sidebar "Telegram alerts" (`/admin/settings/alerts`): one switch per kind (sign-ups, NID checks, mobile number requests, name/payout changes, normal deal news, news that needs the admin, low ratings, site errors, disk, suspicious actions, daily summary). All are on by default. Settings keys `tg_alert_*`; the check is `AdminAlerts::on()`. Messages from `safedeal:telegram-notify` and the test message are always sent. A switched-off alert changes nothing on the site; it is only not sent.
+
+## Live chat (help bot -> Telegram -> back)
+
+- When the help bot has no answer it offers **"Talk to a live agent"** (also a small link under the typing box). The visitor needs no account. The message is saved (`support_chats`, `support_messages`) and sent to the admin on Telegram. The admin **replies to that Telegram message**; the visitor's open chat box picks the answer up within about 2.5 seconds (it asks the server; Reverb is not used because guests have no login for a private channel).
+- Needs two-way Telegram (see step 3): the reply arrives through the webhook (`tg:support:{messageId}` maps a Telegram message to the chat).
+- Safety: each chat has a secret token kept only in the visitor's browser (localStorage); polling sends it in the header `X-Support-Token`, never in the address. Messages are at most 500 characters, at most 200 per chat, 5 new chats per hour per address, 20 sends per minute.
+- Admin switch: "Telegram alerts" page -> "Live chat". Messages are still saved when it is off.
+- Not built: an admin page that lists chats, closing a chat, deleting old chats. Chats stay in the database until someone adds a clean-up.

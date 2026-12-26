@@ -288,6 +288,21 @@ class AdminAlerts
         $this->telegram->send(__('telegram.daily', $n + ['date' => now()->format('d/m/Y')], 'bn'));
     }
 
+    /** A visitor wrote in the help bot's live chat. The admin answers by replying to this Telegram message. */
+    public function supportMessage(\App\Models\SupportChat $chat, string $body, bool $first): void
+    {
+        if (! $this->telegram->configured() || ! $this->on('support')) {
+            return;
+        }
+        $who = $chat->user ? $this->who($chat->user) : __('telegram.support_guest', [], 'bn');
+        $text = __($first ? 'telegram.support_new' : 'telegram.support_more', [
+            'who' => $who, 'body' => $this->e(mb_substr($body, 0, 800)),
+        ], 'bn')."\n<i>".__('telegram.support_hint', [], 'bn').'</i>';
+        $chatId = $chat->id;
+        // Not after-commit: a chat message has no transaction to wait for, and the visitor is waiting.
+        $this->telegram->send($text, [], fn (int $id) => Cache::put('tg:support:'.$id, $chatId, now()->addDays(14)));
+    }
+
     private function once(string $key, int $minutes, string $text): void
     {
         if ($this->telegram->configured() && Cache::add($key, 1, now()->addMinutes($minutes))) {

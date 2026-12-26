@@ -57,4 +57,9 @@ return [
     'suspicious_trx' => "\u{1F575}\u{FE0F} <b>সন্দেহজনক: আগে ব্যবহার করা TrxID দেওয়া হয়েছে</b>\nকে: :who\nডিল: <code>:code</code>\nপেমেন্ট নেওয়া হয়নি।",
     'suspicious_nid' => "\u{1F575}\u{FE0F} <b>সন্দেহজনক: অন্য অ্যাকাউন্টের NID দিয়ে আবেদন</b>\nকে: :who\nআবেদন আটকে দেওয়া হয়েছে।",
     'daily' => "\u{1F4CA} <b>আজকের সারসংক্ষেপ (:date)</b>\n\n<blockquote>নতুন সদস্য: :users\nনতুন ডিল: :deals\nসম্পন্ন ডিল: :done\nপেমেন্ট যাচাইয়ের অপেক্ষায়: :verify\nঅ্যাডমিনের সিদ্ধান্তের অপেক্ষায় (বিরোধ): :dispute\nNID যাচাইয়ের অপেক্ষায়: :kyc</blockquote>",
+    'support_guest' => 'অতিথি (লগইন করেননি)',
+    'support_new' => "\u{1F4AC} <b>লাইভ চ্যাট: নতুন কথোপকথন</b>\nকে: :who\n\n:body",
+    'support_more' => "\u{1F4AC} <b>লাইভ চ্যাট</b> · :who\n\n:body",
+    'support_hint' => 'এই মেসেজে Reply দিলে উত্তর সঙ্গে সঙ্গে ওই ব্যক্তির চ্যাটে যাবে।',
+    'sent_to_visitor' => "\u{2705} চ্যাটে পাঠানো হয়েছে।",
 ];

@@ -29,6 +29,10 @@ Route::post('/notices/clear', function (\App\Services\Notices\NoticeService $n) 
     return response()->json($n->items(auth()->user()));
 })->middleware(['auth', 'throttle:20,1'])->name('notices.clear');
 
+// Live chat of the help bot (visitors need no account; each chat is protected by its own secret token).
+Route::post('/support/send', [\App\Http\Controllers\SupportChatController::class, 'send'])->middleware('throttle:20,1')->name('support.send');
+Route::get('/support/poll', [\App\Http\Controllers\SupportChatController::class, 'poll'])->middleware('throttle:90,1')->name('support.poll');
+
 // Telegram buttons and replies come here (secret in the address and in a header; see the controller).
 Route::post('/telegram/webhook/{secret}', TelegramWebhookController::class)->middleware('throttle:120,1')->name('telegram.webhook');
 

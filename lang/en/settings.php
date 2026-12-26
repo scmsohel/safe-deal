@@ -100,4 +100,6 @@ return [
     'alert_suspicious_help' => 'A TrxID used before, a NID held by another account.',
     'alert_daily' => 'Daily summary',
     'alert_daily_help' => 'One message every day at 9 pm.',
+    'alert_support' => 'Live chat',
+    'alert_support_help' => 'When someone writes in the help bot live chat. You answer by replying here.',
 ];

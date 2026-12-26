@@ -100,4 +100,6 @@ return [
     'alert_suspicious_help' => 'আগে ব্যবহার করা TrxID, অন্যের NID দিয়ে আবেদন।',
     'alert_daily' => 'দিনের সারসংক্ষেপ',
     'alert_daily_help' => 'রোজ রাত 9টায় একটি মেসেজ।',
+    'alert_support' => 'লাইভ চ্যাট',
+    'alert_support_help' => 'সহায়িকার লাইভ চ্যাটে কেউ লিখলে। এখানেই Reply দিয়ে উত্তর দেবেন।',
 ];
