@@ -65,6 +65,8 @@ return [
         'tg_alert_support' => 1,
         // News bar at the top of the site: master switch (off at first), and which lines may appear
         'ticker_on' => 0,
+        'ticker_show_users' => 1,
+        'ticker_show_verified' => 1,
         'ticker_speed' => 70,          // pixels per second
         'beta_notice_on' => 1,         // the "site is being built" line at the very top
         'ticker_show_total' => 1,

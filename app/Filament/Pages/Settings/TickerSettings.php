@@ -44,6 +44,8 @@ class TickerSettings extends SettingsPage
                         110 => __('settings.speed_fast'),
                         170 => __('settings.speed_faster'),
                     ])->disabled($off)->dehydrated(),
+                    Toggle::make('ticker_show_users')->label(__('settings.ticker_users'))->helperText(__('settings.ticker_users_help'))->disabled($off)->dehydrated(),
+                    Toggle::make('ticker_show_verified')->label(__('settings.ticker_verified'))->helperText(__('settings.ticker_verified_help'))->disabled($off)->dehydrated(),
                     Toggle::make('ticker_show_total')->label(__('settings.ticker_total'))->helperText(__('settings.ticker_total_help'))->disabled($off)->dehydrated(),
                     Toggle::make('ticker_show_today')->label(__('settings.ticker_today'))->helperText(__('settings.ticker_today_help'))->disabled($off)->dehydrated(),
                     Toggle::make('ticker_show_maintenance')->label(__('settings.ticker_maint'))->helperText(__('settings.ticker_maint_help'))->disabled($off)->dehydrated(),

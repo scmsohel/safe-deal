@@ -22,7 +22,7 @@
         'k' => $i['keys'],
     ])->values()->all();
 @endphp
-<div class="sd-help" x-data="helpBot(@js(['items' => $items, 'notFound' => __('help.not_found'), 'send' => route('support.send'), 'poll' => route('support.poll'), 'liveStart' => __('help.live_start'), 'liveEnded' => __('help.live_ended'), 'idleMs' => \App\Services\Support\SupportChatService::IDLE_SECONDS * 1000, 'failed' => __('help.sending_failed'), 'agent' => __('help.agent'), 'status' => __('help.status'), 'liveStatus' => __('help.live_status'), 'ph' => __('help.placeholder'), 'livePh' => __('help.live_placeholder'), 'csrf' => csrf_token()]))" x-cloak @keydown.escape.window="open = false">
+<div class="sd-help" x-data="helpBot(@js(['items' => $items, 'notFound' => __('help.not_found'), 'send' => route('support.send'), 'poll' => route('support.poll'), 'liveStart' => __('help.live_start'), 'liveEnded' => __('help.live_ended'), 'idleMs' => \App\Services\Support\SupportChatService::IDLE_SECONDS * 1000, 'failed' => __('help.sending_failed'), 'agent' => __('help.agent'), 'status' => __('help.status'), 'liveStatus' => __('help.live_status'), 'ph' => __('help.placeholder'), 'livePh' => __('help.live_placeholder'), 'csrf' => csrf_token(), 'uid' => auth()->id()]))" x-cloak @keydown.escape.window="open = false">
     <section class="sd-help-panel" x-show="open" x-transition.opacity.duration.150ms id="sd-help-panel" aria-label="{{ __('help.name') }}">
         <header class="sd-help-head">
             <span class="sd-help-avatar"><x-sd-icon name="spark" :size="22" /></span>
@@ -69,10 +69,27 @@
 <script>
     function helpBot(cfg) {
         var KEY = 'sd-support-token';
+        // What is on screen (bot answers too), kept for this browser tab so a refresh does not wipe it.
+        var SAVED = 'sd-help-chat-' + (cfg.uid || 'guest');
         function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
         function save(t) { try { localStorage.setItem(KEY, t); } catch (e) {} }
         return {
             cfg: cfg, open: false, text: '', log: [], items: cfg.items, live: false, token: load(), after: 0, timer: null, busy: false, error: '', resumed: false, last: 0, idle: 0, idleTimer: null,
+            init() {
+                var self = this, old = null;
+                try { old = JSON.parse(sessionStorage.getItem(SAVED) || 'null'); } catch (e) {}
+                if (old && old.log && old.log.length) {
+                    this.log = old.log;
+                    this.after = old.after || 0;
+                    this.resumed = true;
+                    if (old.live && Date.now() - old.last < cfg.idleMs) { this.live = true; this.touch(Date.now() - old.last); }
+                }
+                this.$watch('log', function () { self.keep(); });
+                this.$watch('live', function () { self.keep(); });
+            },
+            keep() {
+                try { sessionStorage.setItem(SAVED, JSON.stringify({ log: this.log.slice(-60), after: this.after, live: this.live, last: this.last })); } catch (e) {}
+            },
             toggle() {
                 this.open = !this.open;
                 if (this.open) {
@@ -81,6 +98,7 @@
                     this.$nextTick(function () { if (fine) { self.$refs.box.focus(); } });
                     this.resume();
                     this.schedule();
+                    this.down();
                 } else { clearTimeout(this.timer); }
             },
             norm(t) { return String(t).toLowerCase().replace(/[\u200c\u200d]/g, ''); },
@@ -131,6 +149,7 @@
             touch(ago) {
                 var self = this;
                 this.last = Date.now() - ago;
+                this.$nextTick(function () { self.keep(); });
                 clearTimeout(this.idleTimer);
                 this.idleTimer = setTimeout(function () { self.endLive(); }, Math.max(0, cfg.idleMs - ago));
             },

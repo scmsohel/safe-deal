@@ -5,6 +5,7 @@ namespace App\Services\Notices;
 use App\Enums\DealState;
 use App\Models\Deal;
 use App\Models\TickerItem;
+use App\Models\User;
 use App\Services\Settings\Maintenance;
 use App\Services\Settings\SettingsService;
 use Illuminate\Support\Facades\Cache;
@@ -37,6 +38,13 @@ class TickerService
             }
         }
         $stats = $this->stats();
+        // Counted the same way as on the home page.
+        if ((int) $this->settings->get('ticker_show_users') === 1 && $stats['users'] > 0) {
+            $lines[] = __('ticker.users', ['count' => number_format($stats['users'])], $locale);
+        }
+        if ((int) $this->settings->get('ticker_show_verified') === 1 && $stats['verified'] > 0) {
+            $lines[] = __('ticker.verified', ['count' => number_format($stats['verified'])], $locale);
+        }
         if ((int) $this->settings->get('ticker_show_total') === 1 && $stats['total_count'] > 0) {
             $lines[] = __('ticker.total', ['count' => number_format($stats['total_count']), 'amount' => number_format($stats['total_amount'])], $locale);
         }
@@ -47,14 +55,18 @@ class TickerService
         return $lines;
     }
 
-    /** @return array{total_count: int, total_amount: int, today_count: int, today_amount: int} */
+    /** @return array{total_count: int, total_amount: int, today_count: int, today_amount: int, users: int, verified: int} */
     private function stats(): array
     {
         return Cache::remember('ticker.stats.'.now()->format('Ymd'), 60, function () {
             $done = fn () => Deal::where('state', DealState::Done->value);
             $today = fn () => $done()->where('completed_at', '>=', now()->startOfDay());
 
+            $members = fn () => User::where('is_admin', false);
+
             return [
+                'users' => $members()->whereNotNull('profile_completed_at')->count(),
+                'verified' => $members()->where('kyc_status', 'verified')->whereNotNull('phone')->whereNotNull('whatsapp')->count(),
                 'total_count' => $done()->count(), 'total_amount' => (int) $done()->sum('amount'),
                 'today_count' => $today()->count(), 'today_amount' => (int) $today()->sum('amount'),
             ];

@@ -46,7 +46,7 @@ it('shows only real numbers: nothing while no deal is finished, then the totals'
     expect(ticker(['ticker_on' => 1])->lines('en'))->toBe([]);
 
     [$deal] = dealIn(DealState::Done);
-    $lines = ticker()->lines('en');
+    $lines = ticker(['ticker_show_users' => 0, 'ticker_show_verified' => 0])->lines('en');
 
     expect($lines)->toHaveCount(2)->and($lines[0])->toContain('1 deals completed so far')->toContain(number_format($deal->amount));
     expect(ticker(['ticker_show_total' => 0, 'ticker_show_today' => 0])->lines('en'))->toBe([]);
@@ -73,4 +73,12 @@ it('lets the admin hide the warning line and choose the scroll speed', function 
     ticker(['ticker_on' => 1, 'ticker_speed' => 110, 'beta_notice_on' => 0]);
 
     $this->withoutVite()->get('/')->assertDontSee(__('common.beta_notice'))->assertSee('data-speed="110"', false);
+});
+
+it('shows how many users and verified users there are, each with its own switch', function () {
+    App\Models\User::factory()->create(['profile_completed_at' => now()]);
+    App\Models\User::factory()->create(['profile_completed_at' => now(), 'kyc_status' => 'verified', 'phone' => '01711111111', 'whatsapp' => '01711111111']);
+
+    expect(ticker(['ticker_on' => 1])->lines('en'))->toBe(['2 registered users so far', '1 verified users'])
+        ->and(ticker(['ticker_show_users' => 0])->lines('en'))->toBe(['1 verified users']);
 });
