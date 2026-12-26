@@ -40,6 +40,12 @@
                 <p>{{ __('help.greeting') }}</p>
                 <p>{{ __('help.greeting_2') }}</p>
             </div>
+            {{-- The quick questions stay up here, under the greeting. They do not follow the conversation down. --}}
+            <div class="sd-help-chips">
+                <template x-for="(it, i) in items" :key="i">
+                    <button type="button" @click="ask(it.q, i)" x-text="it.q"></button>
+                </template>
+            </div>
             <template x-for="(m, i) in log" :key="i">
                 <div class="sd-help-bubble" :class="m.me ? 'is-me' : 'is-bot'">
                     <p x-text="m.text" style="white-space: pre-line"></p>
@@ -49,11 +55,6 @@
                     </div>
                 </div>
             </template>
-            <div class="sd-help-chips" :class="log.length ? 'is-row' : ''">
-                <template x-for="(it, i) in items" :key="i">
-                    <button type="button" x-show="i !== lastIndex" @click="ask(it.q, i)" x-text="it.q"></button>
-                </template>
-            </div>
         </div>
 
         <form class="sd-help-form" @submit.prevent="send()">
@@ -71,7 +72,7 @@
 <script>
     function helpBot(cfg) {
         return {
-            open: false, text: '', log: [], items: cfg.items, contacts: cfg.contacts, contactLabel: cfg.contactLabel, lastIndex: -1,
+            open: false, text: '', log: [], items: cfg.items, contacts: cfg.contacts, contactLabel: cfg.contactLabel,
             toggle() {
                 this.open = !this.open;
                 if (this.open) {
@@ -84,7 +85,6 @@
             ask(q, index) {
                 this.log.push({ me: true, text: q });
                 this.reply(this.items[index].a);
-                this.lastIndex = index;
             },
             send() {
                 var q = this.text.trim();
@@ -101,10 +101,8 @@
                 }
                 if (best >= 0) {
                     this.reply(this.items[best].a);
-                    this.lastIndex = best;
                 } else {
                     this.reply(cfg.notFound, this.contacts);
-                    this.lastIndex = -1;
                 }
             },
             reply(text, links) {

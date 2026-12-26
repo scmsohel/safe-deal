@@ -1329,11 +1329,12 @@
 }
 
 .sd-help-fab {
+    isolation: isolate;
     position: relative;
     display: grid;
     place-items: center;
-    width: 58px;
-    height: 58px;
+    width: 54px;
+    height: 54px;
     margin-left: auto;
     border: 0;
     border-radius: 50%;
@@ -1365,11 +1366,11 @@
 .sd-help-panel {
     position: absolute;
     right: 0;
-    bottom: 72px;
+    bottom: 66px;
     display: flex;
     flex-direction: column;
-    width: min(380px, calc(100vw - 32px));
-    height: min(560px, calc(100dvh - 120px));
+    width: min(320px, calc(100vw - 32px));
+    height: min(430px, calc(100dvh - 130px));
     overflow: hidden;
     border-radius: 20px;
     border: 1px solid var(--line);
@@ -1381,7 +1382,7 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 14px 16px;
+    padding: 10px 12px;
     color: var(--brand-fg);
     background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 65%, #000));
 }
@@ -1390,9 +1391,9 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
     background: rgba(255, 255, 255, 0.18);
 }
 
@@ -1401,14 +1402,15 @@
     flex-direction: column;
     flex: 1;
     min-width: 0;
-    gap: 2px;
+    gap: 1px;
+    font-size: 14px;
 }
 
 .sd-help-title span {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 12px;
+    font-size: 11px;
     opacity: 0.9;
 }
 
@@ -1441,19 +1443,19 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 10px;
+    gap: 8px;
     min-height: 0;
-    padding: 14px;
+    padding: 10px;
     overflow-y: auto;
     background: var(--brand-soft);
 }
 
 .sd-help-bubble {
     max-width: 88%;
-    padding: 10px 14px;
-    border-radius: 16px;
-    font-size: 14px;
-    line-height: 1.55;
+    padding: 8px 12px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.5;
     overflow-wrap: anywhere;
 }
 
@@ -1496,14 +1498,14 @@
 .sd-help-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 6px;
 }
 
 .sd-help-chips button {
-    padding: 7px 12px;
+    padding: 5px 10px;
     border-radius: 999px;
     border: 1px solid var(--brand);
-    font-size: 13px;
+    font-size: 12px;
     color: var(--brand);
     background: var(--surface);
     text-align: left;
@@ -1518,7 +1520,7 @@
 .sd-help-form {
     display: flex;
     gap: 8px;
-    padding: 10px 12px;
+    padding: 8px 10px;
     border-top: 1px solid var(--line);
     background: var(--surface);
 }
@@ -1526,10 +1528,10 @@
 .sd-help-form input {
     flex: 1;
     min-width: 0;
-    padding: 10px 14px;
+    padding: 8px 12px;
     border-radius: 999px;
     border: 1px solid var(--line);
-    font-size: 16px;
+    font-size: 14px;
     color: var(--fg);
     background: var(--surface);
 }
@@ -1538,8 +1540,8 @@
     display: grid;
     place-items: center;
     flex: none;
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
     border: 0;
     border-radius: 50%;
     color: var(--brand-fg);
@@ -1552,14 +1554,53 @@
     cursor: default;
 }
 
+/* On a phone the browser zooms into an input under 16px, so only there the typing box is bigger. The panel itself stays small. */
+@media (pointer: coarse) {
+    .sd-help-form input {
+        font-size: 16px;
+    }
+}
+
 @media (max-width: 480px) {
     .sd-help-panel {
-        height: min(520px, calc(100dvh - 110px));
+        width: min(300px, calc(100vw - 32px));
+        height: min(380px, 58dvh);
+    }
+}
+
+/* A soft glow that breathes around the button; a still glow when the visitor asks for less motion. */
+.sd-help-fab::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--brand) 55%, transparent) 0%, transparent 70%);
+    filter: blur(6px);
+    animation: sd-help-glow 2.6s ease-in-out infinite;
+    pointer-events: none;
+}
+
+@keyframes sd-help-glow {
+    0%,
+    100% {
+        opacity: 0.55;
+        transform: scale(0.95);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.18);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .sd-help-fab {
         transition: none;
+    }
+
+    .sd-help-fab::before {
+        animation: none;
+        opacity: 0.8;
     }
 }
