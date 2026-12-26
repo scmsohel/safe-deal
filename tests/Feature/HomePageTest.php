@@ -26,3 +26,10 @@ it('shows contact cards only for links the admin has set', function () {
 
     $this->withoutVite()->get('/')->assertSee('https://t.me/safedeal_test');
 });
+
+it('shows the explainer video without downloading it before play', function () {
+    $this->withoutVite()->get('/')
+        ->assertOk()
+        ->assertSee('videos/safe-deal-intro.mp4', false)
+        ->assertSee('preload="none"', false);
+});

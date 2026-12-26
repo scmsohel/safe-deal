@@ -25,6 +25,8 @@ return [
     'good' => ['The money waits in the middle, nobody takes it alone', 'The terms are written first and cannot change after both sides agree', 'Chat, deliveries and times are kept as proof'],
     'how_kicker' => 'How it works',
     'how_title' => 'A deal in four steps',
+    'video_label' => 'How Safe Deal works, video',
+    'video_note' => 'A short video of the whole process (in Bangla).',
     'how_hint' => 'From opening a deal to getting paid, see what happens at each step.',
     'step_word' => 'Step',
     'steps' => [

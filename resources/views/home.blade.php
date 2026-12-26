@@ -120,6 +120,16 @@
                 <h2 class="sd-h2">{{ __('home.how_title') }}</h2>
                 <p class="sd-lead">{{ __('home.how_hint') }}</p>
             </div>
+            {{-- Explainer video. Nothing downloads until the visitor presses play (preload="none"). --}}
+            @if (is_file(public_path('videos/safe-deal-intro.mp4')))
+                <figure class="sd-video" data-reveal>
+                    <video controls playsinline preload="none" aria-label="{{ __('home.video_label') }}"
+                           poster="{{ asset('videos/safe-deal-intro-poster.webp') }}?v={{ filemtime(public_path('videos/safe-deal-intro-poster.webp')) }}">
+                        <source src="{{ asset('videos/safe-deal-intro.mp4') }}?v={{ filemtime(public_path('videos/safe-deal-intro.mp4')) }}" type="video/mp4">
+                    </video>
+                    <figcaption class="sd-muted sd-small">{{ __('home.video_note') }}</figcaption>
+                </figure>
+            @endif
             @foreach ($fill(__('home.steps'), $vars) as $n => $step)
                 <div class="sd-show" data-reveal>
                     <x-home-image :name="'step-'.$stepImages[$n]" :label="__('home.img.'.$stepImages[$n])" size="1200 x 900" :ratio="$stepImages[$n] === 'pay' ? '3 / 2' : '4 / 3'" />

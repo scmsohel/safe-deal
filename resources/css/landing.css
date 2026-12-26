@@ -1549,6 +1549,26 @@
     font-size: 13px;
 }
 
+.sd-video {
+    max-width: 920px;
+    margin: 0 auto 48px;
+    text-align: center;
+}
+
+.sd-video video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+}
+
+.sd-video figcaption {
+    margin-top: 10px;
+}
+
 .sd-show {
     display: grid;
     gap: 24px;
