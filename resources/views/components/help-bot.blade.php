@@ -1,7 +1,7 @@
 @php
     /*
      * Help bot: a round button at the bottom right that opens a small chat with ready answers (no AI, no API key).
-     * The answers are in lang/*/help.php; times and fees come from the admin settings, never typed into the text.
+     * The answers are in the help language files; times and fees come from the admin settings, never typed into the text.
      * It is not shown on a deal page, where the deal chat uses the same corner.
      */
     $settings = app(\App\Services\Settings\SettingsService::class);
