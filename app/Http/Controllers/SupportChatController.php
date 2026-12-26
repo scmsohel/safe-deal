@@ -31,6 +31,7 @@ class SupportChatController extends Controller
         $token = (string) $request->header('X-Support-Token');
         $list = strlen($token) === 40 ? $support->messagesAfter($token, (int) $request->query('after', 0)) : null;
 
-        return response()->json(['known' => $list !== null, 'messages' => $list ?? []])->header('Cache-Control', 'no-store');
+        return response()->json(['known' => $list !== null, 'messages' => $list ?? [],
+            'idle' => $list !== null ? $support->idleSeconds($token) : 0])->header('Cache-Control', 'no-store');
     }
 }

@@ -22,7 +22,7 @@
         'k' => $i['keys'],
     ])->values()->all();
 @endphp
-<div class="sd-help" x-data="helpBot(@js(['items' => $items, 'notFound' => __('help.not_found'), 'send' => route('support.send'), 'poll' => route('support.poll'), 'liveStart' => __('help.live_start'), 'failed' => __('help.sending_failed'), 'agent' => __('help.agent'), 'status' => __('help.status'), 'liveStatus' => __('help.live_status'), 'ph' => __('help.placeholder'), 'livePh' => __('help.live_placeholder'), 'csrf' => csrf_token()]))" x-cloak @keydown.escape.window="open = false">
+<div class="sd-help" x-data="helpBot(@js(['items' => $items, 'notFound' => __('help.not_found'), 'send' => route('support.send'), 'poll' => route('support.poll'), 'liveStart' => __('help.live_start'), 'liveEnded' => __('help.live_ended'), 'idleMs' => \App\Services\Support\SupportChatService::IDLE_SECONDS * 1000, 'failed' => __('help.sending_failed'), 'agent' => __('help.agent'), 'status' => __('help.status'), 'liveStatus' => __('help.live_status'), 'ph' => __('help.placeholder'), 'livePh' => __('help.live_placeholder'), 'csrf' => csrf_token()]))" x-cloak @keydown.escape.window="open = false">
     <section class="sd-help-panel" x-show="open" x-transition.opacity.duration.150ms id="sd-help-panel" aria-label="{{ __('help.name') }}">
         <header class="sd-help-head">
             <span class="sd-help-avatar"><x-sd-icon name="spark" :size="22" /></span>
@@ -58,9 +58,8 @@
             <input type="text" x-model="text" maxlength="500" :placeholder="live ? cfg.livePh : cfg.ph" :aria-label="live ? cfg.livePh : cfg.ph" autocomplete="off" x-ref="box">
             <button type="submit" :disabled="!text.trim()" aria-label="{{ __('help.send') }}"><x-sd-icon name="send" :size="18" /></button>
         </form>
-        <div class="sd-help-foot">
-            <button type="button" x-show="!live" @click="goLive()">{{ __('help.live_link') }}</button>
-            <button type="button" x-show="live" @click="live = false">{{ __('help.live_back') }}</button>
+        <div class="sd-help-foot" x-show="!live">
+            <button type="button" @click="goLive()">{{ __('help.live_link') }}</button>
         </div>
     </section>
 
@@ -76,7 +75,7 @@
         function load() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
         function save(t) { try { localStorage.setItem(KEY, t); } catch (e) {} }
         return {
-            cfg: cfg, open: false, text: '', log: [], items: cfg.items, live: false, token: load(), after: 0, timer: null, busy: false, error: '', resumed: false,
+            cfg: cfg, open: false, text: '', log: [], items: cfg.items, live: false, token: load(), after: 0, timer: null, busy: false, error: '', resumed: false, last: 0, idle: 0, idleTimer: null,
             toggle() {
                 this.open = !this.open;
                 if (this.open) {
@@ -95,6 +94,8 @@
             send() {
                 var q = this.text.trim();
                 if (!q || this.busy) { return; }
+                // A sleeping phone can delay the timer, so look at the clock too.
+                if (this.live && Date.now() - this.last >= cfg.idleMs) { this.endLive(); }
                 if (this.live) { return this.sendLive(q); }
                 this.text = '';
                 this.log.push({ me: true, text: q });
@@ -123,10 +124,27 @@
                     this.live = true;
                     this.log.push({ me: false, text: cfg.liveStart, agent: true });
                     this.down();
+                    this.touch(0);
                 }
                 var self = this;
                 this.$nextTick(function () { var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches; if (fine) { self.$refs.box.focus(); } });
                 this.schedule();
+            },
+            // The live chat closes by itself after a quiet time. "ago" is how long it has been quiet already (ms).
+            touch(ago) {
+                var self = this;
+                this.last = Date.now() - ago;
+                clearTimeout(this.idleTimer);
+                this.idleTimer = setTimeout(function () { self.endLive(); }, Math.max(0, cfg.idleMs - ago));
+            },
+            endLive() {
+                clearTimeout(this.idleTimer);
+                if (!this.live) { return; }
+                this.live = false;
+                this.reply(cfg.liveEnded);
+                // The footer comes back and makes the list shorter: scroll again after that.
+                var self = this;
+                setTimeout(function () { self.down(); }, 60);
             },
             sendLive(q) {
                 var self = this;
@@ -143,6 +161,8 @@
                       self.after = Math.max(self.after, res.j.id);
                       self.log.push({ me: true, text: q });
                       self.down();
+                      self.live = true;
+                      self.touch(0);
                       self.schedule();
                   })
                   .catch(function () { self.error = cfg.failed; })
@@ -153,7 +173,9 @@
                 if (this.resumed || !this.token) { return; }
                 this.resumed = true;
                 var self = this;
-                this.fetchNew(true).then(function (n) { if (n > 0) { self.live = true; } });
+                this.fetchNew(true).then(function (n) {
+                    if (n > 0 && self.idle * 1000 < cfg.idleMs) { self.live = true; self.touch(self.idle * 1000); }
+                });
             },
             fetchNew(all) {
                 var self = this;
@@ -163,7 +185,8 @@
                     .then(function (j) {
                         if (!j) { return 0; }
                         if (!j.known) { self.token = ''; save(''); return 0; }
-                        var added = 0;
+                        self.idle = j.idle || 0;
+                        var added = 0, answered = false;
                         j.messages.forEach(function (m) {
                             if (m.id <= self.after) { return; }
                             self.after = m.id;
@@ -171,7 +194,10 @@
                             if (m.from === 'visitor' && !all) { return; }
                             self.log.push({ me: m.from === 'visitor', text: m.body, agent: m.from === 'agent' });
                             added++;
+                            if (m.from === 'agent') { answered = true; }
                         });
+                        // A new answer from the admin keeps (or re-opens) the live chat, so the visitor can reply.
+                        if (answered && !all) { self.live = true; self.touch(0); }
                         if (added) { self.down(); }
                         return added;
                     })

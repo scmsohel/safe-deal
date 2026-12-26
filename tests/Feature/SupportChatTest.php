@@ -103,3 +103,14 @@ it('does not add a "how to reply" line to the live chat alert', function () {
     $text = collect(Http::recorded())->map(fn ($p) => $p[0]->data()['text'] ?? '')->implode("\n");
     expect($text)->not->toContain('Reply দিলে');
 });
+
+it('tells the browser how long a chat has been quiet, so it can close the live chat', function () {
+    liveBot();
+    Http::fake(['*' => Http::response(['ok' => true, 'result' => ['message_id' => 1]])]);
+    $token = $this->postJson(route('support.send'), ['body' => 'hello'])->assertOk()->json('token');
+
+    $this->travel(6)->minutes();
+    $idle = $this->getJson(route('support.poll'), ['X-Support-Token' => $token])->assertOk()->json('idle');
+
+    expect($idle)->toBeGreaterThanOrEqual(App\Services\Support\SupportChatService::IDLE_SECONDS);
+});

@@ -39,7 +39,7 @@ return [
     'live_status' => 'Live chat · writing to the admin',
     'live_start' => 'You are connected to a live agent ✅ Now write your message. The admin will answer here, so keep this page open.',
     'live_placeholder' => 'Write to the admin...',
-    'live_back' => 'Back to common questions',
+    'live_ended' => 'The live chat closed after 5 quiet minutes. Type your question; you can connect to a live agent again if needed.',
     'agent' => 'Admin',
     'sending_failed' => 'Could not send. Please try again.',
     'errors' => [

@@ -22,6 +22,9 @@ class SupportChatService
 
     public const MAX_MESSAGES = 200;
 
+    /** The site closes a live chat after this long without a message from either side. */
+    public const IDLE_SECONDS = 300;
+
     /**
      * A visitor writes. Starts a new chat when there is no (valid) token yet.
      *
@@ -78,6 +81,14 @@ class SupportChatService
 
             return $m;
         });
+    }
+
+    /** How long nobody has written in this chat. */
+    public function idleSeconds(string $token): int
+    {
+        $last = SupportChat::where('token', $token)->first()?->last_message_at;
+
+        return $last ? (int) abs(now()->diffInSeconds($last)) : 0;
     }
 
     /** The messages of a chat after a given id (0 = all), oldest first. Null when the token is not known. */

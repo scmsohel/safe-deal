@@ -38,10 +38,10 @@ class TickerService
         }
         $stats = $this->stats();
         if ((int) $this->settings->get('ticker_show_total') === 1 && $stats['total_count'] > 0) {
-            $lines[] = __('ticker.total', ['count' => number_format($stats['total_count']), 'amount' => number_format($stats['total_amount'])]);
+            $lines[] = __('ticker.total', ['count' => number_format($stats['total_count']), 'amount' => number_format($stats['total_amount'])], $locale);
         }
         if ((int) $this->settings->get('ticker_show_today') === 1 && $stats['today_count'] > 0) {
-            $lines[] = __('ticker.today', ['count' => number_format($stats['today_count']), 'amount' => number_format($stats['today_amount'])]);
+            $lines[] = __('ticker.today', ['count' => number_format($stats['today_count']), 'amount' => number_format($stats['today_amount'])], $locale);
         }
 
         return $lines;
