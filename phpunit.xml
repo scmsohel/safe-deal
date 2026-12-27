@@ -23,6 +23,8 @@
         <env name="APP_MAINTENANCE_DRIVER" value="cache"/>
         <env name="APP_MAINTENANCE_STORE" value="array"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
+        <!-- Own folder for compiled pages: on the server the live site's files belong to the web user, and tests may not touch them. -->
+        <env name="VIEW_COMPILED_PATH" value="storage/framework/testing/views"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="sqlite"/>
