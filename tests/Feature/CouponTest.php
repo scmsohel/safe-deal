@@ -10,12 +10,12 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
-function feeOn(): void
+function couponFeeOn(): void
 {
     app(SettingsService::class)->update(['fee_percent' => 10, 'fee_minimum' => 0]);
 }
 
-function pct(array $over = []): Coupon
+function couponPct(array $over = []): Coupon
 {
     return Coupon::create($over + [
         'code' => 'WELCOME', 'kind' => 'percent', 'per_user_max' => 1,
@@ -23,7 +23,7 @@ function pct(array $over = []): Coupon
     ]);
 }
 
-function openDeal(int $amount = 1000, ?App\Models\User $creator = null): array
+function couponDeal(int $amount = 1000, ?App\Models\User $creator = null): array
 {
     $creator ??= person();
     $deal = svc()->create($creator, 'buyer', ['title' => 'Logo design', 'category' => 'design', 'description' => 'A logo', 'terms' => 'Two drafts', 'amount' => $amount, 'fee_payer' => 'buyer']);
@@ -33,7 +33,7 @@ function openDeal(int $amount = 1000, ?App\Models\User $creator = null): array
 
 it('picks the row of the table by the deal amount', function () {
     $c = app(CouponService::class);
-    $tiers = pct()->tiers;
+    $tiers = couponPct()->tiers;
 
     expect($c->discountFor('percent', $tiers, 300, 30))->toBe(3)         // 10% of 30
         ->and($c->discountFor('percent', $tiers, 1000, 100))->toBe(20)   // 20% of 100
@@ -43,8 +43,8 @@ it('picks the row of the table by the deal amount', function () {
 });
 
 it('takes a percent off the fee when the code is typed while making the deal, and the price stays', function () {
-    feeOn();
-    pct();
+    couponFeeOn();
+    couponPct();
     $creator = person();
     $deal = svc()->create($creator, 'buyer', ['title' => 'Logo design', 'category' => 'design', 'description' => 'A logo', 'terms' => 'Two drafts', 'amount' => 1000, 'fee_payer' => 'buyer', 'coupon' => ' welcome ']);
 
@@ -54,8 +54,8 @@ it('takes a percent off the fee when the code is typed while making the deal, an
 });
 
 it('lets the seller own the discount when the seller pays the fee', function () {
-    feeOn();
-    pct();
+    couponFeeOn();
+    couponPct();
     $seller = person();
     $deal = svc()->create($seller, 'seller', ['title' => 'Logo design', 'category' => 'design', 'description' => 'A logo', 'terms' => 'Two drafts', 'amount' => 1000, 'fee_payer' => 'seller', 'coupon' => 'WELCOME']);
 
@@ -63,8 +63,8 @@ it('lets the seller own the discount when the seller pays the fee', function () 
 });
 
 it('lets the buyer add the coupon at the payment step, even when the seller made the deal', function () {
-    feeOn();
-    pct();
+    couponFeeOn();
+    couponPct();
     [$deal, , $buyer] = (function () {
         $seller = person();
         $d = svc()->create($seller, 'seller', ['title' => 'Logo design', 'category' => 'design', 'description' => 'A logo', 'terms' => 'Two drafts', 'amount' => 1000, 'fee_payer' => 'split']);
@@ -79,33 +79,33 @@ it('lets the buyer add the coupon at the payment step, even when the seller made
 });
 
 it('refuses a coupon after the money is sent, from a stranger, and when there is no fee', function () {
-    feeOn();
-    pct();
+    couponFeeOn();
+    couponPct();
     [$verify, $buyer] = dealIn(DealState::Verify);
     expect(fn () => svc()->applyCoupon($verify, $buyer, 'WELCOME'))->toThrow(DealException::class);
 
-    [$deal] = openDeal();
+    [$deal] = couponDeal();
     expect(fn () => svc()->applyCoupon($deal, person(), 'WELCOME'))->toThrow(DealException::class);
 
     app(SettingsService::class)->update(['fee_percent' => 0, 'fee_minimum' => 0]);
-    [$free, $c] = openDeal();
+    [$free, $c] = couponDeal();
     expect(fn () => svc()->applyCoupon($free, $c, 'WELCOME'))->toThrow(DealException::class);
 });
 
 it('respects the end date, the switch, the total limit and the limit per person', function () {
-    feeOn();
-    pct(['code' => 'OLD', 'ends_at' => now()->subMinute()]);
-    pct(['code' => 'OFF', 'active' => false]);
-    pct(['code' => 'ONCE', 'max_uses' => 1, 'per_user_max' => 5]);
-    pct(['code' => 'ME', 'per_user_max' => 1]);
+    couponFeeOn();
+    couponPct(['code' => 'OLD', 'ends_at' => now()->subMinute()]);
+    couponPct(['code' => 'OFF', 'active' => false]);
+    couponPct(['code' => 'ONCE', 'max_uses' => 1, 'per_user_max' => 5]);
+    couponPct(['code' => 'ME', 'per_user_max' => 1]);
 
-    [$d1, $u1] = openDeal();
+    [$d1, $u1] = couponDeal();
     foreach (['OLD', 'OFF', 'NOPE'] as $bad) {
         expect(fn () => svc()->applyCoupon($d1, $u1, $bad))->toThrow(DealException::class);
     }
     svc()->applyCoupon($d1, $u1, 'ONCE');
 
-    [$d2, $u2] = openDeal();
+    [$d2, $u2] = couponDeal();
     expect(fn () => svc()->applyCoupon($d2, $u2, 'ONCE'))->toThrow(DealException::class);   // total limit
 
     svc()->applyCoupon($d2, $u2, 'ME');
@@ -114,9 +114,9 @@ it('respects the end date, the switch, the total limit and the limit per person'
 });
 
 it('works the discount out again when the creator changes the amount, and gives the use back when the deal is cancelled', function () {
-    feeOn();
-    $coupon = pct();
-    [$deal, $creator] = openDeal(1000);
+    couponFeeOn();
+    $coupon = couponPct();
+    [$deal, $creator] = couponDeal(1000);
     svc()->applyCoupon($deal, $creator, 'WELCOME');
     expect($deal->fresh()->fee_discount)->toBe(20);
 
