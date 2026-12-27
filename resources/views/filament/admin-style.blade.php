@@ -39,14 +39,14 @@
     .fi-section.fi-section-not-contained { border-top: 0; }
     .fi-section.fi-section-not-contained > .fi-section-header { background: none; }
 
-    /* Settings pages: every field sits in its own box, both boxes of a row the same height. */
+    /* Settings, create and edit pages: every field sits in its own box, both boxes of a row the same height. */
     .sd-settings { display: flex; flex-direction: column; gap: 1.5rem; }
     .sd-settings > .fi-btn { align-self: flex-start; min-width: 10rem; }
-    .sd-settings .fi-fo-field { height: 100%; align-content: space-between; padding: .9rem 1rem 1rem; border: 1px solid rgba(16, 185, 129, .28); border-radius: 14px; background: rgba(16, 185, 129, .06); }
-    .sd-settings .fi-fo-field:focus-within { border-color: #10b981; background: rgba(16, 185, 129, .11); }
-    .sd-settings .fi-fo-field:has(.fi-fo-field) { padding: 0; border: 0; background: none; } /* a list of rows: only the fields inside get boxes */
-    .sd-settings .fi-input-wrp { background-color: #fff; }
-    .dark .sd-settings .fi-input-wrp { background-color: rgba(255, 255, 255, .06); }
+    :is(.sd-settings, .fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-fo-field { height: 100%; align-content: start; padding: .9rem 1rem 1rem; border: 1px solid rgba(16, 185, 129, .28); border-radius: 14px; background: rgba(16, 185, 129, .06); }
+    :is(.sd-settings, .fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-fo-field:focus-within { border-color: #10b981; background: rgba(16, 185, 129, .11); }
+    :is(.sd-settings, .fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-fo-field:has(.fi-fo-field) { padding: 0; border: 0; background: none; } /* a list of rows: only the fields inside get boxes */
+    :is(.sd-settings, .fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-input-wrp { background-color: #fff; }
+    .dark :is(.sd-settings, .fi-resource-create-record-page, .fi-resource-edit-record-page) .fi-input-wrp { background-color: rgba(255, 255, 255, .06); }
 
     /* Tables: thin lines between the columns. */
     .fi-ta-table > thead > tr > .fi-ta-header-cell:not(:last-child),
