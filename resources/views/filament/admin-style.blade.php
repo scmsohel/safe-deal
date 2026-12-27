@@ -34,4 +34,17 @@
     .fi-section:nth-of-type(3n) > .fi-section-header { background: linear-gradient(90deg, rgba(139, 92, 246, .16), rgba(244, 63, 94, .07)); }
     .fi-ta-table > thead > tr { background: rgba(16, 185, 129, .14); }
     .fi-ta-row:nth-child(even) { background: rgba(59, 130, 246, .05); }
+
+    /* Settings pages: every field sits in its own box, both boxes of a row the same height. */
+    .sd-settings { display: flex; flex-direction: column; gap: 1.5rem; }
+    .sd-settings > .fi-btn { align-self: flex-start; min-width: 10rem; }
+    .sd-settings .fi-fo-field { height: 100%; align-content: space-between; padding: .9rem 1rem 1rem; border: 1px solid rgba(16, 185, 129, .28); border-radius: 14px; background: rgba(16, 185, 129, .06); }
+    .sd-settings .fi-fo-field:focus-within { border-color: #10b981; background: rgba(16, 185, 129, .11); }
+    .sd-settings .fi-fo-field:has(.fi-fo-field) { padding: 0; border: 0; background: none; } /* a list of rows: only the fields inside get boxes */
+    .sd-settings .fi-input-wrp { background-color: #fff; }
+    .dark .sd-settings .fi-input-wrp { background-color: rgba(255, 255, 255, .06); }
+
+    /* Tables: thin lines between the columns. */
+    .fi-ta-table > thead > tr > .fi-ta-header-cell:not(:last-child),
+    .fi-ta-table > tbody > .fi-ta-row > .fi-ta-cell:not(:last-child) { border-inline-end: 1px solid rgba(16, 185, 129, .2); }
 </style>
