@@ -67,7 +67,28 @@ class CouponService
         if ($deal->coupon_id) {
             throw new DealException('coupon_already');
         }
-        $coupon = Coupon::where('code', $this->normalize($code))->lockForUpdate()->first();
+        $gross = (int) ($deal->fee_gross ?? $deal->fee_amount);
+        [$coupon, $discount] = $this->quote($user, $code, (int) $deal->amount, $gross, lock: true);
+
+        CouponRedemption::create(['coupon_id' => $coupon->id, 'deal_id' => $deal->id, 'user_id' => $user->id, 'discount' => $discount]);
+        $deal->update([
+            'coupon_id' => $coupon->id, 'coupon_code' => $coupon->code,
+            'fee_gross' => $gross, 'fee_discount' => $discount, 'fee_amount' => $gross - $discount,
+        ]);
+
+        return $discount;
+    }
+
+    /**
+     * Would this code work for this person, amount and fee? The one place with the rules, used to apply a code and to preview it.
+     *
+     * @return array{0: Coupon, 1: int} the coupon and the taka it takes off the fee
+     *
+     * @throws DealException
+     */
+    public function quote(User $user, string $code, int $amount, int $gross, bool $lock = false): array
+    {
+        $coupon = Coupon::where('code', $this->normalize($code))->when($lock, fn ($q) => $q->lockForUpdate())->first();
         if (! $coupon || ! $coupon->active) {
             throw new DealException('coupon_invalid');
         }
@@ -77,11 +98,10 @@ class CouponService
         if (! $this->mayUse($coupon, $user)) {
             throw new DealException('coupon_audience');
         }
-        $gross = (int) ($deal->fee_gross ?? $deal->fee_amount);
         if ($gross <= 0) {
             throw new DealException('coupon_no_fee');
         }
-        $discount = $this->discountFor($coupon->kind, $coupon->tiers ?? [], (int) $deal->amount, $gross);
+        $discount = $this->discountFor($coupon->kind, $coupon->tiers ?? [], $amount, $gross);
         if ($discount === null || $discount <= 0) {
             throw new DealException('coupon_amount');
         }
@@ -93,13 +113,7 @@ class CouponService
             throw new DealException('coupon_user_limit');
         }
 
-        CouponRedemption::create(['coupon_id' => $coupon->id, 'deal_id' => $deal->id, 'user_id' => $user->id, 'discount' => $discount]);
-        $deal->update([
-            'coupon_id' => $coupon->id, 'coupon_code' => $coupon->code,
-            'fee_gross' => $gross, 'fee_discount' => $discount, 'fee_amount' => $gross - $discount,
-        ]);
-
-        return $discount;
+        return [$coupon, $discount];
     }
 
     /** The creator changed the amount while the deal was still an invitation: work the discount out again on the new fee. */

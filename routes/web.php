@@ -96,6 +96,17 @@ Route::middleware('auth')->group(function () {
 
         // Deals. {deal:code} is the random code in the invitation link, never the numeric id.
         Route::get('/deals', [DealController::class, 'index'])->name('deals.index');
+        // Preview only, for the new deal form: what would this code take off? Nothing is used up.
+        Route::get('/coupon-check', function (\Illuminate\Http\Request $request, \App\Services\Deals\CouponService $coupons, \App\Services\Settings\SettingsService $settings) {
+            $amount = max(0, min((int) $request->query('amount'), 100_000_000));
+            try {
+                [, $off] = $coupons->quote($request->user(), substr((string) $request->query('code'), 0, 40), $amount, $settings->feeFor($amount));
+            } catch (\App\Exceptions\DealException $e) {
+                return response()->json(['off' => 0, 'error' => $e->userMessage()]);
+            }
+
+            return response()->json(['off' => $off, 'error' => null]);
+        })->middleware('throttle:30,1')->name('coupon.check');
         Route::get('/users/search', [DealController::class, 'searchUsers'])->middleware('throttle:60,1')->name('users.search');
         Route::get('/deals/pulse', [DealController::class, 'indexPulse'])->middleware('throttle:60,1')->name('deals.pulse');
         Route::get('/deals/new', [DealController::class, 'create'])->name('deals.create');

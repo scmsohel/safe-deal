@@ -17,10 +17,33 @@
                 return {
                     amount: cfg.amount,
                     payer: cfg.payer,
+                    code: cfg.code, off: 0, couponError: '', timer: null,
+                    init() {
+                        var self = this;
+                        this.$watch('code', function () { self.checkCoupon(); });
+                        this.$watch('amount', function () { self.checkCoupon(); });
+                        this.checkCoupon();
+                    },
+                    checkCoupon() {
+                        var self = this, code = String(this.code || '').trim(), amount = this.a;
+                        clearTimeout(this.timer);
+                        this.off = 0; this.couponError = '';
+                        if (!cfg.checkUrl || !code || amount <= 0) { return; }
+                        this.timer = setTimeout(function () {
+                            fetch(cfg.checkUrl + '?code=' + encodeURIComponent(code) + '&amount=' + amount, { headers: { Accept: 'application/json' }, credentials: 'same-origin', cache: 'no-store' })
+                                .then(function (r) { return r.ok ? r.json() : null; })
+                                .then(function (j) {
+                                    // A late answer for an older code or amount is dropped.
+                                    if (j && code === String(self.code).trim() && amount === self.a) { self.off = j.off; self.couponError = j.error || ''; }
+                                })
+                                .catch(function () {});
+                        }, 400);
+                    },
+                    get net() { return Math.max(this.fee - this.off, 0); },
                     get a() { return parseInt(String(this.amount).replace(/[\s,]/g, '').replace(/[০-৯]/g, function (d) { return '০১২৩৪৫৬৭৮৯'.indexOf(d); }), 10) || 0; },
                     get valid() { return this.a > 0; },
                     get fee() { return Math.max(Math.floor((this.a * cfg.bp + 5000) / 10000), cfg.min); },
-                    get buyerShare() { return this.payer === 'buyer' ? this.fee : (this.payer === 'split' ? Math.floor((this.fee + 1) / 2) : 0); },
+                    get buyerShare() { return this.payer === 'buyer' ? this.net : (this.payer === 'split' ? Math.floor((this.net + 1) / 2) : 0); },
                     get feeLabel() { return (cfg.min > 0 && this.fee === cfg.min && Math.floor((this.a * cfg.bp + 5000) / 10000) < cfg.min) ? cfg.feeMinText : cfg.feeText; },
                     get payerLabel() { return cfg.who[this.payer]; },
                     fmt(n) { return n.toLocaleString('en-US'); }
@@ -32,7 +55,7 @@
             @csrf
             @if ($editing) @method('PUT') @endif
 
-            <div class="ui-create" x-data="feeCalc(@js(['amount' => (string) old('amount', $deal?->amount), 'payer' => old('fee_payer', $deal?->fee_payer ?? 'split'), 'bp' => $feeBp, 'min' => $feeMin, 'feeText' => __('room.calc_fee_pct', ['pct' => $feePct]), 'feeMinText' => __('room.calc_fee_min', ['min' => $feeMin]), 'who' => ['buyer' => __('room.calc_paid_buyer'), 'seller' => __('room.calc_paid_seller'), 'split' => __('room.calc_paid_split')]]))">
+            <div class="ui-create" x-data="feeCalc(@js(['amount' => (string) old('amount', $deal?->amount), 'payer' => old('fee_payer', $deal?->fee_payer ?? 'split'), 'code' => (string) old('coupon'), 'checkUrl' => $editing ? null : route('coupon.check'), 'bp' => $feeBp, 'min' => $feeMin, 'feeText' => __('room.calc_fee_pct', ['pct' => $feePct]), 'feeMinText' => __('room.calc_fee_min', ['min' => $feeMin]), 'who' => ['buyer' => __('room.calc_paid_buyer'), 'seller' => __('room.calc_paid_seller'), 'split' => __('room.calc_paid_split')]]))">
             <div class="ui-main">
             @unless ($editing)
                 <div class="sd-panel ui-card">
@@ -176,8 +199,10 @@
             @unless ($editing)
                 <div>
                     <label for="coupon" class="ui-lbl">{{ __('room.coupon') }}</label>
-                    <input id="coupon" name="coupon" type="text" maxlength="40" value="{{ old('coupon') }}" autocomplete="off" autocapitalize="characters" class="{{ $field }}" placeholder="{{ __('room.coupon_ph') }}">
+                    <input id="coupon" name="coupon" type="text" maxlength="40" x-model="code" value="{{ old('coupon') }}" autocomplete="off" autocapitalize="characters" class="{{ $field }}" placeholder="{{ __('room.coupon_ph') }}">
                     <p class="ui-hint">{{ __('room.coupon_help') }}</p>
+                    <p x-show="off > 0" x-cloak role="status" class="mt-1 text-sm font-semibold text-brand">✓ {{ __('room.coupon_ok') }} <span x-text="'-৳' + fmt(off)"></span></p>
+                    <p x-show="couponError" x-cloak role="alert" class="mt-1 text-sm font-semibold" style="color: #dc2626" x-text="couponError"></p>
                 </div>
             @endunless
 
@@ -206,11 +231,12 @@
                         <dt class="text-muted"><span x-text="feeLabel"></span> <span class="text-fg">· <span x-text="payerLabel"></span></span></dt>
                         <dd class="font-semibold" x-text="'৳' + fmt(fee)"></dd>
                     </div>
+                    <div class="flex justify-between gap-3 text-brand" x-show="off > 0"><dt>{{ __('room.coupon_off') }}</dt><dd class="font-semibold" x-text="'-৳' + fmt(off)"></dd></div>
                     <div class="flex justify-between gap-3" x-show="fee === 0"><dt class="text-muted">{{ __('room.calc_fee_free') }}</dt><dd class="font-semibold">৳0</dd></div>
                     <div class="flex justify-between gap-3 pl-3" x-show="fee > 0 && payer === 'split'"><dt class="text-muted">{{ __('room.calc_buyer_share') }}</dt><dd x-text="'৳' + fmt(buyerShare)"></dd></div>
-                    <div class="flex justify-between gap-3 pl-3" x-show="fee > 0 && payer === 'split'"><dt class="text-muted">{{ __('room.calc_seller_share') }}</dt><dd x-text="'৳' + fmt(fee - buyerShare)"></dd></div>
+                    <div class="flex justify-between gap-3 pl-3" x-show="fee > 0 && payer === 'split'"><dt class="text-muted">{{ __('room.calc_seller_share') }}</dt><dd x-text="'৳' + fmt(net - buyerShare)"></dd></div>
                     <div class="flex justify-between gap-3 border-t border-line pt-2"><dt class="font-semibold">{{ __('room.buyer_pays') }}</dt><dd class="font-bold text-brand" x-text="'৳' + fmt(a + buyerShare)"></dd></div>
-                    <div class="flex justify-between gap-3"><dt class="font-semibold">{{ __('room.seller_gets_calc') }}</dt><dd class="font-bold text-brand" x-text="'৳' + fmt(a - (fee - buyerShare))"></dd></div>
+                    <div class="flex justify-between gap-3"><dt class="font-semibold">{{ __('room.seller_gets_calc') }}</dt><dd class="font-bold text-brand" x-text="'৳' + fmt(a - (net - buyerShare))"></dd></div>
                 </dl>
             </div>
                     </div>

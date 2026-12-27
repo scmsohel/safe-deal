@@ -288,6 +288,8 @@ return [
     'service_send' => "Send review",
     'service_mine' => "Your rating of Safe Deal",
     'coupon' => "Coupon code (if you have one)",
+    'coupon_off' => 'Coupon discount',
+    'coupon_ok' => 'Coupon works, you save',
     'coupon_ph' => "For example WELCOME10",
     'coupon_help' => "Takes something off the fee. The price of the deal does not change.",
     'coupon_help_pay' => "Takes something off the fee. You can add it until the money is sent.",
