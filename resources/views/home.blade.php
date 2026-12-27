@@ -234,26 +234,54 @@
     </section>
 
     {{-- 10. Recent deals and reviews: finished deals and visible reviews only, names half hidden --}}
-    @if (count($recentDeals) > 0 || count($reviews) > 0)
-    <section class="sd-sec">
+    @if (count($recentDeals) > 0 || count($reviews) > 0 || $siteReviews['count'] > 0)
+    @php
+        $icons = ['design' => 'pen', 'software' => 'code', 'service' => 'tool', 'gadget' => 'phone', 'other' => 'box'];
+        $took = fn (int $m) => $m < 60
+            ? __('home.took_min', ['n' => $m])
+            : ($m < 2880 ? __('home.took_hour', ['n' => (int) round($m / 60)]) : __('home.took_day', ['n' => (int) round($m / 1440)]));
+    @endphp
+    <section class="sd-sec" id="reviews">
         <div class="sd-wrap">
             <div class="sd-head" data-reveal>
                 <span class="sd-kicker">{{ __('home.recent_kicker') }}</span>
                 <h2 class="sd-h2">{{ __('home.recent_title') }}</h2>
                 <p class="sd-lead">{{ __('home.recent_text') }}</p>
             </div>
+
+            <div class="sd-totals" data-reveal>
+                <div class="sd-total is-green">
+                    <span class="sd-total-ico"><x-sd-icon name="handshake" :size="22" /></span>
+                    <span><b>{{ number_format($totals['deals']) }}</b><small>{{ __('home.total_deals') }}</small></span>
+                </div>
+                <div class="sd-total is-blue">
+                    <span class="sd-total-ico"><x-sd-icon name="shield" :size="22" /></span>
+                    <span><b>৳{{ number_format($totals['amount']) }}</b><small>{{ __('home.total_amount') }}</small></span>
+                </div>
+                <div class="sd-total is-amber">
+                    <span class="sd-total-ico"><x-sd-icon name="users" :size="22" /></span>
+                    <span><b>{{ $totals['ratings'] ? number_format($totals['rating'], 1).' ★' : '—' }}</b><small>{{ __('home.total_rating', ['n' => $totals['ratings']]) }}</small></span>
+                </div>
+                <div class="sd-total is-violet">
+                    <span class="sd-total-ico"><x-sd-icon name="star" :size="22" /></span>
+                    <span><b>{{ $siteReviews['count'] ? number_format($siteReviews['average'], 1).' ★' : '—' }}</b><small>{{ __('home.total_site', ['n' => $siteReviews['count']]) }}</small></span>
+                </div>
+            </div>
+
             <div class="sd-two-top" data-reveal>
                 <div class="sd-card">
-                    <h3 class="sd-h3">{{ __('home.recent_deals') }}</h3>
+                    <h3 class="sd-h3 sd-cardhead"><x-sd-icon name="handshake" /> {{ __('home.recent_deals') }}</h3>
                     @forelse ($recentDeals as $deal)
-                        <div class="sd-item">
-                            <span>
+                        <div class="sd-rdeal">
+                            <span class="sd-rdeal-ico is-{{ $deal['category'] }}"><x-sd-icon :name="$icons[$deal['category']] ?? 'box'" :size="22" /></span>
+                            <span class="sd-rdeal-main">
                                 <b>{{ __('deal.categories.'.$deal['category']) }}</b>
-                                <small>{{ $deal['seller'] }} → {{ $deal['buyer'] }} · {{ $deal['date'] }}</small>
+                                <small><em>{{ __('home.seller') }}</em> {{ $deal['seller'] }} → <em>{{ __('home.buyer') }}</em> {{ $deal['buyer'] }}</small>
+                                <small><x-sd-icon name="clock" :size="13" /> {{ $deal['date'] }} · {{ $took($deal['minutes']) }}</small>
                             </span>
-                            <span style="text-align: right;">
-                                <span class="sd-amount">৳{{ number_format($deal['amount']) }}</span><br>
-                                <span class="sd-chip">{{ __('home.recent_done') }}</span>
+                            <span class="sd-rdeal-side">
+                                <span class="sd-rdeal-amount">৳{{ number_format($deal['amount']) }}</span>
+                                <span class="sd-chip sd-chip-ok"><x-sd-icon name="check" :size="13" /> {{ __('home.recent_done') }}</span>
                             </span>
                         </div>
                     @empty
@@ -261,17 +289,60 @@
                     @endforelse
                 </div>
                 <div class="sd-card">
-                    <h3 class="sd-h3">{{ __('home.recent_reviews') }}</h3>
+                    <h3 class="sd-h3 sd-cardhead"><x-sd-icon name="chat" /> {{ __('home.recent_reviews') }}</h3>
                     @forelse ($reviews as $review)
-                        <div class="sd-item">
-                            <span>
-                                <x-stars :value="$review['stars']" /><br>
-                                {{ $review['comment'] }}
-                                <small>{{ $review['who'] }} · {{ __('home.recent_verified') }}</small>
-                            </span>
+                        <div class="sd-rev">
+                            <div class="sd-rev-top">
+                                <span class="sd-avatar">{{ mb_strtoupper(mb_substr($review['who'], 0, 1)) }}</span>
+                                <span class="sd-rev-who">
+                                    <b>{{ $review['who'] }}</b>
+                                    <small>{{ __('home.'.$review['role']) }} · {{ $review['date'] }}</small>
+                                </span>
+                                <span class="sd-score"><x-stars :value="$review['stars']" /> <b>{{ number_format($review['stars'], 1) }}</b></span>
+                            </div>
+                            <p class="sd-quote">“{{ $review['comment'] }}”</p>
+                            <span class="sd-rev-deal"><x-sd-icon name="check" :size="13" /> {{ __('home.recent_verified') }} · {{ __('deal.categories.'.$review['category']) }} · ৳{{ number_format($review['amount']) }}</span>
                         </div>
                     @empty
                         <p class="sd-empty">{{ __('home.empty_reviews') }}</p>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="sd-site" data-reveal>
+                <div class="sd-site-score">
+                    <h3 class="sd-h3">{{ __('home.site_title') }}</h3>
+                    @if ($siteReviews['count'])
+                        <p class="sd-site-big">{{ number_format($siteReviews['average'], 1) }}<span>/5</span></p>
+                        <x-stars :value="$siteReviews['average']" class="sd-site-stars" />
+                        <p class="sd-muted sd-small">{{ __('home.site_count', ['n' => $siteReviews['count']]) }}</p>
+                        <div class="sd-rbars">
+                            @foreach ($siteReviews['bars'] as $star => $n)
+                                <div class="sd-rbar">
+                                    <span>{{ $star }} ★</span>
+                                    <i><i style="width: {{ round($n * 100 / $siteReviews['count']) }}%"></i></i>
+                                    <span>{{ $n }}</span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="sd-site-big">—</p>
+                        <p class="sd-muted sd-small">{{ __('home.site_none') }}</p>
+                    @endif
+                    <p class="sd-site-how">{{ __('home.site_how') }}</p>
+                </div>
+                <div class="sd-site-list">
+                    @forelse ($siteReviews['items'] as $review)
+                        <div class="sd-site-item">
+                            <x-stars :value="$review['stars']" />
+                            <p>“{{ $review['comment'] }}”</p>
+                            <div class="sd-rev-top">
+                                <span class="sd-avatar">{{ mb_strtoupper(mb_substr($review['who'], 0, 1)) }}</span>
+                                <span class="sd-rev-who"><b>{{ $review['who'] }}</b><small>{{ $review['date'] }}</small></span>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="sd-empty">{{ __('home.site_empty') }}</p>
                     @endforelse
                 </div>
             </div>

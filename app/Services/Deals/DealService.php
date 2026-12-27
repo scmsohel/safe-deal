@@ -505,7 +505,7 @@ class DealService
                 if (mb_strlen($comment) > 500) {
                     throw new DealException('too_long');
                 }
-                \App\Models\ServiceReview::create(['deal_id' => $d->id, 'user_id' => $user->id, 'stars' => $stars, 'comment' => $comment ?: null]);
+                \App\Models\ServiceReview::create(['deal_id' => $d->id, 'user_id' => $user->id, 'stars' => $stars, 'comment' => $comment ?: null, 'is_public' => true]);
                 $this->log($d, $user, 'rated_service', $d->state, $d->state, (string) $stars);
                 app(\App\Services\Telegram\AdminAlerts::class)->lowRating($d, $user, $stars, $comment, true);
             });

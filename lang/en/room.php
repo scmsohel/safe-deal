@@ -284,7 +284,7 @@ return [
     'delivery_no' => 'Delivery :n',
     'latest' => 'Latest',
     'service_title' => "How was Safe Deal?",
-    'service_help' => "For the website and the work of the admin. Only you and the admin see it.",
+    'service_help' => "For the website and the work of the admin. It can appear on the home page, with your name partly hidden.",
     'service_send' => "Send review",
     'service_mine' => "Your rating of Safe Deal",
     'coupon' => "Coupon code (if you have one)",

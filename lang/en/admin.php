@@ -84,6 +84,7 @@ return [
     'ticker_sort' => 'Order (smaller first)',
     'ticker_active' => 'Active',
     'ticker_need_text' => 'Write text in at least one language.',
+    'on_home' => 'On home page',
     'service_reviews' => 'Reviews of Safe Deal',
     'service_review' => 'Review',
     'low_only' => 'Low ratings only (2 stars or less)',

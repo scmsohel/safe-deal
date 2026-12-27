@@ -53,6 +53,7 @@ class ServiceReviewResource extends Resource
                 TextColumn::make('user.username')->label(__('admin.from'))->searchable(),
                 TextColumn::make('deal.code')->label(__('admin.code'))->searchable(),
                 TextColumn::make('created_at')->label(__('admin.created'))->dateTime('d M Y H:i')->sortable(),
+                IconColumn::make('is_public')->label(__('admin.on_home'))->boolean(),
                 IconColumn::make('hidden_at')->label(__('admin.hidden'))->boolean()->getStateUsing(fn (ServiceReview $r) => $r->hidden_at !== null),
             ])
             ->filters([

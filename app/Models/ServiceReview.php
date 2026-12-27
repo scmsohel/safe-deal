@@ -13,7 +13,7 @@ class ServiceReview extends Model
 
     protected function casts(): array
     {
-        return ['hidden_at' => 'datetime', 'stars' => 'float'];
+        return ['hidden_at' => 'datetime', 'stars' => 'float', 'is_public' => 'boolean'];
     }
 
     public function deal(): BelongsTo

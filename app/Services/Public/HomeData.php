@@ -5,6 +5,7 @@ namespace App\Services\Public;
 use App\Enums\DealState;
 use App\Models\Deal;
 use App\Models\Rating;
+use App\Models\ServiceReview;
 use App\Models\User;
 use App\Services\Settings\SettingsService;
 use Illuminate\Support\Facades\Cache;
@@ -46,39 +47,96 @@ class HomeData
     /**
      * The latest finished deals, names half hidden.
      *
-     * @return list<array{category: string, amount: int, seller: string, buyer: string, date: string}>
+     * @return list<array{category: string, amount: int, seller: string, buyer: string, date: string, minutes: int}>
      */
     public function recentDeals(): array
     {
-        return $this->remember('home.deals', function () {
+        return $this->remember('home.deals.v2', function () {
             return Deal::where('state', DealState::Done->value)
                 ->with(['seller:id,name,username', 'buyer:id,name,username'])
-                ->orderByDesc('completed_at')->orderByDesc('id')->limit(5)->get()
+                ->orderByDesc('completed_at')->orderByDesc('id')->limit(4)->get()
                 ->map(fn (Deal $d) => [
                     'category' => $d->category,
                     'amount' => (int) $d->amount,
                     'seller' => $this->mask($d->seller),
                     'buyer' => $this->mask($d->buyer),
-                    'date' => ($d->completed_at ?? $d->updated_at)->copy()->timezone(config('safedeal.display_timezone'))->format('d M Y'),
+                    'date' => $this->day($d->completed_at ?? $d->updated_at),
+                    'minutes' => max(1, (int) $d->created_at->diffInMinutes($d->completed_at ?? $d->updated_at, true)),
                 ])->all();
         });
     }
 
     /**
-     * The latest written reviews that the admin has not hidden.
+     * The latest written reviews of one side by the other, that the admin has not hidden.
      *
-     * @return list<array{stars: float, comment: string, who: string}>
+     * @return list<array{stars: float, comment: string, who: string, role: string, category: string, amount: int, date: string}>
      */
     public function reviews(): array
     {
-        return $this->remember('home.reviews', function () {
+        return $this->remember('home.reviews.v2', function () {
             return Rating::whereNull('hidden_at')->whereNotNull('comment')->where('comment', '!=', '')
-                ->with('rater:id,name,username')->latest('id')->limit(4)->get()
+                ->with(['rater:id,name,username', 'deal'])->latest('id')->limit(4)->get()
                 ->map(fn (Rating $r) => [
                     'stars' => max(1, min(5, (float) $r->stars)),
                     'comment' => Str::limit(trim((string) $r->comment), 160),
                     'who' => $this->mask($r->rater),
+                    'role' => $r->rater_id === $r->deal->buyer_id ? 'buyer' : 'seller',
+                    'category' => $r->deal->category,
+                    'amount' => (int) $r->deal->amount,
+                    'date' => $this->day($r->created_at),
                 ])->all();
+        });
+    }
+
+    /**
+     * Reviews of Safe Deal itself. Only those written after users were told they can be shown, and not hidden.
+     *
+     * @return array{count: int, average: float, bars: array<int, int>, items: list<array{stars: float, comment: string, who: string, date: string}>}
+     */
+    public function siteReviews(): array
+    {
+        return $this->remember('home.site_reviews', function () {
+            $visible = fn () => ServiceReview::where('is_public', true)->whereNull('hidden_at');
+            $stars = $visible()->pluck('stars')->map(fn ($v) => (float) $v);
+
+            $bars = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+            foreach ($stars as $v) {
+                $bars[max(1, min(5, (int) floor($v)))]++;
+            }
+
+            return [
+                'count' => $stars->count(),
+                'average' => round((float) $stars->avg(), 1),
+                'bars' => $bars,
+                'items' => $visible()->whereNotNull('comment')->where('comment', '!=', '')
+                    ->with('user:id,name,username')->latest('id')->limit(6)->get()
+                    ->map(fn (ServiceReview $r) => [
+                        'stars' => max(1, min(5, (float) $r->stars)),
+                        'comment' => Str::limit(trim((string) $r->comment), 160),
+                        'who' => $this->mask($r->user),
+                        'date' => $this->day($r->created_at),
+                    ])->all(),
+            ];
+        });
+    }
+
+    /**
+     * Totals above the recent list.
+     *
+     * @return array{deals: int, amount: int, rating: float, ratings: int}
+     */
+    public function totals(): array
+    {
+        return $this->remember('home.totals', function () {
+            $done = Deal::where('state', DealState::Done->value);
+            $ratings = Rating::whereNull('hidden_at');
+
+            return [
+                'deals' => (clone $done)->count(),
+                'amount' => (int) (clone $done)->sum('amount'),
+                'rating' => round((float) (clone $ratings)->avg('stars'), 1),
+                'ratings' => (clone $ratings)->count(),
+            ];
         });
     }
 
@@ -122,6 +180,11 @@ class HomeData
         $text = (string) ($user?->username ?: $user?->name ?: '?');
 
         return mb_substr($text, 0, 2).'***';
+    }
+
+    private function day(\DateTimeInterface $at): string
+    {
+        return \Illuminate\Support\Carbon::instance($at)->timezone(config('safedeal.display_timezone'))->format('d M Y');
     }
 
     /** @template T @param callable(): T $make @return T */

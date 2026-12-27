@@ -14,6 +14,8 @@ class HomeController extends Controller
             'counters' => $home->counters(),
             'recentDeals' => $home->recentDeals(),
             'reviews' => $home->reviews(),
+            'siteReviews' => $home->siteReviews(),
+            'totals' => $home->totals(),
             'calc' => $home->calculator(),
             'contacts' => $home->contacts(),
             // The times and counts the page talks about come from the admin settings, never typed into the text.
