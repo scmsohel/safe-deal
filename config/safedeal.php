@@ -93,6 +93,12 @@ return [
         'admin_bkash_type' => 'personal', // personal or agent: decides what the buyer is told to do
         'admin_nagad_type' => 'personal',
         'admin_rocket_type' => 'personal',
+        'welcome_on' => 0,             // pop-up for new visitors and members with no finished deal
+        'welcome_title_bn' => 'Safe Deal-এ স্বাগতম!',
+        'welcome_title_en' => 'Welcome to Safe Deal!',
+        'welcome_msg_bn' => 'টাকা আমাদের কাছে নিরাপদে থাকে, কাজ বুঝে পেলে তবেই বিক্রেতা পান।',
+        'welcome_msg_en' => 'Your money stays safe with us. The seller is paid only after you get what you ordered.',
+        'welcome_code' => '',          // optional coupon code shown in the pop-up
         'contact_telegram' => '',      // public contact links on the home page (https only, empty = not shown)
         'contact_whatsapp' => '',
         'contact_facebook' => '',

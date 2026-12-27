@@ -62,6 +62,10 @@
 
     <x-toasts />
 
+    @unless (session('popup'))
+        <x-welcome-popup />
+    @endunless
+
     <x-news-ticker />
 
     <header class="sd-header">
