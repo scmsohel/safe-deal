@@ -173,6 +173,14 @@
             </div>
 
 
+            @unless ($editing)
+                <div>
+                    <label for="coupon" class="ui-lbl">{{ __('room.coupon') }}</label>
+                    <input id="coupon" name="coupon" type="text" maxlength="40" value="{{ old('coupon') }}" autocomplete="off" autocapitalize="characters" class="{{ $field }}" placeholder="{{ __('room.coupon_ph') }}">
+                    <p class="ui-hint">{{ __('room.coupon_help') }}</p>
+                </div>
+            @endunless
+
             <fieldset>
                 <legend class="ui-lbl">{{ __('room.fee_payer_title') }}</legend>
                 <p class="ui-hint">{{ __('room.fee_payer_help') }}</p>

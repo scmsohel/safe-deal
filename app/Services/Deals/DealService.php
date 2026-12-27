@@ -72,7 +72,9 @@ class DealService
         }
         $inviteeId = $this->checkInvitee($user, $data['invitee_id'] ?? null, $clean['amount']);
 
-        return DB::transaction(function () use ($user, $role, $clean, $inviteeId) {
+        $coupon = $data['coupon'] ?? null;
+
+        return DB::transaction(function () use ($user, $role, $clean, $inviteeId, $coupon) {
             $deal = Deal::create($clean + $this->settings->snapshot($clean['amount']) + [
                 'invitee_id' => $inviteeId,
                 'code' => $this->newCode(),
@@ -84,6 +86,10 @@ class DealService
                 'invite_expires_at' => now()->addDays((int) $this->settings->get('invite_days')),
             ]);
             $this->log($deal, $user, 'created', null, DealState::Invite);
+            if (filled($coupon)) {
+                $off = app(CouponService::class)->apply($deal, $user, (string) $coupon);
+                $this->log($deal, $user, 'coupon_applied', DealState::Invite, DealState::Invite, (string) $off);
+            }
 
             return $deal;
         });
@@ -106,7 +112,22 @@ class DealService
             }
             $this->checkInvitee($user, $d->invitee_id, $clean['amount']);
             $d->update($clean + $this->settings->snapshot($clean['amount']));
+            app(CouponService::class)->reprice($d->refresh());
             $this->log($d, $user, 'terms_edited', DealState::Invite, DealState::Invite);
+        });
+    }
+
+    /** A buyer or seller types a coupon code while the deal is an invitation (the creator) or waiting for the payment. Nothing after the payment. */
+    public function applyCoupon(Deal $deal, User $user, string $code): Deal
+    {
+        return $this->tx($deal, function (Deal $d) use ($user, $code) {
+            $this->mustBe($d, DealState::Invite, DealState::Pay);
+            if (! in_array($d->roleOf($user), ['buyer', 'seller'], true) && $d->creator_id !== $user->id) {
+                throw new DealException('not_party');
+            }
+            $this->mustBeAllowedToTrade($user);
+            $off = app(CouponService::class)->apply($d, $user, $code);
+            $this->log($d, $user, 'coupon_applied', $d->state, $d->state, (string) $off);
         });
     }
 
@@ -595,6 +616,10 @@ class DealService
             'deal_id' => $d->id, 'actor_id' => $actor?->id, 'event' => $event,
             'from_state' => $from?->value, 'to_state' => $to?->value, 'note' => $note, 'created_at' => now(),
         ]);
+        // A deal that ends before the payment gives its coupon use back.
+        if ($to === DealState::Cancelled && in_array($from, [DealState::Invite, DealState::Pay], true)) {
+            app(CouponService::class)->release($d);
+        }
         // Tell the admin on Telegram (does nothing when the bot is not set up).
         app(\App\Services\Telegram\AdminAlerts::class)->dealEvent($d, $actor, $event, $note);
     }

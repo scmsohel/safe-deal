@@ -159,10 +159,24 @@
                     <dl class="dr-sum">
                         <div><dt>{{ __('room.price') }}</dt><dd>৳{{ number_format($deal->amount) }}</dd></div>
                         <div><dt>{{ __('room.fee') }} ({{ $deal->fee_payer === $viewRole ? __('room.fee_payer_you') : __('room.fee_payer_'.$deal->fee_payer) }})</dt><dd>৳{{ number_format($deal->fee_amount) }}</dd></div>
+                        @if ($deal->coupon_id)
+                            <div><dt>{{ __('room.coupon_applied', ['code' => $deal->coupon_code]) }}</dt><dd>-৳{{ number_format($deal->fee_discount) }}</dd></div>
+                        @endif
                         <div class="{{ $viewRole === 'buyer' ? 'is-mine' : '' }}"><dt>{{ $viewRole === 'buyer' ? __('room.you_pay') : __('room.buyer_pays') }}</dt><dd>৳{{ number_format($deal->buyerPayAmount()) }}</dd></div>
                         <div class="{{ $viewRole === 'seller' ? 'is-mine' : '' }}"><dt>{{ $viewRole === 'seller' ? __('room.you_get') : __('room.seller_gets') }}</dt><dd>৳{{ number_format($deal->sellerPayoutAmount()) }}</dd></div>
                     </dl>
                 </div>
+
+                {{-- A coupon can be added until the money is sent --}}
+                @if ($myRole && ! $deal->coupon_id && in_array($deal->state, [\App\Enums\DealState::Invite, \App\Enums\DealState::Pay], true) && ($deal->state === \App\Enums\DealState::Pay || $deal->creator_id === auth()->id()))
+                    <div class="sd-panel dr-card">
+                        <x-deals.action :deal="$deal" action="coupon" :label="__('room.coupon_apply')">
+                            <label for="coupon_code" class="font-semibold">{{ __('room.coupon') }}</label>
+                            <input id="coupon_code" name="code" type="text" maxlength="40" autocomplete="off" autocapitalize="characters" class="{{ $field }}" placeholder="{{ __('room.coupon_ph') }}" required>
+                            <p class="text-xs text-muted">{{ __('room.coupon_help_pay') }}</p>
+                        </x-deals.action>
+                    </div>
+                @endif
 
                 {{-- The other side only; a visitor or the admin sees both --}}
                 @php

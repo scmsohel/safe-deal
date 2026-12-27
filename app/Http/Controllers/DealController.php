@@ -24,7 +24,7 @@ class DealController extends Controller
     public const ACTIONS = [
         'accept', 'decline', 'cancel-invite', 'payment', 'confirm-payment', 'reject-payment',
         'deliver', 'cannot-deliver', 'refund-request', 'received', 'fix', 'call-admin',
-        'release', 'decide', 'payout', 'refund', 'admin-cancel', 'extend', 'rate', 'rate-service', 'report',
+        'release', 'decide', 'payout', 'refund', 'admin-cancel', 'extend', 'rate', 'rate-service', 'coupon', 'report',
     ];
 
     public function __construct(private DealService $deals, private ChatPresence $presence) {}
@@ -213,7 +213,7 @@ class DealController extends Controller
         }
 
         try {
-            $deal = $this->deals->create($request->user(), (string) $request->input('role'), $this->termsInput($request) + ['invitee_id' => $inviteeId]);
+            $deal = $this->deals->create($request->user(), (string) $request->input('role'), $this->termsInput($request) + ['invitee_id' => $inviteeId, 'coupon' => $request->string('coupon')->toString()]);
         } catch (DealException $e) {
             return back()->withInput()->with($e->flash());
         }
@@ -304,6 +304,7 @@ class DealController extends Controller
                 'extend' => $s->extendTime($deal, $user, (int) $digits('hours'), $text('reason')),
                 'rate' => $s->rate($deal, $user, (float) $digits('stars'), $text('comment')),
                 'rate-service' => $s->rateService($deal, $user, (float) $digits('stars'), $text('comment')),
+                'coupon' => $s->applyCoupon($deal, $user, $text('code')),
                 'report' => $s->report($deal, $user, $text('reason')),
             };
         } catch (DealException $e) {
