@@ -6,6 +6,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -30,6 +31,11 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->colors([
                 'primary' => Color::Emerald,
+            ])
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups([
+                // Closed until the admin clicks it, so the everyday menu stays short.
+                NavigationGroup::make()->label(fn (): string => __('settings.group'))->collapsed(),
             ])
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): string => view('filament.admin-style')->render())
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')

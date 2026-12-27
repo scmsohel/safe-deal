@@ -35,6 +35,10 @@
     .fi-ta-table > thead > tr { background: rgba(16, 185, 129, .14); }
     .fi-ta-row:nth-child(even) { background: rgba(59, 130, 246, .05); }
 
+    /* Headings that have no box around them (dashboard groups): no line, no band. */
+    .fi-section.fi-section-not-contained { border-top: 0; }
+    .fi-section.fi-section-not-contained > .fi-section-header { background: none; }
+
     /* Settings pages: every field sits in its own box, both boxes of a row the same height. */
     .sd-settings { display: flex; flex-direction: column; gap: 1.5rem; }
     .sd-settings > .fi-btn { align-self: flex-start; min-width: 10rem; }
