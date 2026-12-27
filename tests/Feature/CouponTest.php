@@ -12,7 +12,7 @@ uses(RefreshDatabase::class);
 
 function couponFeeOn(): void
 {
-    app(SettingsService::class)->update(['fee_percent' => 10, 'fee_minimum' => 0]);
+    app(SettingsService::class)->update(['fee_percent' => 10, 'fee_minimum' => 0, 'new_account_deal_max' => 20000]);
 }
 
 function couponPct(array $over = []): Coupon
