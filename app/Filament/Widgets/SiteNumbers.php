@@ -3,6 +3,7 @@
 namespace App\Filament\Widgets;
 
 use App\Enums\DealState;
+use App\Filament\Support\SoftStat;
 use App\Models\Deal;
 use App\Models\User;
 use Filament\Widgets\StatsOverviewWidget;
@@ -32,19 +33,19 @@ class SiteNumbers extends StatsOverviewWidget
         $taka = fn (int|string $n) => '৳'.number_format((int) $n);
 
         return [
-            Stat::make(__('admin.income_total'), $taka($done()->sum('fee_amount')))
-                ->description(__('admin.income_help'))->color('success'),
-            Stat::make(__('admin.income_month'), $taka($done()->where('completed_at', '>=', $month)->sum('fee_amount')))
-                ->color('success'),
-            Stat::make(__('admin.deals_done'), number_format($done()->count()))
-                ->description(__('admin.deals_done_amount', ['amount' => number_format((int) $done()->sum('amount'))])),
-            Stat::make(__('admin.deals_running'), number_format((clone $running)->count()))
-                ->description(__('admin.deals_invited', ['n' => number_format((clone $running)->where('state', DealState::Invite->value)->count())])),
-            Stat::make(__('admin.accounts_total'), number_format($members()->count())),
+            SoftStat::paint(Stat::make(__('admin.income_total'), $taka($done()->sum('fee_amount')))
+                ->description(__('admin.income_help'))->color('success'), 'green', 'heroicon-o-currency-bangladeshi'),
+            SoftStat::paint(Stat::make(__('admin.income_month'), $taka($done()->where('completed_at', '>=', $month)->sum('fee_amount')))
+                ->color('success'), 'teal', 'heroicon-o-calendar-days'),
+            SoftStat::paint(Stat::make(__('admin.deals_done'), number_format($done()->count()))
+                ->description(__('admin.deals_done_amount', ['amount' => number_format((int) $done()->sum('amount'))])), 'blue', 'heroicon-o-check-badge'),
+            SoftStat::paint(Stat::make(__('admin.deals_running'), number_format((clone $running)->count()))
+                ->description(__('admin.deals_invited', ['n' => number_format((clone $running)->where('state', DealState::Invite->value)->count())])), 'amber', 'heroicon-o-arrow-path'),
+            SoftStat::paint(Stat::make(__('admin.accounts_total'), number_format($members()->count())), 'violet', 'heroicon-o-users'),
             // Counted the same way as on the home page.
-            Stat::make(__('admin.users_registered'), number_format($members()->whereNotNull('profile_completed_at')->count()))
-                ->description(__('admin.users_registered_help')),
-            Stat::make(__('admin.users_verified'), number_format($members()->where('kyc_status', 'verified')->whereNotNull('phone')->whereNotNull('whatsapp')->count())),
+            SoftStat::paint(Stat::make(__('admin.users_registered'), number_format($members()->whereNotNull('profile_completed_at')->count()))
+                ->description(__('admin.users_registered_help')), 'sky', 'heroicon-o-user-plus'),
+            SoftStat::paint(Stat::make(__('admin.users_verified'), number_format($members()->where('kyc_status', 'verified')->whereNotNull('phone')->whereNotNull('whatsapp')->count())), 'green', 'heroicon-o-shield-check'),
         ];
     }
 }
