@@ -46,7 +46,7 @@ class NoticeService
      * A box shows when the deal is waiting for this member's answer, or someone else did something
      * on it in the last 3 days. The key changes with each such update, so the red dot comes back.
      *
-     * @return list<array{key: string, kind: string, title: string, body: string, date: ?string, url: string, updates: list<array{title: string, date: ?string}>}>
+     * @return list<array{key: string, kind: string, title: string, body: string, date: ?string, url: string, updates: list<array{title: string, date: ?string}>, popped: bool}>
      */
     private function personal(User $user): array
     {
@@ -79,7 +79,9 @@ class NoticeService
         $history = DealEvent::query()->whereIn('deal_id', array_keys($boxes))->whereNotIn('event', $hidden)
             ->latest('id')->get()->groupBy('deal_id');
 
-        return collect($boxes)->sortByDesc(fn ($box) => $box['at']?->timestamp)->map(function ($box) use ($history, $date) {
+        $popped = $user->popped_notices ?? [];
+
+        return collect($boxes)->sortByDesc(fn ($box) => $box['at']?->timestamp)->map(function ($box) use ($history, $date, $popped) {
             $deal = $box['deal'];
             $events = $history->get($deal->id, collect());
             $updates = $events->map(fn ($e) => ['title' => __('room.events.'.$e->event), 'date' => $date($e->created_at)])->values()->all();
@@ -91,7 +93,7 @@ class NoticeService
 
             return ['key' => $box['key'], 'kind' => $box['kind'], 'title' => $deal->title,
                 'body' => $box['body'] ?? __('room.events.'.$latest->event),
-                'date' => $date($latest?->created_at ?? $box['at']), 'url' => route('deals.show', $deal), 'updates' => $updates];
+                'date' => $date($latest?->created_at ?? $box['at']), 'url' => route('deals.show', $deal), 'updates' => $updates, 'popped' => in_array($box['key'], $popped, true)];
         })->values()->all();
     }
 }

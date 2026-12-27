@@ -46,6 +46,7 @@ class User extends Authenticatable implements FilamentUser
             'phone_verified_at' => 'datetime',
             'last_seen_at' => 'datetime',
             'notices_cleared_at' => 'datetime',
+            'popped_notices' => 'array',
             'kyc_verified_at' => 'datetime',
             'show_phone' => 'boolean',
             'buy_blocked' => 'boolean',

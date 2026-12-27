@@ -23,6 +23,15 @@ Route::get('/notices', fn (\App\Services\Notices\NoticeService $n) => response()
     ->middleware('throttle:60,1')->name('notices.list');
 
 // "Clear all": hides this member's own deal news. Messages from the admin and the maintenance notice stay.
+// The browser says which news it has just popped up, so the same news never pops again, on any device.
+Route::post('/notices/popped', function (\Illuminate\Http\Request $request) {
+    $keys = $request->validate(['keys' => ['required', 'array', 'max:20'], 'keys.*' => ['required', 'string', 'regex:/^d-\d+-(i|\d+)$/']])['keys'];
+    $user = $request->user();
+    $user->forceFill(['popped_notices' => array_slice(array_values(array_unique(array_merge($user->popped_notices ?? [], $keys))), -60)])->save();
+
+    return response()->noContent();
+})->middleware(['auth', 'throttle:30,1'])->name('notices.popped');
+
 Route::post('/notices/clear', function (\App\Services\Notices\NoticeService $n) {
     auth()->user()->forceFill(['notices_cleared_at' => now()])->save();
 

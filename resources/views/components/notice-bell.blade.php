@@ -1,5 +1,5 @@
 @php($items = app(\App\Services\Notices\NoticeService::class)->items(auth()->user()))
-<div class="sd-bellwrap" x-data="noticeBell(@js($items), @js(route('notices.list')), @js(auth()->id()), @js(route('notices.clear')), @js(csrf_token()))" @click.outside="close()" @keydown.escape="close()">
+<div class="sd-bellwrap" x-data="noticeBell(@js($items), @js(route('notices.list')), @js(auth()->id()), @js(route('notices.clear')), @js(csrf_token()), @js(route('notices.popped')))" @click.outside="close()" @keydown.escape="close()">
     <button type="button" class="sd-iconbtn" @click="toggle()" :aria-expanded="shown" aria-label="{{ __('notice.bell') }}">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 01-3.400 0"/></svg>
         <span class="sd-belldot" x-show="unread" x-cloak></span>
@@ -58,7 +58,7 @@
         // The bell: remembers which notices this browser has seen (red dot only for new ones),
         // closes every message when the list is closed, and asks the server for news every 10 seconds
         // (at once when real-time is running). News about the member's own deals also pops up, one time each.
-        function noticeBell(first, url, userId, clearUrl, token) {
+        function noticeBell(first, url, userId, clearUrl, token, poppedUrl) {
             var store = 'notices-seen';
             var seen = [];
             try { seen = JSON.parse(localStorage.getItem(store) || '[]'); } catch (e) {}
@@ -100,10 +100,12 @@
                         .catch(function () {});
                 },
                 announce: function (list) {
-                    var fresh = list.filter(function (i) { return i.url && popped.indexOf(i.key) === -1 && seen.indexOf(i.key) === -1; });
+                    var fresh = list.filter(function (i) { return i.url && !i.popped && popped.indexOf(i.key) === -1 && seen.indexOf(i.key) === -1; });
                     if (!fresh.length) { return; }
                     popped = popped.concat(keys(fresh)).slice(-60);
                     try { localStorage.setItem('notices-popped', JSON.stringify(popped)); } catch (e) {}
+                    // Remember it on the account too: a cleared browser or another phone must not show it again.
+                    fetch(poppedUrl, { method: 'POST', keepalive: true, headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token }, body: JSON.stringify({ keys: keys(fresh) }) }).catch(function () {});
                     // Already looking at that deal: nothing to announce.
                     var other = fresh.filter(function (i) { return new URL(i.url, location.href).pathname !== location.pathname; });
                     if (other.length) { this.pop = other[0]; }
