@@ -243,7 +243,7 @@ class AdminAlerts
     }
 
     /** A low rating (1 or 2 stars) deserves a look: it may be a scam or a fight. */
-    public function lowRating(Deal $deal, User $rater, float $stars, ?string $comment): void
+    public function lowRating(Deal $deal, User $rater, float $stars, ?string $comment, bool $aboutService = false): void
     {
         if (! $this->on('rating')) {
             return;
@@ -251,7 +251,7 @@ class AdminAlerts
         if (! $this->telegram->configured() || $stars > 2) {
             return;
         }
-        $text = __('telegram.low_rating', [
+        $text = __($aboutService ? 'telegram.low_service_rating' : 'telegram.low_rating', [
             'stars' => rtrim(rtrim(number_format($stars, 1), '0'), '.'),
             'code' => $this->e($deal->code),
             'who' => $this->who($rater),

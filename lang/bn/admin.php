@@ -63,4 +63,7 @@ return [
     'ticker_sort' => 'ক্রম (ছোট সংখ্যা আগে)',
     'ticker_active' => 'চালু',
     'ticker_need_text' => 'অন্তত একটি ভাষায় লিখুন।',
+    'service_reviews' => 'Safe Deal-এর রিভিউ',
+    'service_review' => 'রিভিউ',
+    'low_only' => 'শুধু কম রেটিং (2 স্টার বা কম)',
 ];

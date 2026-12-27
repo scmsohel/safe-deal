@@ -467,6 +467,32 @@ class DealService
         }
     }
 
+    /** A buyer or seller rates Safe Deal itself (website and admin) once the deal is done. One review per person per deal. */
+    public function rateService(Deal $deal, User $user, float $stars, string $comment = ''): Deal
+    {
+        try {
+            return $this->tx($deal, function (Deal $d) use ($user, $stars, $comment) {
+                $this->mustBe($d, DealState::Done);
+                $this->mustBeParty($d, $user);
+                if ($stars < 1 || $stars > 5 || floor($stars * 2) !== $stars * 2) {
+                    throw new DealException('bad_stars');
+                }
+                if (\App\Models\ServiceReview::where('deal_id', $d->id)->where('user_id', $user->id)->exists()) {
+                    throw new DealException('already_rated');
+                }
+                $comment = trim($comment);
+                if (mb_strlen($comment) > 500) {
+                    throw new DealException('too_long');
+                }
+                \App\Models\ServiceReview::create(['deal_id' => $d->id, 'user_id' => $user->id, 'stars' => $stars, 'comment' => $comment ?: null]);
+                $this->log($d, $user, 'rated_service', $d->state, $d->state, (string) $stars);
+                app(\App\Services\Telegram\AdminAlerts::class)->lowRating($d, $user, $stars, $comment, true);
+            });
+        } catch (UniqueConstraintViolationException) {
+            throw new DealException('already_rated');
+        }
+    }
+
     public function report(Deal $deal, User $user, string $reason): Deal
     {
         return $this->tx($deal, function (Deal $d) use ($user, $reason) {

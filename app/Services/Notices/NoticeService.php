@@ -53,7 +53,7 @@ class NoticeService
         $date = fn ($at) => $at?->timezone(config('safedeal.display_timezone'))->format('d M, h:i A');
         $cleared = $user->notices_cleared_at;
         // Notes meant only for the admin stay out, the same as in the deal history.
-        $hidden = ['created', 'reported', 'verify_overdue', 'rated'];
+        $hidden = ['created', 'reported', 'verify_overdue', 'rated', 'rated_service'];
         $boxes = []; // deal id => what makes this box show
 
         $invites = Deal::query()->with('creator')->where('invitee_id', $user->id)->where('creator_id', '!=', $user->id)

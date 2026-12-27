@@ -24,7 +24,7 @@ class DealController extends Controller
     public const ACTIONS = [
         'accept', 'decline', 'cancel-invite', 'payment', 'confirm-payment', 'reject-payment',
         'deliver', 'cannot-deliver', 'refund-request', 'received', 'fix', 'call-admin',
-        'release', 'decide', 'payout', 'refund', 'admin-cancel', 'extend', 'rate', 'report',
+        'release', 'decide', 'payout', 'refund', 'admin-cancel', 'extend', 'rate', 'rate-service', 'report',
     ];
 
     public function __construct(private DealService $deals, private ChatPresence $presence) {}
@@ -141,7 +141,7 @@ class DealController extends Controller
     {
         return md5(implode('|', [
             $deal->state->value, $deal->updated_at?->timestamp, $deal->due_at?->timestamp,
-            $deal->deliveries()->max('id'), $deal->events()->max('id'), $deal->ratings()->count(),
+            $deal->deliveries()->max('id'), $deal->events()->max('id'), $deal->ratings()->count(), $deal->serviceReviews()->count(),
         ]));
     }
 
@@ -303,6 +303,7 @@ class DealController extends Controller
                 'admin-cancel' => $s->adminCancel($deal, $user, $text('note')),
                 'extend' => $s->extendTime($deal, $user, (int) $digits('hours'), $text('reason')),
                 'rate' => $s->rate($deal, $user, (float) $digits('stars'), $text('comment')),
+                'rate-service' => $s->rateService($deal, $user, (float) $digits('stars'), $text('comment')),
                 'report' => $s->report($deal, $user, $text('reason')),
             };
         } catch (DealException $e) {

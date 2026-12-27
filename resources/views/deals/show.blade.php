@@ -191,7 +191,7 @@
                 <h2 class="font-semibold">{{ __('room.timeline') }}</h2>
                 @php
                     // Newest first. Show the latest 5; the older ones open with "show more", like the report box.
-                    $history = $deal->events->sortByDesc('id')->filter(fn ($e) => $isAdmin || ! in_array($e->event, ['reported', 'verify_overdue', 'rated'], true))->values();
+                    $history = $deal->events->sortByDesc('id')->filter(fn ($e) => $isAdmin || ! in_array($e->event, ['reported', 'verify_overdue', 'rated', 'rated_service'], true))->values();
                     $recent = $history->take(5);
                     $older = $history->slice(5);
                 @endphp

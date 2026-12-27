@@ -60,4 +60,5 @@ return [
     'support_new' => "\u{1F4AC} <b>লাইভ চ্যাট: নতুন কথোপকথন</b>\nকে: :who\n\n:body",
     'support_more' => "\u{1F4AC} <b>লাইভ চ্যাট</b> · :who\n\n:body",
     'sent_to_visitor' => "\u{2705} চ্যাটে পাঠানো হয়েছে।",
+    'low_service_rating' => "\u{2B50} <b>Safe Deal-কে কম রেটিং দিয়েছেন (:stars স্টার)</b>\nডিল: <code>:code</code>\nদিয়েছেন: :who\nমন্তব্য: :comment",
 ];

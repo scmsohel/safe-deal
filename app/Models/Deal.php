@@ -87,6 +87,11 @@ class Deal extends Model
         return $this->hasMany(DealEvent::class);
     }
 
+    public function serviceReviews(): HasMany
+    {
+        return $this->hasMany(ServiceReview::class);
+    }
+
     public function ratings(): HasMany
     {
         return $this->hasMany(Rating::class);
