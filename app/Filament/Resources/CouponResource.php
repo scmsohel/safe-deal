@@ -13,6 +13,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
@@ -54,6 +55,14 @@ class CouponResource extends Resource
                 'percent' => __('admin.kind_percent'),
                 'fixed' => __('admin.kind_fixed'),
             ]),
+            Select::make('audience')->label(__('admin.coupon_audience'))->required()->selectablePlaceholder(false)->default('all')->live()->options([
+                'all' => __('admin.aud_all'),
+                'new' => __('admin.aud_new'),
+                'users' => __('admin.aud_users'),
+            ])->helperText(__('admin.coupon_audience_help')),
+            Select::make('users')->label(__('admin.coupon_users'))->relationship('users', 'name')->multiple()->searchable()->preload()
+                ->getOptionLabelFromRecordUsing(fn ($record) => $record->name.' ('.$record->email.')')
+                ->visible(fn (Get $get) => $get('audience') === 'users')->helperText(__('admin.coupon_users_help')),
             Repeater::make('tiers')->label(__('admin.coupon_tiers'))->helperText(__('admin.coupon_tiers_help'))->required()->minItems(1)->addActionLabel(__('admin.add_tier'))
                 ->default([['from' => 0, 'value' => 10]])
                 ->schema([
@@ -74,6 +83,7 @@ class CouponResource extends Resource
             ->columns([
                 TextColumn::make('code')->label(__('admin.coupon_code'))->searchable()->copyable(),
                 TextColumn::make('kind')->label(__('admin.coupon_kind'))->formatStateUsing(fn ($state) => $state === 'percent' ? '%' : '৳'),
+                TextColumn::make('audience')->label(__('admin.coupon_audience'))->formatStateUsing(fn ($state) => __('admin.aud_'.$state)),
                 TextColumn::make('used')->label(__('admin.coupon_used'))
                     ->getStateUsing(fn (Coupon $c) => $c->usesCount().($c->max_uses ? ' / '.$c->max_uses : '')),
                 TextColumn::make('ends_at')->label(__('admin.coupon_ends'))->dateTime('d M Y H:i')->placeholder('-'),

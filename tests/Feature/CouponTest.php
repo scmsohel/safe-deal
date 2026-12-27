@@ -127,3 +127,24 @@ it('works the discount out again when the creator changes the amount, and gives 
     svc()->cancelInvite($d, $creator);
     expect($coupon->usesCount())->toBe(0);
 });
+
+it('lets only new users or only the picked users use a coupon when the admin chose so', function () {
+    couponFeeOn();
+    couponPct(['code' => 'NEWONLY', 'audience' => 'new']);
+    $picked = couponPct(['code' => 'VIP', 'audience' => 'users']);
+
+    [$deal, $user] = couponDeal();
+    svc()->applyCoupon($deal, $user, 'NEWONLY');                                        // no finished deal yet
+    expect($deal->fresh()->coupon_code)->toBe('NEWONLY');
+    $dx = couponDeal(1000, $user)[0];
+    expect(fn () => svc()->applyCoupon($dx, $user, 'VIP'))->toThrow(DealException::class);   // not picked
+
+    $picked->users()->attach($user->id);
+    [$d2] = couponDeal(1000, $user);
+    svc()->applyCoupon($d2, $user, 'VIP');
+    expect($d2->fresh()->coupon_code)->toBe('VIP');
+
+    [$done, $buyer] = dealIn(DealState::Done);                                           // has a finished deal: not new any more
+    [$d3] = couponDeal(1000, $buyer);
+    expect(fn () => svc()->applyCoupon($d3, $buyer, 'NEWONLY'))->toThrow(DealException::class);
+});

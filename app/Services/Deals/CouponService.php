@@ -5,6 +5,7 @@ namespace App\Services\Deals;
 use App\Exceptions\DealException;
 use App\Models\Coupon;
 use App\Models\CouponRedemption;
+use App\Enums\DealState;
 use App\Models\Deal;
 use App\Models\User;
 
@@ -45,10 +46,21 @@ class CouponService
         return max(0, min($off, $fee));
     }
 
+    /** Is this person allowed to use the coupon: everybody, new users (no finished deal yet), or the users the admin picked. */
+    public function mayUse(Coupon $coupon, User $user): bool
+    {
+        return match ($coupon->audience) {
+            'new' => ! Deal::query()->where('state', DealState::Done->value)
+                ->where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id))->exists(),
+            'users' => $coupon->users()->whereKey($user->id)->exists(),
+            default => true,
+        };
+    }
+
     /**
      * Put a coupon on a deal. Returns the taka taken off the fee.
      *
-     * @throws DealException coupon_already, coupon_invalid, coupon_expired, coupon_no_fee, coupon_amount, coupon_used_up, coupon_user_limit
+     * @throws DealException coupon_already, coupon_invalid, coupon_expired, coupon_no_fee, coupon_amount, coupon_used_up, coupon_user_limit, coupon_audience
      */
     public function apply(Deal $deal, User $user, string $code): int
     {
@@ -61,6 +73,9 @@ class CouponService
         }
         if ($coupon->ends_at && $coupon->ends_at->isPast()) {
             throw new DealException('coupon_expired');
+        }
+        if (! $this->mayUse($coupon, $user)) {
+            throw new DealException('coupon_audience');
         }
         $gross = (int) ($deal->fee_gross ?? $deal->fee_amount);
         if ($gross <= 0) {

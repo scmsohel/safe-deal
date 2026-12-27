@@ -42,6 +42,7 @@ return [
         'coupon_no_fee' => "There is no fee right now, so a coupon cannot take anything off.",
         'coupon_amount' => "This coupon does not work for this deal amount.",
         'coupon_used_up' => "This coupon has been used the most times allowed.",
+        'coupon_audience' => "This coupon is not for your account.",
         'coupon_user_limit' => "You cannot use this coupon any more.",
         'already_rated' => 'You have already rated this deal.',
         'amount_too_high' => 'This amount is above your current limit.',
